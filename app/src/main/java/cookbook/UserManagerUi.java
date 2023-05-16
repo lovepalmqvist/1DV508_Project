@@ -20,6 +20,10 @@ public class UserManagerUi extends OuterBoardUi {
     userManager = user;
   }
 
+  /**
+   * .
+   */
+
 
   public void displayState(Stage stage, Scene sceneToUse, BorderPane pane) {
     GridPane umPane = new GridPane();

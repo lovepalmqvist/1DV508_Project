@@ -8,7 +8,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -57,7 +56,8 @@ public class SearchUi extends OuterBoardUi {
     searchBox.setPadding(new Insets(10));
     searchBox.setAlignment(Pos.CENTER_LEFT);
     
-    HBox filterBox = new HBox(10, filter1, filter2, filter3, filter4, filter5, filter6, filter7, filter8);
+    HBox filterBox = new HBox(10, filter1, filter2, filter3,
+        filter4, filter5, filter6, filter7, filter8);
     filterBox.setPadding(new Insets(10));
     filterBox.setAlignment(Pos.CENTER_LEFT);
 
