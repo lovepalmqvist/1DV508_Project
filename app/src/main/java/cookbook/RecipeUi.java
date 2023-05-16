@@ -3,7 +3,9 @@ package cookbook;
 import java.awt.HeadlessException;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -11,10 +13,15 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -22,6 +29,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
+import javafx.util.Duration;
+
 
 
 
@@ -30,6 +39,10 @@ import javafx.stage.Stage;
  */
 public class RecipeUi extends OuterBoardUi {
   Integer multiplicative = 1;
+  String selectedYear;
+  String selectedMonth;
+  String selectedDay;
+
 
   RecipeUi(Recipe rec) {
     super(rec);
@@ -174,6 +187,103 @@ public class RecipeUi extends OuterBoardUi {
 
       });
 
+      // START OF MAKING 'Add to dinner list' BUTTONS
+
+      // Create a VBox to hold the radio buttons
+      VBox yearBox = new VBox();
+      VBox monthBox = new VBox();
+      VBox dayBox = new VBox();
+      HBox radioBox = new HBox(yearBox, monthBox, dayBox);
+      radioBox.setSpacing(10);
+      radioBox.setPadding(new Insets(10));
+      radioBox.setAlignment(Pos.TOP_CENTER);
+
+      // Create a toggle group to ensure that only one radio button can be selected at a time
+      ToggleGroup toggleGroupMonths  = new ToggleGroup();
+      ToggleGroup toggleGroupYears = new ToggleGroup();
+      ToggleGroup toggleGroupDays = new ToggleGroup();
+
+
+      // Create a radio button for each month
+      for (int i = 1; i <= 12; i++) {
+        String monthNum = String.format("%02d", i);
+        RadioButton radioButton = new RadioButton(monthNum);
+        radioButton.setToggleGroup(toggleGroupMonths);
+        monthBox.getChildren().add(radioButton);
+      }
+
+      // Create radio buttons for each year from the current year until 5 years in the future
+      for (int i = LocalDate.now().getYear(); i <= LocalDate.now().plusYears(5).getYear(); i++) {
+        RadioButton radioButton = new RadioButton(Integer.toString(i));
+        radioButton.setToggleGroup(toggleGroupYears);
+        yearBox.getChildren().add(radioButton);
+      }
+
+      // REMEMBER: Fix so that you get a nice error if you put the wrong day
+      // to the wrong month. E.g 30th of Feburary
+      for (int i = 1; i <= 31; i++) {
+        String dayString = String.format("%02d", i);
+        RadioButton radioButton = new RadioButton(dayString);
+        radioButton.setToggleGroup(toggleGroupDays);
+        dayBox.getChildren().add(radioButton);
+      }
+
+      // This scrollpane contains all of the buttons for adding recipes
+      // to dinner lists. It ends up in "stacky".
+      ScrollPane scrollPane = new ScrollPane(radioBox);
+      scrollPane.setMaxHeight(200);
+      scrollPane.setFitToWidth(true);
+      scrollPane.setPadding(new Insets(20, 20, 40, 20));
+
+      // Set the action to be taken when a radio button is selected
+      toggleGroupMonths.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
+        RadioButton selectedRadioButton = (RadioButton) newValue;
+        this.selectedMonth = selectedRadioButton.getText();
+        System.out.println("Selected month: " + selectedMonth);
+      });
+
+      toggleGroupYears.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
+        RadioButton selectedRadioButton = (RadioButton) newValue;
+        this.selectedYear = selectedRadioButton.getText();
+        System.out.println("Selected year: " + selectedYear);
+      });
+
+      // Set the action to be taken when a radio button is selected
+      toggleGroupDays.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
+        RadioButton selectedRadioButton = (RadioButton) newValue;
+        this.selectedDay = selectedRadioButton.getText();
+        System.out.println("Selected day: " + selectedDay);
+      });
+
+      // create a new VBox to hold the message label
+      VBox messageBox = new VBox();
+      messageBox.setAlignment(Pos.CENTER);
+      messageBox.setPrefSize(350, 50); // set preferred width and height
+      // set max width and height to preferred size
+      messageBox.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); 
+
+      // Create a button
+      Button addingToDinner = new Button("Add Dinner List");
+
+      // Set the action to be taken when the button is clicked
+      addingToDinner.setOnAction(event -> {
+        Label messageLabel = addToDinnerList();   
+        messageBox.getChildren().addAll(messageLabel); 
+        // create the fade transition
+        FadeTransition fadeOut = new FadeTransition(Duration.seconds(3), messageLabel);
+        fadeOut.setToValue(0);
+        fadeOut.setOnFinished((fading) -> {
+          // remove the label from the parent after the fade out is finished
+          ((Pane) messageLabel.getParent()).getChildren().remove(messageLabel);
+        });
+        fadeOut.play();
+      });
+
+      radioBox.getChildren().add(addingToDinner);
+      
+
+      // END OF MAKING 'Add to dinner list' BUTTONS
+
 
       Button starButton = setButtonInfo(recipe);
       HBox hbox = new HBox(starButton, notify, amount);
@@ -193,7 +303,7 @@ public class RecipeUi extends OuterBoardUi {
       ingredientsListView.getItems().addAll(ingredients);
       ingredientsListView.setStyle(
           "-fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 10px;");
-      ingredientsListView.setMaxWidth(500);
+      ingredientsListView.setMaxWidth(375);
       ingredientsListView.setMaxHeight(300);
       vbox.getChildren().add(ingredientsListView);
 
@@ -236,13 +346,15 @@ public class RecipeUi extends OuterBoardUi {
       text.setAlignment(Pos.CENTER);
       StackPane stacky = new StackPane();
       stacky.setPadding(new Insets(30, 10, 10, 10));
-      stacky.getChildren().addAll(text, vbox, rightSide, desc);
+      scrollPane.setMaxWidth(350);
+      stacky.getChildren().addAll(text, vbox, rightSide, scrollPane, messageBox);
       StackPane.setAlignment(text, Pos.TOP_CENTER);
       StackPane.setAlignment(hbox, Pos.TOP_RIGHT);
       text.setTranslateY(-400);
       StackPane.setAlignment(vbox, Pos.CENTER_LEFT);
       StackPane.setAlignment(commentSection, Pos.CENTER_RIGHT);
-      
+      StackPane.setAlignment(scrollPane, Pos.BOTTOM_LEFT);
+
 
 
 
@@ -296,5 +408,14 @@ public class RecipeUi extends OuterBoardUi {
   public void setMultiplicative(Integer multiplicative) {
     this.multiplicative = multiplicative;
   }
+
+  public Label addToDinnerList() {
+    Recipe recipe = (Recipe) this.logicMenu;
+    //System.out.println(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay));
+    // create the label with the message
+    Label messageLabel = new Label(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay));
+    return messageLabel;
+
+  } 
 
 }

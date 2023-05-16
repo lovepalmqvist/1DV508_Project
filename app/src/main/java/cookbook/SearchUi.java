@@ -8,7 +8,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -30,7 +30,6 @@ import javafx.stage.Stage;
  * The ui for the main menu.
  */
 public class SearchUi extends OuterBoardUi {
-  Search logicMenu;
 
   SearchUi(Search menu) {
     super(menu);
@@ -62,6 +61,22 @@ public class SearchUi extends OuterBoardUi {
     filterBox.setAlignment(Pos.CENTER_LEFT);
 
     Button searchButton = new Button("Sök");
+    searchButton.setOnAction(e -> {
+      String query = searchField.getText();
+      try {
+        SearchByRecipe searchByRecipe = new SearchByRecipe();
+        List<Recipeforsearch> searchResults = searchByRecipe.search(query);
+        System.out.println("Resultat");
+        System.out.println(searchResults);
+        SearchResultsUi ui = new SearchResultsUi(logicMenu, searchResults);
+        ui.start(stage, scene);
+
+      } catch (Exception ex) {
+        ex.printStackTrace();
+      }
+    });
+
+
     HBox buttonBox = new HBox(10, searchButton);
     buttonBox.setPadding(new Insets(10));
     buttonBox.setAlignment(Pos.CENTER_LEFT);
