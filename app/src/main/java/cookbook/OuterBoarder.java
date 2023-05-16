@@ -1,0 +1,115 @@
+package cookbook;
+
+import java.awt.HeadlessException;
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+/**
+ * Class that together with outerboardUi creates the outer boarder of the screen.
+ */
+public abstract class OuterBoarder {
+  protected Stage stage;
+  protected int user;
+  protected boolean isAdmin;
+  protected Scene scene;
+
+  OuterBoarder(int loginUser, Stage currenStage, Scene theScene, boolean admin) {
+    this.stage = currenStage;
+    this.user = loginUser;
+    this.isAdmin = admin;
+    this.scene = theScene; 
+  }
+  
+  /**
+   * Function that goes to the Favorite tab.
+   */
+  public void goToFavorite() throws HeadlessException, SQLException, IOException {
+    FavoriteMenu favoMenu = new FavoriteMenu(this.user, this.stage, this.isAdmin, this.scene);
+    favoMenu.displayFavorites();
+  }
+
+  /**
+   * Function that goes to the dinnerlist.
+   */
+  public void goToDinnerlist() throws HeadlessException, SQLException, IOException {
+    DinnerList dinnerLogic = new DinnerList(this.user, this.stage, this.scene, this.isAdmin);
+    DinnerListUi dinner = new DinnerListUi(dinnerLogic);
+    dinner.start(this.stage, this.scene);
+  }
+
+  public void goToAddRecipe() throws Exception {
+    AddRecipe addRecipe = new AddRecipe(this.user, this.stage, this.scene, this.isAdmin);
+    addRecipe.initiateUi();
+  }
+
+
+  /**
+   * Function that handles user management.
+   */
+  public void gotToUserManagement() throws HeadlessException, SQLException, IOException {
+    UserManager user = new UserManager(this.user, this.stage, this.isAdmin, this.scene);
+    UserManagerUi ui = new UserManagerUi(user);
+    ui.start(this.stage, this.scene);
+
+
+  }
+
+  public void goToShopping(){
+
+  }
+
+  public void goToNotification() throws HeadlessException, SQLException, IOException {
+    Notifications notify = new Notifications(this.user, this.stage, this.scene, this.isAdmin);
+    notify.startUi();
+  }
+
+  /**
+   *Gets the amount of notifications.
+   */
+  public int getNotificationNumber() {
+    int rowCount = 0;
+    try {
+      DatabaseManager database = DatabaseManager.getInstance();
+      Connection conn = database.getConnection();
+      PreparedStatement stmt = conn.prepareStatement("select * from Notification where userid = ?");
+      stmt.setInt(1, this.user);
+      try (ResultSet rs = stmt.executeQuery()) {
+        while (rs.next()) {
+          rowCount++;
+        }
+      }
+    } catch (SQLException e) {
+      System.out.println("Connection failed");
+      e.printStackTrace();
+    }
+    return rowCount;
+  }
+  
+  /**
+   * Menu that tries to go to the search menu.
+   */
+
+  public void goToSearchMenu() throws HeadlessException, SQLException, IOException {
+    Search searchMenu = new Search(this.user, this.stage, this.scene, this.isAdmin);
+    searchMenu.showSearch();
+
+  }
+
+  public int getUser() {
+    return user;
+  }
+
+  public void goToHelp() throws HeadlessException, SQLException, IOException {
+    Help helping = new Help(this.stage, this.user, this.isAdmin, this.scene);
+    helping.displayHelp();
+  }
+
+  public boolean getAdminStatus() {
+    return isAdmin;
+  }
+}

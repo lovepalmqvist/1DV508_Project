@@ -1,0 +1,142 @@
+package cookbook;
+
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
+import javafx.stage.Stage;
+
+/**
+ * This class is only accessed by admins and lets them make changes to existing users.
+ */
+public class UserManager extends OuterBoarder {
+
+  private Connection conn;
+
+  UserManager(int loginUser, Stage currenStage, boolean admin, Scene sceneToUse) {
+    super(loginUser, currenStage, sceneToUse, admin);
+    try {
+      DatabaseManager database = DatabaseManager.getInstance();
+      conn = database.getConnection();
+    } catch (SQLException e) {
+      e.printStackTrace();
+    }
+  }
+
+  /**
+   * Lists the users for the admin to choose from. 
+   */
+  public void listUsers(GridPane pane) {
+    pane.getChildren().clear();
+    try {      
+      PreparedStatement pstm = conn.prepareStatement("SELECT userID, userName, isAdmin FROM Users");
+      ResultSet rs = pstm.executeQuery();
+      Button createNewUser = new Button("Create new user");
+      pane.addRow(0, createNewUser);
+      createNewUser.setOnAction(e -> {
+        CreateNewUser newUser = new CreateNewUser(stage, user, isAdmin, scene);
+        try {
+          newUser.createNewUserStart(stage);
+        } catch (SQLException | IOException i) {
+          i.printStackTrace();
+        }
+      });
+      int i = 1;
+      while (rs.next()) {
+        if (!rs.getBoolean("isAdmin")) {
+          Button modifyButton = new Button("Modify user");
+          Button deleteButton = new Button("Delete user");
+          String color = "-fx-background-color: #e60000;"
+                         + "-fx-text-fill: white;"
+                         + "-fx-font-weight: bold;" 
+                         + "-fx-padding: 5px 10px;";
+          deleteButton.setStyle(color);
+
+          pane.addRow(i, new Label(rs.getString("userName")), modifyButton, deleteButton);
+          i++;
+          int userId = rs.getInt("userID");
+          modifyButton.setOnAction(e -> {
+            try {
+              modifyUser(userId, pane);
+            } catch (Exception erro) {
+              erro.printStackTrace();
+            }
+          });
+          deleteButton.setOnAction(e -> {
+            try {
+              deleteUser(userId, pane);
+              listUsers(pane);
+            } catch (SQLException r) {
+              r.printStackTrace();
+            }
+          });
+        }
+      }
+    } catch (SQLException er) {
+      System.out.println("Connection failed");
+      er.printStackTrace();
+    }
+  }
+
+  /**
+   * Deletes the desired user from the database.
+   */
+  public void deleteUser(int userId, GridPane pane) throws SQLException {
+    PreparedStatement pstmt = conn.prepareStatement("DELETE FROM Users WHERE userID = ?");
+    pstmt.setInt(1, userId);
+    int rowsDeleted = pstmt.executeUpdate();
+    if (rowsDeleted > 0) {
+      System.out.println("User with ID " + userId + " has been deleted successfully.");
+    } else {
+      System.out.println("No user found with ID " + userId);
+    }
+  }
+
+  /**
+   * Modifies users.
+   */
+  public void modifyUser(int userId, GridPane pane) throws SQLException {
+    pane.getChildren().clear();
+    PreparedStatement pstmt =
+         conn.prepareStatement("SELECT userName, name, Password FROM Users WHERE userID = ?");
+    pstmt.setInt(1, userId);
+    ResultSet rs = pstmt.executeQuery();
+    if (rs.next()) {
+      TextField usNameField = new TextField(rs.getString("userName"));
+      TextField nameField = new TextField(rs.getString("name"));
+      TextField pwField = new TextField(rs.getString("Password"));
+      Button saveButton = new Button("Save");
+      saveButton.setOnAction(e -> {
+        try {
+          updateUserData(userId, usNameField.getText(), nameField.getText(), pwField.getText());
+          listUsers(pane);
+        } catch (SQLException ex) {
+          ex.printStackTrace();
+        }
+      });
+      pane.addRow(1, new Label("Username:"), usNameField);
+      pane.addRow(2, new Label("Name:"), nameField);
+      pane.addRow(3, new Label("Password:"), pwField);
+      pane.addRow(4, saveButton);
+    }
+  }
+
+  /**
+   * Updates the database with the updated user credentials.
+   */
+  public void updateUserData(int usId, String usName, String name, String pw) throws SQLException {
+    String updateQuery = "UPDATE Users SET userName = ?, name = ?, Password = ? WHERE userID = ?";
+    PreparedStatement pstmt = conn.prepareStatement(updateQuery);
+    pstmt.setString(1, usName);
+    pstmt.setString(2, name);
+    pstmt.setString(3, pw);
+    pstmt.setInt(4, usId);
+    pstmt.executeUpdate();
+  }
+}
