@@ -18,9 +18,11 @@ import javafx.stage.Stage;
 public class UserManager extends OuterBoarder {
 
   private Connection conn;
+  private int currentUser;
 
   UserManager(int loginUser, Stage currenStage, boolean admin, Scene sceneToUse) {
     super(loginUser, currenStage, sceneToUse, admin);
+    currentUser = loginUser;
     try {
       DatabaseManager database = DatabaseManager.getInstance();
       conn = database.getConnection();
@@ -29,14 +31,13 @@ public class UserManager extends OuterBoarder {
     }
   }
 
+
   /**
    * Lists the users for the admin to choose from. 
    */
   public void listUsers(GridPane pane) {
     pane.getChildren().clear();
     try {      
-      PreparedStatement pstm = conn.prepareStatement("SELECT userID, userName, isAdmin FROM Users");
-      ResultSet rs = pstm.executeQuery();
       Button createNewUser = new Button("Create new user");
       pane.addRow(0, createNewUser);
       createNewUser.setOnAction(e -> {
@@ -47,7 +48,18 @@ public class UserManager extends OuterBoarder {
           i.printStackTrace();
         }
       });
-      int i = 1;
+      PreparedStatement pstm = conn.prepareStatement("SELECT userID, userName, isAdmin FROM Users");
+      ResultSet rs = pstm.executeQuery();
+      Button modifyButtonUser = new Button("Modify user");
+      pane.addRow(1, new Label("You:"), modifyButtonUser);
+      modifyButtonUser.setOnAction(e -> {
+        try {
+          modifyUser(this.currentUser, pane);
+        } catch (Exception erro) {
+          erro.printStackTrace();
+        }
+      });
+      int i = 2;
       while (rs.next()) {
         if (!rs.getBoolean("isAdmin")) {
           Button modifyButton = new Button("Modify user");
