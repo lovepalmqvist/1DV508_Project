@@ -6,32 +6,11 @@
   "configurations": [
     {
       "type": "java",
-      "name": "Main",
-      "request": "launch",
-      "mainClass": "cookbook.Main",
-      "projectName": "app"
-    },
-    {
-      "type": "java",
-      "name": "CreateNewUser",
-      "request": "launch",
-      "mainClass": "cookbook.CreateNewUser",
-      "projectName": "app"
-    },
-    {
-      "type": "java",
-      "name": "Cookbook",
-      "request": "launch",
-      "mainClass": "cookbook.Cookbook",
-      "projectName": ""
-    },
-    {
-      "type": "java",
       "name": "Cookbook",
       "request": "launch",
       "mainClass": "cookbook.Cookbook",
       "projectName": "app",
-      "vmArgs": "--module-path \"./javafx-sdk-20/lib\" --add-modules javafx.controls,javafx.fxml"
+      "vmArgs": "--module-path \"./JAVAFX/lib\" --add-modules javafx.controls,javafx.fxml"
     }
   ]
 }
