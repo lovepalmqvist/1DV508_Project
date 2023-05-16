@@ -38,9 +38,9 @@ public abstract class OuterBoarder {
    */
   public void goToDinnerlist() throws HeadlessException, SQLException, IOException {
     DinnerList dinnerLogic = new DinnerList(this.user, this.stage, this.scene, this.isAdmin);
-    DinnerListUi dinner = new DinnerListUi(dinnerLogic);
-    dinner.start(this.stage, this.scene);
+    dinnerLogic.activate();
   }
+
 
   public void goToAddRecipe() throws Exception {
     AddRecipe addRecipe = new AddRecipe(this.user, this.stage, this.scene, this.isAdmin);

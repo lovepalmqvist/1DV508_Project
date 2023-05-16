@@ -6,6 +6,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -312,5 +316,161 @@ public class Recipe extends OuterBoarder {
       status = false;
     }
     return status;
+  }
+
+  /**
+   * Checks if the asked for date in "addingToDinner" is a valid date.
+   * E.g, 2023-05-15 = true, 2023-02-31 = false.
+   */
+  public boolean isValidDate(String dateString) {
+    SimpleDateFormat parser = new SimpleDateFormat("yyyy-MM-dd");
+    parser.setLenient(false);
+    try {
+      parser.parse(dateString);
+      return true;
+    } catch (ParseException e) {
+      return false;
+    }
+  }
+
+
+
+  /**
+   * Adds the recipe to the chosen date.
+   */
+  public String addingToDinner(String chosenYear, String chosenMonth, String chosenDay) {
+    // iterate through the currentDate. If match:, insert into that date
+    // If no match:
+    // Create new List, create new Week, add to that new Week.
+
+    // What if new date, but same week?
+    // Program can check if it's the same week. 
+    // If the same week, then add to same List. Otherwise, make new list.
+    try {
+      Boolean dayIsInWeek = false;
+      Boolean hasBeenAdded = false;
+      // weekHasListID - The current week belongs to a listID
+      Integer listIdd = -1;
+      
+
+      DatabaseManager database = DatabaseManager.getInstance();
+      Connection conn = database.getConnection();
+
+      // This for loop goes through the days of the week that the chosen date is in, and checks
+      // if there is any recipe for that week and therefore if there is a listID
+      // for that week. If yes, it adds the recipe to said listID.
+      // If no, it'll move to the if statement that comes afterwards.
+
+      String formattedDate = chosenYear + "-" + chosenMonth + "-" + chosenDay;
+      Boolean isValidDate = isValidDate(formattedDate);
+      if (isValidDate) {
+        LocalDate date = LocalDate.of(
+            Integer.parseInt(chosenYear),
+            Integer.parseInt(chosenMonth),
+            Integer.parseInt(chosenDay)
+        );
+        LocalDate startOfWeek = date.with(DayOfWeek.MONDAY);
+        for (int i = 0; i < 7; i++) {
+          LocalDate currentDate = startOfWeek.plusDays(i);
+          String dateString = currentDate.toString();
+          String sqlWeekRealMaybe = "SELECT currentDate FROM Week WHERE currentDate = ?";
+          PreparedStatement stmtLast = conn.prepareStatement(sqlWeekRealMaybe);
+          stmtLast.setString(1, dateString);
+          System.out.println(stmtLast);
+          ResultSet rsLast = stmtLast.executeQuery();
+          if (rsLast.next()) {
+            dayIsInWeek = true;
+            String sqlGetListId = "SELECT ListID, RecID FROM Week WHERE currentDate = ? AND UserID = ?";
+            PreparedStatement stmtGetListId = conn.prepareStatement(sqlGetListId);
+            stmtGetListId.setString(1, dateString);
+            stmtGetListId.setInt(2, getUser());
+            System.out.println(stmtGetListId);
+            System.out.println(date);
+            ResultSet rsGetListId = stmtGetListId.executeQuery();
+            if (rsGetListId.next() && (hasBeenAdded == false)) {
+              listIdd = rsGetListId.getInt("ListID");
+              dayIsInWeek = true;
+              Integer recidInteger = rsGetListId.getInt("RecID");
+              if (recidInteger.equals(getRecId()) && date.equals(currentDate)) {
+                System.out.println("I'm a giraffe");
+                return "Recipe has already been added to this day";
+              } else if (date.equals(currentDate) && !recidInteger.equals(getRecId())) {
+                String insertSqlIntoWeek = "INSERT INTO Week "
+                      + "(currentDate, ListID, RecID, UserID) "
+                      + "VALUES (?, ?, ?, ?)";
+                PreparedStatement stmtInsertIntoWeek = conn.prepareStatement(insertSqlIntoWeek);
+                stmtInsertIntoWeek.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
+                stmtInsertIntoWeek.setInt(2, listIdd);
+                stmtInsertIntoWeek.setInt(3, getRecId());
+                stmtInsertIntoWeek.setInt(4, getUser());
+                stmtInsertIntoWeek.executeUpdate();
+                System.out.println("The INSERT STATEMENT SHOULD WORK");
+                hasBeenAdded = true;
+                return "Recipe added succesfully!";
+              }
+            }
+          }
+        }
+        
+        // This if statement creates a new listID, meaning it's used in case the week doesn't have
+        // any days with recipes already.
+        if (dayIsInWeek == true) {
+          // iterate over the results and print each currentDate value
+          // Date or String datatype? Which is best?
+
+
+          System.out.printf("THIS IS THE LISTID WE'RE USING: ", listIdd);
+          System.out.println("No new ListID has been made");
+          String insertSql = "INSERT INTO Week (currentDate, ListID, RecID, UserID) VALUES (?, ?, ?, ?)";
+          PreparedStatement stmtInsert = conn.prepareStatement(insertSql);
+          //String currentDateChosen = chosenYear + "-" + chosenMonth + "-" + chosenDay;
+          stmtInsert.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
+          stmtInsert.setInt(2, listIdd);
+          stmtInsert.setInt(3, getRecId());
+          stmtInsert.setInt(4, getUser());
+          System.out.println(stmtInsert);
+          stmtInsert.executeUpdate();
+          return "Recipe added succesfully!";
+        
+        } else if (dayIsInWeek == false) {
+          // create the SQL statement to insert into Lists table
+          String insertSql = "INSERT INTO Lists (UserID, Date) VALUES (?, ?)";
+          PreparedStatement stmtInsert = conn.prepareStatement(insertSql);
+          System.out.println("New ListID has been made YAY");
+          
+          // set the values for the prepared statement
+          stmtInsert.setInt(1, getUser());
+          stmtInsert.setString(2, chosenYear + "-" + chosenMonth + "-" + chosenDay);
+          
+          // execute the insert statement
+          stmtInsert.executeUpdate();
+  
+          String selectSql = "SELECT MAX(ListID) as ListID FROM Lists WHERE UserID = ?;";
+          PreparedStatement stmtSelect = conn.prepareStatement(selectSql);
+          stmtSelect.setInt(1, getUser());
+          ResultSet rsLastId = stmtSelect.executeQuery();
+          if (rsLastId.next()) {
+            Integer listId = rsLastId.getInt("ListID");
+            String insertSqlIntoWeek = "INSERT INTO Week "
+                + "(currentDate, ListID, RecID, UserID) "
+                + "VALUES (?, ?, ?, ?)";
+            PreparedStatement stmtInsertIntoWeek = conn.prepareStatement(insertSqlIntoWeek);
+            stmtInsertIntoWeek.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
+            stmtInsertIntoWeek.setInt(2, listId);
+            stmtInsertIntoWeek.setInt(3, getRecId());
+            stmtInsertIntoWeek.setInt(4, getUser());
+            stmtInsertIntoWeek.executeUpdate();
+            return "Recipe added succesfully!";
+          }
+        }
+        return "Recipe added succesfully!";
+      } else {
+        return "Invalid date";
+      }
+    } catch (SQLException e) {
+      System.out.println("Failure in Recipe: 'Adding recipe to Weekly Dinner List'");
+      e.printStackTrace();
+    }
+    return "Recipe seems to not have been added successfully.";
   }
 }
