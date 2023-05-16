@@ -419,3 +419,4 @@ public class RecipeUi extends OuterBoardUi {
   } 
 
 }
+
