@@ -161,7 +161,19 @@ public abstract class OuterBoardUi implements MenuUiInterface {
     });
 
     Button option5 = new Button("Shopping lista");
+  
+    option5.setOnAction(e -> {
+      System.out.println("Hej");
+      try {
+        logicMenu.goToShopping();
+      } catch (SQLException | HeadlessException | IOException e1) {
+        e1.printStackTrace();
+      }
+    });
+      
     VBox menuOptions = new VBox(10, option1, option3, option4, option5, option6, option7);
+
+
 
     if (logicMenu.getAdminStatus()) {
       Button option2 = new Button("Hantera användare");

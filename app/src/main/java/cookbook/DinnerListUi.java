@@ -37,18 +37,15 @@ public class DinnerListUi extends OuterBoardUi {
 
   DinnerListUi(DinnerList logic, Integer weekExtend, Pair<VBox, GridPane> pair, HBox buttonBox) {
     super(logic);
-    this.weekExtend = weekExtend;
     this.pair = pair;
     this.buttonBox = buttonBox;
   }
 
-  private Boolean thisYear = true;
 
   private HBox buttonBox;
 
   private Pair<VBox, GridPane> pair;
 
-  private Integer weekExtend;
 
 
 

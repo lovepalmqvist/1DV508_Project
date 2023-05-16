@@ -59,7 +59,12 @@ public abstract class OuterBoarder {
 
   }
 
-  public void goToShopping(){
+  /**
+   * Goes to the shopping window.
+   */
+  public void goToShopping() throws SQLException, HeadlessException, IOException {
+    ShoppingListWindow shopping = new ShoppingListWindow(this.stage, this.user, 
+          this.isAdmin, this.scene);
 
   }
 
