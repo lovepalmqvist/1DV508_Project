@@ -23,7 +23,6 @@ import javafx.stage.Stage;
  */
 public class HelpUi extends OuterBoardUi {
   private TextField searchfield;
-  private Help helpLogic;
 
   HelpUi(Help help) {
     super(help);
@@ -55,8 +54,12 @@ public class HelpUi extends OuterBoardUi {
     searchButton.setOnAction(e -> {
       String currentSearch = searchfield.getText();
       try {
-        ArrayList<String> help = helpLogic.fetchHelp(currentSearch);
-        textArea.setText(String.join("\n", help));
+        if (this.logicMenu instanceof Help) {
+          Help helpLogic = (Help) this.logicMenu;
+          ArrayList<String> helpLo = helpLogic.fetchHelp(currentSearch);
+          textArea.setText(String.join("\n", helpLo));
+        }
+        
       } catch (SQLException e1) {
         e1.printStackTrace();
       }

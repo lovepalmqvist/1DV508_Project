@@ -127,6 +127,11 @@ fabric.properties
 # Mobile Tools for Java (J2ME)
 .mtj.tmp/
 
+# SDK Folder
+javafx-sdk-20/
+javafx-sdk-20-mac/
+
+
 # Package Files #
 *.jar
 *.war
@@ -219,3 +224,4 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/intellij,java,windows,macos,visualstudiocode
+
