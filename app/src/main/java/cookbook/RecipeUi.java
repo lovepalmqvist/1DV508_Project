@@ -179,7 +179,6 @@ public class RecipeUi extends OuterBoardUi {
               successFailure.setText("Du lyckades buffa " + userToSend + "!");
               successFailure.setTextFill(Color.GREEN);
             } catch (SQLException e1) {
-              // TODO Auto-generated catch block
               e1.printStackTrace();
             }
           } else {
@@ -188,7 +187,6 @@ public class RecipeUi extends OuterBoardUi {
             successFailure.setTextFill(Color.RED);
           }
         } catch (SQLException e1) {
-          // TODO Auto-generated catch block
           e1.printStackTrace();
         }
 

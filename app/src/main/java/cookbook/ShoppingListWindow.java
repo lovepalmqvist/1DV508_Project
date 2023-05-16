@@ -6,13 +6,10 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -20,13 +17,8 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
-import javafx.scene.input.KeyCombination;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.shape.Box;
 import javafx.stage.Stage;
 
 
@@ -113,7 +105,7 @@ public class ShoppingListWindow extends Application {
           if (ingId == -1) {
             //The ingredient has not been encountered before, so query the database to get its IngID
             try (PreparedStatement ingIdStmt = conn.prepareStatement("SELECT IngID FROM "
-                    +"Ingredients WHERE LOWER(name) = LOWER(?)")) {
+                    + "Ingredients WHERE LOWER(name) = LOWER(?)")) {
               ingIdStmt.setString(1, ingName);
               ResultSet ingIdRs = ingIdStmt.executeQuery();
               if (ingIdRs.next()) {
@@ -150,7 +142,7 @@ public class ShoppingListWindow extends Application {
         String name1 = "";
 
         try (PreparedStatement ingNameStmt = conn.prepareStatement("SELECT name FROM "
-                +"Ingredients WHERE IngID = ?")) {
+                + "Ingredients WHERE IngID = ?")) {
           int ingredientId;
           try {
             ingredientId = Integer.parseInt(ingId);
