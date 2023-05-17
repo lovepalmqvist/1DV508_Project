@@ -15,7 +15,7 @@ import javafx.stage.Stage;
 
 public class Comments extends OuterBoarder {
   private Connection connection;
-  
+
   /**
    * .
    */
