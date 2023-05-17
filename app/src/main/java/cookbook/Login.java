@@ -7,6 +7,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.scene.Scene;
@@ -73,9 +76,12 @@ public class Login {
         System.out.println(user);
         Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
           boolean adminstatus = getAdminStatus(user);
-          Search menu = new Search(user, stage, scene, adminstatus);
+          SearchByRecipe search = new SearchByRecipe(user, stage, scene, adminstatus);
+          List<String> selectedFilters = new ArrayList<>();
+          List<Recipe> searchResults = search.search("", selectedFilters);
+          SearchResultsUi ui = new SearchResultsUi(search, searchResults);
           try {
-            menu.showSearch();
+            ui.start(stage, scene);
           } catch (HeadlessException | SQLException | IOException e1) {
             e1.printStackTrace();
           }

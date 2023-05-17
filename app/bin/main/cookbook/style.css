@@ -1,0 +1,61 @@
+/* Hvuudknapparna */
+
+.button1 {
+  -fx-background-color: linear-gradient(to bottom left, #76B947, #ffffff);
+  -fx-text-fill: #333333;
+  -fx-font-size: 16px;
+  animation: pulseEffect 0.5s;
+
+}
+
+.button1:active {
+  -fx-background-color: #76B947;
+  -fx-text-fill: #ffffff;
+}
+
+.button1:hover {
+  -fx-background-color: #76B947;
+  -fx-text-fill: #ffffff;
+}
+
+/* Checkboxarna */
+.check-box {
+  -fx-graphic: null;
+}
+
+.check-box:selected .box {
+  -fx-background-color: #76B947;
+}
+
+.check-box .box {
+  -fx-border-radius: 50%;
+  -fx-background-radius: 50%;
+  -fx-background-color: #ccc;
+}
+
+/* Search button*/
+.button-search {
+  -fx-background-color: #76B947;
+  -fx-text-fill: #ffffff;
+  -fx-background-radius: 30px; /* Adjust the radius to create an oval shape */
+  -fx-padding: 10px 20px;
+  -fx-font-size: 14px;
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1); /* Add a subtle drop shadow effect */
+  -fx-transition-duration: 0.3s; /* Set the transition duration */
+}
+
+.button-search:hover {
+  -fx-background-color: #5D923C; /* Darker color when hovering */
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 0, 1); /* Increase the drop shadow effect */
+}
+
+.button-search:pressed {
+  -fx-background-color: #8ACB5A; /* Brighter color when pressed */
+}
+.recipe-title {
+  -fx-text-fill: green;
+  -fx-font-size: 24px;
+  -fx-font-weight: bold;
+  -fx-font-family: 'Helvetica Neue', Arial, sans-serif;
+  -fx-alignment: center;
+}
