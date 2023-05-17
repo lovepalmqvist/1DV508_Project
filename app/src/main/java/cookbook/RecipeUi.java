@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
@@ -82,9 +83,7 @@ public class RecipeUi extends OuterBoardUi {
       Label whatMessage = new Label("What message do you want to send with it?");
       whatMessage.setVisible(false);
 
-      Button notify = new Button("Notify");
-      notify.getStyleClass().add("button-search");
-
+      Button notify = new Button("Buffa");
       notify.setOnAction(e -> {
         if (choiceBox.isVisible()) {
           choiceBox.setVisible(false);
@@ -464,19 +463,54 @@ public class RecipeUi extends OuterBoardUi {
       Label title = new Label("Comments");
       title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-padding: 10px;");
       title.setAlignment(Pos.CENTER_RIGHT);
-
+      
       TextArea commentTextArea = new TextArea();
       commentTextArea.setMaxWidth(300);
       commentTextArea.setMaxHeight(200);
-
       commentTextArea.setWrapText(true);
-      Button send = new Button("send");
-      VBox commentBox = new VBox(title, commentTextArea, send);
+      ListView<String> commentListView = new ListView<>();
+      commentListView.setPrefSize(300, 200);
+      Integer userId = logicMenu.getUser();
+      Stage currentStage = logicMenu.getStage();
+      Scene currentScene = logicMenu.getScene();
+      Integer Recid = recipe.getRecId(); 
+      Boolean adminStatus = logicMenu.getAdminStatus();
+
+      Comments comments = new Comments(userId, currentStage, currentScene, adminStatus);
+      List<String> updatedComments = comments.getCommentsWithUserNames(Recid);
+      commentListView.getItems().addAll(updatedComments);
+
+
+
+      
+      Button send = new Button("Send");
+      send.setOnAction(e -> {
+      String comment = commentTextArea.getText();
+      // Create an instance of the Comments class
+      try {
+          comments.saveComment(userId, Recid, comment);
+          commentTextArea.clear();
+          RecipeUi ui = new RecipeUi(recipe);
+          try {
+            ui.start(recipe.getStage(), recipe.getScene());
+          } catch (HeadlessException | SQLException | IOException j) {
+            j.printStackTrace();
+          }
+          
+          
+      } catch (Exception ex) {
+          ex.printStackTrace();
+
+      }
+      });
+    
+      VBox commentBox = new VBox(title, commentTextArea, send, commentListView);
       commentBox.setAlignment(Pos.BOTTOM_RIGHT);
 
       title.setStyle("-fx-font-size: 40px; -fx-font-weight: bold; -fx-padding: 10;");
       title.setAlignment(Pos.CENTER);
       HBox commentSection = new HBox(commentBox);
+      commentListView.setMaxWidth(300);
       commentSection.setAlignment(Pos.CENTER_RIGHT);
       
 
@@ -526,32 +560,26 @@ public class RecipeUi extends OuterBoardUi {
 
   private Button setButtonInfo(Recipe recipe) {
     Button starButton = new Button("");
-    starButton.setPrefWidth(100);
     boolean favoriteStatus = recipe.getFavoriteStatus();
     if (favoriteStatus) {
       starButton.setText("Unstar");
-      starButton.getStyleClass().clear(); // Clear existing CSS classes
-      starButton.getStyleClass().add("button-search");
     } else {
       starButton.setText("Star");
-      starButton.getStyleClass().clear(); // Clear existing CSS classes
-      starButton.getStyleClass().add("button-search");
     }
     starButton.setOnAction(e -> {
       boolean status = recipe.getFavoriteStatus();
+      System.out.println("favoriteStatus");
       if (status) {
+        System.out.println("unfavorites");
         starButton.setText("Star");
-        starButton.getStyleClass().clear(); // Clear existing CSS classes
-        starButton.getStyleClass().add("button-search");
         try {
           recipe.unstar();
         } catch (SQLException e1) {
           e1.printStackTrace();
         }
       } else {
+        System.out.println("favorites");
         starButton.setText("Unstar");
-        starButton.getStyleClass().clear(); // Clear existing CSS classes
-        starButton.getStyleClass().add("button-search");
         try {
           recipe.star();
         } catch (SQLException e1) {
@@ -560,7 +588,6 @@ public class RecipeUi extends OuterBoardUi {
       }
     });
     return starButton;
-
   }
 
   public void setMultiplicative(Integer multiplicative) {
@@ -582,4 +609,3 @@ public class RecipeUi extends OuterBoardUi {
 
 }
 
- 
