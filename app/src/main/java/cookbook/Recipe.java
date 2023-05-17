@@ -422,7 +422,8 @@ public class Recipe extends OuterBoarder {
           ResultSet rsLast = stmtLast.executeQuery();
           if (rsLast.next()) {
             dayIsInWeek = true;
-            String sqlGetListId = "SELECT ListID, RecID FROM Week WHERE currentDate = ? AND UserID = ?";
+            String sqlGetListId = "SELECT ListID, RecID FROM Week"
+                + " WHERE currentDate = ? AND UserID = ?";
             PreparedStatement stmtGetListId = conn.prepareStatement(sqlGetListId);
             stmtGetListId.setString(1, dateString);
             stmtGetListId.setInt(2, getUser());
@@ -463,7 +464,8 @@ public class Recipe extends OuterBoarder {
 
           System.out.printf("THIS IS THE LISTID WE'RE USING: ", listIdd);
           System.out.println("No new ListID has been made");
-          String insertSql = "INSERT INTO Week (currentDate, ListID, RecID, UserID) VALUES (?, ?, ?, ?)";
+          String insertSql = "INSERT INTO Week (currentDate, ListID, RecID, UserID)"
+              + "VALUES (?, ?, ?, ?)";
           PreparedStatement stmtInsert = conn.prepareStatement(insertSql);
           //String currentDateChosen = chosenYear + "-" + chosenMonth + "-" + chosenDay;
           stmtInsert.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
