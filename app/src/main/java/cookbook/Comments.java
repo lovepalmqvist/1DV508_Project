@@ -15,9 +15,7 @@ import javafx.stage.Stage;
 
 public class Comments extends OuterBoarder {
   private Connection connection;
-  private Integer userId;
-  private String username;
-
+  
   /**
    * .
    */
