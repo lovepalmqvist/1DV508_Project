@@ -6,15 +6,17 @@ import java.sql.SQLException;
 import java.util.List;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-public class SearchResultsUi extends OuterBoardUi{
+/**
+ * .
+ */
+
+public class SearchResultsUi extends OuterBoardUi {
   List<Recipe> results;
 
   SearchResultsUi(OuterBoarder outer, List<Recipe> results) {
@@ -25,10 +27,16 @@ public class SearchResultsUi extends OuterBoardUi{
 
   }
 
+  /**
+   * .
+   */
+
   public void displayState(Stage stage, Scene scene, BorderPane outerPane)
       throws HeadlessException, SQLException, IOException {
     if (results.isEmpty()) {
-      Label stufftodo = new Label("No Results Found\nYour search did not match any recipes\nPlease try a different search term");
+      Label stufftodo = new Label(
+          "No Results Found\nYour search did not match any recipes\n"
+          + "Please try a different search term");
       outerPane.setCenter(stufftodo);
       scene.setRoot(outerPane);
       stage.setScene(scene);

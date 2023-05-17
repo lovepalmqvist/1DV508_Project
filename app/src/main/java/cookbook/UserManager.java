@@ -35,8 +35,6 @@ public class UserManager extends OuterBoarder {
   public void listUsers(GridPane pane) {
     pane.getChildren().clear();
     try {      
-      PreparedStatement pstm = conn.prepareStatement("SELECT userID, userName, isAdmin FROM Users");
-      ResultSet rs = pstm.executeQuery();
       Button createNewUser = new Button("Create new user");
       createNewUser.getStyleClass().add("button-search");
       pane.addRow(0, createNewUser);
@@ -48,6 +46,8 @@ public class UserManager extends OuterBoarder {
           i.printStackTrace();
         }
       });
+      PreparedStatement pstm = conn.prepareStatement("SELECT userID, userName, isAdmin FROM Users");
+      ResultSet rs = pstm.executeQuery();
       int i = 1;
       while (rs.next()) {
         if (!rs.getBoolean("isAdmin")) {

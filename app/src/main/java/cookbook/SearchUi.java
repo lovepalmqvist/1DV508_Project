@@ -2,28 +2,19 @@ package cookbook;
 
 import java.awt.HeadlessException;
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontPosture;
-import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
 /**
@@ -79,12 +70,6 @@ public class SearchUi extends OuterBoardUi {
 
       String query = searchField.getText();
       try {
-        Integer userid = logicMenu.getUser();
-        Stage currentStage = logicMenu.getStage();
-        Scene currentScene = logicMenu.getScene();
-        Boolean adminStatus = logicMenu.getAdminStatus();
-        SearchByRecipe searchByRecipe = new SearchByRecipe(userid, currentStage, currentScene, adminStatus);
-
         List<String> selectedFilters = new ArrayList<>();
         if (filter1.isSelected()) {
           selectedFilters.add("Vegetarian");
@@ -110,6 +95,13 @@ public class SearchUi extends OuterBoardUi {
         if (filter8.isSelected()) {
           selectedFilters.add("Sweets");
         }
+        Integer userid = logicMenu.getUser();
+        Stage currentStage = logicMenu.getStage();
+        Scene currentScene = logicMenu.getScene();
+        Boolean adminStatus = logicMenu.getAdminStatus();
+
+        SearchByRecipe searchByRecipe = new SearchByRecipe(userid, currentStage,
+            currentScene, adminStatus);
 
         List<Recipe> searchResults = searchByRecipe.search(query, selectedFilters);
 

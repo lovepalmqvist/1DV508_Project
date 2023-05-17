@@ -337,6 +337,10 @@ public class Recipe extends OuterBoarder {
     }
   }
 
+  /**
+   * .
+   */
+
   public ArrayList<String> getIngridientInformation() throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
@@ -357,6 +361,10 @@ public class Recipe extends OuterBoarder {
     return rows;
   }
 
+  /**
+   * .
+   */
+  
   public Label getNameLabelWithHyperlink() {
     Label newLabel = new Label(this.name);
     newLabel.setStyle("-fx-font-size: 20pt; -fx-font-weight: bold;");

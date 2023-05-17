@@ -10,7 +10,6 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -514,11 +513,11 @@ public class RecipeUi extends OuterBoardUi {
       Integer userId = logicMenu.getUser();
       Stage currentStage = logicMenu.getStage();
       Scene currentScene = logicMenu.getScene();
-      Integer Recid = recipe.getRecId(); 
+      Integer recId = recipe.getRecId(); 
       Boolean adminStatus = logicMenu.getAdminStatus();
 
       Comments comments = new Comments(userId, currentStage, currentScene, adminStatus);
-      List<String> updatedComments = comments.getCommentsWithUserNames(Recid);
+      List<String> updatedComments = comments.getCommentsWithUserNames(recId);
       commentListView.getItems().addAll(updatedComments);
 
 
@@ -526,10 +525,10 @@ public class RecipeUi extends OuterBoardUi {
       
       Button send = new Button("Send");
       send.setOnAction(e -> {
-      String comment = commentTextArea.getText();
-      // Create an instance of the Comments class
-      try {
-          comments.saveComment(userId, Recid, comment);
+        String comment = commentTextArea.getText();
+        // Create an instance of the Comments class
+        try {
+          comments.saveComment(userId, recId, comment);
           commentTextArea.clear();
           RecipeUi ui = new RecipeUi(recipe);
           try {
@@ -539,10 +538,9 @@ public class RecipeUi extends OuterBoardUi {
           }
           
           
-      } catch (Exception ex) {
+        } catch (Exception ex) {
           ex.printStackTrace();
-
-      }
+        }
       });
     
       VBox commentBox = new VBox(title, commentTextArea, send, commentListView);

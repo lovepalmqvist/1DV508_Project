@@ -9,20 +9,28 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-public class SearchByRecipe extends OuterBoarder{
+/**
+ * .
+ */
+
+public class SearchByRecipe extends OuterBoarder {
   
   
   SearchByRecipe(int loginUser, Stage currenStage, Scene theScene, boolean admin) {
     super(loginUser, currenStage, theScene, admin);
   }
 
+  /**
+   * .
+   */
+
   public List<Recipe> search(String query, List<String> tags) {
     List<Recipe> recipes = new ArrayList<>();
-    String sql = "SELECT DISTINCT r. RecID, r.name, r.description, r.shortdescription FROM Recipies r  WHERE r.name LIKE ? ORDER BY r.name ASC";
+    String sql = "SELECT DISTINCT r. RecID, r.name, r.description, r.shortdescription "
+        + "FROM Recipies r  WHERE r.name LIKE ? ORDER BY r.name ASC";
           
     try {
       DatabaseManager database = DatabaseManager.getInstance();
@@ -38,7 +46,8 @@ public class SearchByRecipe extends OuterBoarder{
         String shortDescription = rs.getString("shortdescription");
 
       
-        Recipe recipe = new Recipe(recId, description, name, shortDescription, this.user, this.stage, this.isAdmin, this.scene);
+        Recipe recipe = new Recipe(recId, description, name, shortDescription,
+            this.user, this.stage, this.isAdmin, this.scene);
         recipes.add(recipe);
         
       }  
@@ -46,7 +55,7 @@ public class SearchByRecipe extends OuterBoarder{
       System.out.println(e.getMessage());
     }
 
-    List<Recipe> filteredRecipes = TagFilter(tags, recipes);
+    List<Recipe> filteredRecipes = tagFilter(tags, recipes);
     
     /* Merging with the relevant ingredients. */
     List<Recipe> ingredientSearch = getIngridientMatches(query);
@@ -61,12 +70,13 @@ public class SearchByRecipe extends OuterBoarder{
     } else {
       return filteredRecipes;
     }
-
-    
-
   }
 
-  public List<Recipe> TagFilter(List<String> tags, List<Recipe> comparing) {
+  /**
+   * .
+   */
+
+  public List<Recipe> tagFilter(List<String> tags, List<Recipe> comparing) {
     List<Recipe> list = new ArrayList<>();
     try {
       // establish a connection to the database
@@ -78,11 +88,13 @@ public class SearchByRecipe extends OuterBoarder{
       }
       Statement stmt = conn.createStatement();
       ResultSet rs = stmt.executeQuery(
-            "SELECT DISTINCT Recipies.RecID, Recipies.name, Recipies.description, Recipies.shortdescription FROM Recipies "
+            "SELECT DISTINCT Recipies.RecID, Recipies.name, Recipies.description,"
+            + " Recipies.shortdescription FROM Recipies "
             + "JOIN RecipeTags ON Recipies.RecID = RecipeTags.RecID "
             + "JOIN Tags ON RecipeTags.TagID = Tags.TagID "
             + whereClause + "GROUP BY Recipies.RecID "
-            + "HAVING COUNT(DISTINCT Tags.TagName) = " + tags.size() + " ORDER BY Recipies.name ASC");
+            + "HAVING COUNT(DISTINCT Tags.TagName) = " + tags.size()
+            + " ORDER BY Recipies.name ASC");
 
       if (tags.isEmpty()) {
         rs = stmt.executeQuery("SELECT * FROM Recipies ORDER BY Recipies.name ASC");
@@ -94,7 +106,8 @@ public class SearchByRecipe extends OuterBoarder{
         String recipeInstructions = rs.getString("description");
         String shortDesc = rs.getString("shortdescription");
         int recId = Integer.parseInt(rs.getString("recID"));
-        Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc, this.user, this.stage, this.isAdmin, this.scene);
+        Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc,
+            this.user, this.stage, this.isAdmin, this.scene);
         list.add(rec);
       }
     } catch (SQLException e) {
@@ -115,6 +128,10 @@ public class SearchByRecipe extends OuterBoarder{
     
   }
 
+  /**
+   * .
+   */
+
   public List<Recipe> getIngridientMatches(String input) {
     List<Recipe> list = new ArrayList<>();
     Integer ka = 0;
@@ -122,7 +139,9 @@ public class SearchByRecipe extends OuterBoarder{
       // establish a connection to the database
       DatabaseManager database = DatabaseManager.getInstance();
       Connection conn = database.getConnection();
-      String val = "SELECT * FROM Ingredients LEFT JOIN RecipeMeasures ON Ingredients.IngID = RecipeMeasures.IngID JOIN Recipies ON Recipies.RecID = RecipeMeasures.RecID WHERE Ingredients.name = ?";
+      String val = "SELECT * FROM Ingredients LEFT JOIN "
+          + "RecipeMeasures ON Ingredients.IngID = RecipeMeasures.IngID "
+          + "JOIN Recipies ON Recipies.RecID = RecipeMeasures.RecID WHERE Ingredients.name = ?";
       PreparedStatement pstmt = conn.prepareStatement(val);
       pstmt.setString(1, input);
       ResultSet rs = pstmt.executeQuery();
@@ -137,16 +156,14 @@ public class SearchByRecipe extends OuterBoarder{
         String recipeInstructions = rs.getString("description");
         String shortDesc = rs.getString("shortdescription");
         int recId = Integer.parseInt(rs.getString("recID"));
-        Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc, this.user, this.stage, this.isAdmin, this.scene);
+        Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc,
+            this.user, this.stage, this.isAdmin, this.scene);
         list.add(rec);
       }
     } catch (SQLException e) {
       e.printStackTrace();
     }
-
     return list;
   }
-
-
 }
 
