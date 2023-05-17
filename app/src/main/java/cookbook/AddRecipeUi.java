@@ -54,6 +54,7 @@ public class AddRecipeUi extends OuterBoardUi {
     grid.add(nameLabel, 0, 0);
     //root.setSpacing(20);
     TextField nameField = new TextField();
+    nameField.getStyleClass().add("custom-search-bar");
     grid.add(nameField, 1, 0);
     //root.setSpacing(10);
 
@@ -62,6 +63,7 @@ public class AddRecipeUi extends OuterBoardUi {
     Label shortDescLabel = new Label("Short Description:");
     grid.add(shortDescLabel, 0, 1);
     TextField shortDescField = new TextField();
+    shortDescField.getStyleClass().add("custom-search-bar");
     grid.add(shortDescField, 1, 1);
 
     // Ingredients
@@ -91,6 +93,9 @@ public class AddRecipeUi extends OuterBoardUi {
 
       TextField ingredientNameField = new TextField();
       TextField ingredientQuantityField = new TextField();
+      ingredientNameField.getStyleClass().add("custom-search-bar");
+      ingredientQuantityField.getStyleClass().add("custom-search-bar");
+
       ingredientRow.getChildren().addAll(removeIngredientBtn, ingredientNameField, 
           ingredientQuantityField, unitChoiceBox);
 

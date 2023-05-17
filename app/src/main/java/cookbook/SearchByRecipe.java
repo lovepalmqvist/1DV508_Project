@@ -4,20 +4,25 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
-public class SearchByRecipe {
-    
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 
+public class SearchByRecipe extends OuterBoarder{
   
-  public List<Recipeforsearch> search(String query) {
-    List<Recipeforsearch> recipes = new ArrayList<>();
-    String sql = "SELECT r. RecID, r.name, r.description, r.shortdescription, i.name as ingredient, rm.amount, rm.unit " 
-                  + "FROM Recipies r " 
-                  + "INNER JOIN RecipeMeasures rm ON r.RecID = rm.RecID " 
-                  + "INNER JOIN Ingredients i ON rm.IngID = i.IngID " 
-                  + "WHERE r.name LIKE ?";
+  
+  SearchByRecipe(int loginUser, Stage currenStage, Scene theScene, boolean admin) {
+    super(loginUser, currenStage, theScene, admin);
+  }
+
+  public List<Recipe> search(String query, List<String> tags) {
+    List<Recipe> recipes = new ArrayList<>();
+    String sql = "SELECT DISTINCT r. RecID, r.name, r.description, r.shortdescription FROM Recipies r  WHERE r.name LIKE ? ORDER BY r.name ASC";
           
     try {
       DatabaseManager database = DatabaseManager.getInstance();
@@ -31,29 +36,117 @@ public class SearchByRecipe {
         String name = rs.getString("name");
         String description = rs.getString("description");
         String shortDescription = rs.getString("shortdescription");
-        int amount = rs.getInt("amount");
-        String unit = rs.getString("unit");
+
+      
+        Recipe recipe = new Recipe(recId, description, name, shortDescription, this.user, this.stage, this.isAdmin, this.scene);
+        recipes.add(recipe);
         
-        // Check if the recipe is already in the list
-        Recipeforsearch recipe = null;
-        for (Recipeforsearch r : recipes) {
-          if (rs.getCursorName().equals(name)) {
-            recipe = r;
-            break;
-          }
-        }
-            
-        // If the recipe isn't in the list yet, create a new Recipe object and add it to the list
-        if (recipe == null) {
-          recipe = new Recipeforsearch(recId, name, description, shortDescription);
-          recipes.add(recipe);
-        }
       }  
     } catch (SQLException e) {
       System.out.println(e.getMessage());
     }
 
-    return recipes;
+    List<Recipe> filteredRecipes = TagFilter(tags, recipes);
+    
+    /* Merging with the relevant ingredients. */
+    List<Recipe> ingredientSearch = getIngridientMatches(query);
+
+    if (ingredientSearch.size() > 0) {
+      List<Recipe> mergedList = new ArrayList<>();
+      Set<Recipe> uniqueRecipes = new HashSet<>();
+      uniqueRecipes.addAll(filteredRecipes);
+      uniqueRecipes.addAll(ingredientSearch);
+      mergedList.addAll(uniqueRecipes);
+      return mergedList;
+    } else {
+      return filteredRecipes;
+    }
+
+    
+
   }
+
+  public List<Recipe> TagFilter(List<String> tags, List<Recipe> comparing) {
+    List<Recipe> list = new ArrayList<>();
+    try {
+      // establish a connection to the database
+      DatabaseManager database = DatabaseManager.getInstance();
+      Connection conn = database.getConnection();
+      String whereClause = "";
+      if (!tags.isEmpty()) {
+        whereClause = "WHERE Tags.TagName IN ('" + String.join("', '", tags) + "')";
+      }
+      Statement stmt = conn.createStatement();
+      ResultSet rs = stmt.executeQuery(
+            "SELECT DISTINCT Recipies.RecID, Recipies.name, Recipies.description, Recipies.shortdescription FROM Recipies "
+            + "JOIN RecipeTags ON Recipies.RecID = RecipeTags.RecID "
+            + "JOIN Tags ON RecipeTags.TagID = Tags.TagID "
+            + whereClause + "GROUP BY Recipies.RecID "
+            + "HAVING COUNT(DISTINCT Tags.TagName) = " + tags.size() + " ORDER BY Recipies.name ASC");
+
+      if (tags.isEmpty()) {
+        rs = stmt.executeQuery("SELECT * FROM Recipies ORDER BY Recipies.name ASC");
+      }
+      
+      // iterate over the results and create recipe boxes for each one
+      while (rs.next()) {
+        String recipeName = rs.getString("name");
+        String recipeInstructions = rs.getString("description");
+        String shortDesc = rs.getString("shortdescription");
+        int recId = Integer.parseInt(rs.getString("recID"));
+        Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc, this.user, this.stage, this.isAdmin, this.scene);
+        list.add(rec);
+      }
+    } catch (SQLException e) {
+      e.printStackTrace();
+    }
+
+    List<Recipe> commonElements = new ArrayList<>();
+    for (Recipe element : list) {
+      for (Recipe compareElement : comparing) {
+        if (element.getName().equals(compareElement.getName())) {
+          commonElements.add(element);
+        }
+      }
+    }
+    
+  
+    return commonElements;
+    
+  }
+
+  public List<Recipe> getIngridientMatches(String input) {
+    List<Recipe> list = new ArrayList<>();
+    Integer ka = 0;
+    try {
+      // establish a connection to the database
+      DatabaseManager database = DatabaseManager.getInstance();
+      Connection conn = database.getConnection();
+      String val = "SELECT * FROM Ingredients LEFT JOIN RecipeMeasures ON Ingredients.IngID = RecipeMeasures.IngID JOIN Recipies ON Recipies.RecID = RecipeMeasures.RecID WHERE Ingredients.name = ?";
+      PreparedStatement pstmt = conn.prepareStatement(val);
+      pstmt.setString(1, input);
+      ResultSet rs = pstmt.executeQuery();
+
+      // iterate over the results and create recipe boxes for each one
+      while (rs.next()) {
+        String recipeName = rs.getString("Recipies.name");
+        System.out.println(recipeName);
+        System.out.println(ka);
+        ka++;
+
+        String recipeInstructions = rs.getString("description");
+        String shortDesc = rs.getString("shortdescription");
+        int recId = Integer.parseInt(rs.getString("recID"));
+        Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc, this.user, this.stage, this.isAdmin, this.scene);
+        list.add(rec);
+      }
+    } catch (SQLException e) {
+      e.printStackTrace();
+    }
+
+    return list;
+  }
+
+
 }
 

@@ -31,11 +31,11 @@ public class Recipe extends OuterBoarder {
   private boolean favoriteStatus;
   private String shortDesc;
 
-  Recipe(Integer recId, String desc, String name,
+  Recipe(int recId2, String desc, String name,
       String shortDesc, Integer user, 
       Stage stage, boolean admin, Scene sceneToUse) throws SQLException {
     super(user, stage, sceneToUse, admin);
-    this.recId = recId;
+    this.recId = recId2;
     this.description = desc;
     this.name = name;
     this.shortDesc = shortDesc;
@@ -53,7 +53,8 @@ public class Recipe extends OuterBoarder {
     grid.setPadding(new Insets(25, 25, 25, 25));
 
     Label nameLabel = new Label(name);
-    nameLabel.setStyle("-fx-font-size: 20pt; -fx-font-weight: bold;");
+    nameLabel.getStyleClass().add("recipe-title");
+
     nameLabel.setOnMouseClicked(event -> {
       RecipeUi ui = new RecipeUi(this);
       try {
@@ -163,6 +164,9 @@ public class Recipe extends OuterBoarder {
 
   }
 
+  public String getName() {
+    return this.name;
+  }
 
 
   public Integer getRecId() {
@@ -330,6 +334,44 @@ public class Recipe extends OuterBoarder {
     } catch (ParseException e) {
       return false;
     }
+  }
+
+  public ArrayList<String> getIngridientInformation() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    ArrayList<String> rows = new ArrayList<>();
+    PreparedStatement pstmt = 
+        conn.prepareStatement("select RecipeMeasures.amount,RecipeMeasures.unit, Ingredients.name"  
+        + " from Recipies "
+        + "join RecipeMeasures on Recipies.recid = RecipeMeasures.recid "
+        + "join Ingredients on Ingredients.Ingid = RecipeMeasures.Ingid "
+        + "where Recipies.recid = ?");
+    pstmt.setInt(1, this.recId);
+    ResultSet rs = pstmt.executeQuery();
+    while (rs.next()) {
+      String row = rs.getString("amount") + " " + rs.getString("unit") + " " + rs.getString("name");
+      rows.add(row);
+      System.out.println(row);
+    }
+    return rows;
+  }
+
+  public Label getNameLabelWithHyperlink() {
+    Label newLabel = new Label(this.name);
+    newLabel.setStyle("-fx-font-size: 20pt; -fx-font-weight: bold;");
+    newLabel.setOnMouseClicked(event -> {
+      RecipeUi ui = new RecipeUi(this);
+      try {
+        ui.start(this.stage, this.scene);
+      } catch (HeadlessException | SQLException | IOException e) {
+        e.printStackTrace();
+      }
+    });
+    Tooltip tooltip = new Tooltip(shortDesc);
+    String tooltipStyle = "-fx-background-color: yellow; -fx-text-fill: black;";
+    tooltip.setStyle(tooltipStyle);
+    Tooltip.install(newLabel, tooltip);
+    return newLabel;
   }
 
 
