@@ -347,7 +347,6 @@ public class Recipe extends OuterBoarder {
     // If the same week, then add to same List. Otherwise, make new list.
     try {
       Boolean dayIsInWeek = false;
-      Boolean hasBeenAdded = false;
       // weekHasListID - The current week belongs to a listID
       Integer listIdd = -1;
       
@@ -388,35 +387,39 @@ public class Recipe extends OuterBoarder {
             stmtGetListId.setString(1, dateString);
             stmtGetListId.setInt(2, getUser());
             ResultSet rsGetListId = stmtGetListId.executeQuery();
-            if (rsGetListId.next() && (hasBeenAdded == false)) {
+            boolean recipeAlreadyAdded = false;
+
+            while (rsGetListId.next()) {
+              int existingRecId = rsGetListId.getInt("RecID");
               listIdd = rsGetListId.getInt("ListID");
               dayIsInWeek = true;
-              Integer recidInteger = rsGetListId.getInt("RecID");
-              if (recidInteger.equals(getRecId()) && date.equals(currentDate)) {
-                return "Recipe has already been added to this day";
-              } else if (date.equals(currentDate) && !recidInteger.equals(getRecId())) {
-                String insertSqlIntoWeek = "INSERT INTO Week "
-                      + "(currentDate, ListID, RecID, UserID) "
-                      + "VALUES (?, ?, ?, ?)";
-                PreparedStatement stmtInsertIntoWeek = conn.prepareStatement(insertSqlIntoWeek);
-                stmtInsertIntoWeek.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
-                stmtInsertIntoWeek.setInt(2, listIdd);
-                stmtInsertIntoWeek.setInt(3, getRecId());
-                stmtInsertIntoWeek.setInt(4, getUser());
-                stmtInsertIntoWeek.executeUpdate();
-                hasBeenAdded = true;
-                return "Recipe added succesfully!";
+              // Compare the existing recID with the one being added
+              if (existingRecId == getRecId()) {
+                recipeAlreadyAdded = true;
+                break;
               }
+            }
+            if (date.equals(currentDate) && recipeAlreadyAdded) {
+              return "Recipe has already been added to this day";
+            } else if (date.equals(currentDate) && !recipeAlreadyAdded) {
+              String insertSqlIntoWeek = "INSERT INTO Week "
+                    + "(currentDate, ListID, RecID, UserID) "
+                    + "VALUES (?, ?, ?, ?)";
+              PreparedStatement stmtInsertIntoWeek = conn.prepareStatement(insertSqlIntoWeek);
+              stmtInsertIntoWeek.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
+              stmtInsertIntoWeek.setInt(2, listIdd);
+              stmtInsertIntoWeek.setInt(3, getRecId());
+              stmtInsertIntoWeek.setInt(4, getUser());
+              stmtInsertIntoWeek.executeUpdate();
+              return "Recipe added succesfully!";
             }
           }
         }
-        
-        // This if statement creates a new listID, meaning it's used in case the week doesn't have
-        // any days with recipes already.
-        if (dayIsInWeek == true) {
-          // iterate over the results and print each currentDate value
-          // Date or String datatype? Which is best?
 
+
+        // Adds to a week that already has a ListID. 
+        // dayIsInWeek is checked in the for loop earlier.
+        if (dayIsInWeek == true) {
           String insertSql = "INSERT INTO Week (currentDate, ListID, RecID, UserID) "
               + "VALUES (?, ?, ?, ?)";
           PreparedStatement stmtInsert = conn.prepareStatement(insertSql);
@@ -428,11 +431,13 @@ public class Recipe extends OuterBoarder {
           stmtInsert.executeUpdate();
           return "Recipe added succesfully!";
         
+
+        // This if statement creates a new listID, meaning it's used in case the week doesn't have
+        // any days with recipes already.
         } else if (dayIsInWeek == false) {
           // create the SQL statement to insert into Lists table
           String insertSql = "INSERT INTO Lists (UserID, Date) VALUES (?, ?)";
           PreparedStatement stmtInsert = conn.prepareStatement(insertSql);
-          System.out.println("New ListID has been made YAY");
           
           // set the values for the prepared statement
           stmtInsert.setInt(1, getUser());

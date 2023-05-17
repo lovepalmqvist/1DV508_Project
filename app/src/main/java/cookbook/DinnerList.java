@@ -62,7 +62,7 @@ public class DinnerList extends OuterBoarder {
       ResultSet rs = stmt.executeQuery();
 
       int currentListId = -1;
-      Map<String, List<String>> dataMap = null;
+      Map<String, List<String>> dataMap = new HashMap<>();
       
       while (rs.next()) {
         String currentDate = rs.getDate("currentDate").toString();
@@ -85,8 +85,6 @@ public class DinnerList extends OuterBoarder {
         
         recipeNames.add(recipeName);
       }
-
-      System.out.println(weeks);
       return weeks;
     } catch (SQLException e) {
       System.out.println("getDinnerLists() in DinnerList has failed. SQLException, to be precise.");
@@ -197,10 +195,6 @@ public class DinnerList extends OuterBoarder {
         // Only add a label for the week number if it hasn't already been displayed
         if (!displayedWeeks.contains(weekNumber) 
             && (weekNumber >= currentWeek && weekNumber <= currentWeek + weekExtend)) {
-
-          // Create a label for the week number and add it to the week VBox
-          System.out.println("Written down weeknumber is " + weekNumber);
-
           Label weekLabel = new Label("Week " + weekNumber);
           weekLabel.setPadding(new Insets(0, 10, 0, 10));
           weekBox.getChildren().add(weekLabel);
@@ -222,7 +216,6 @@ public class DinnerList extends OuterBoarder {
                   Label recipeLabel = new Label(recipe);
                   recipeLabel.setOnMouseClicked(event2 -> {
                     ArrayList<String[]> result = recipeDetails(recipe);
-                    //System.out.println(result.toString());
                     String recidString = result.get(0)[0];
                     int recid = Integer.parseInt(recidString);
                     String description = result.get(0)[1];
@@ -243,7 +236,6 @@ public class DinnerList extends OuterBoarder {
                       System.out.println("Getting the ReccUI stuff failed, sql-wise");
                       e.printStackTrace();
                     }
-                    System.out.println("Function clicked haha");
                   });
                   recipeGrid.add(recipeLabel, 1, dayRow++);
                 }
