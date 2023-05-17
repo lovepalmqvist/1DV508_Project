@@ -55,8 +55,8 @@ public abstract class OuterBoarder {
    * Function that handles user management.
    */
   public void gotToUserManagement() throws HeadlessException, SQLException, IOException {
-    UserManager user = new UserManager(this.user, this.stage, this.isAdmin, this.scene);
-    UserManagerUi ui = new UserManagerUi(user);
+    UserManager userManager = new UserManager(this.user, this.stage, this.isAdmin, this.scene);
+    UserManagerUi ui = new UserManagerUi(userManager);
     ui.start(this.stage, this.scene);
 
 
