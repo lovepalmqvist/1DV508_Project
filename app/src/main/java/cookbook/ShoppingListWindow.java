@@ -63,7 +63,7 @@ public class ShoppingListWindow extends OuterBoarder {
 
    */
   public void shoppingList(ArrayList<String> shoppingList, String startDate,
-                           String endDate, int userId) throws SQLException, HeadlessException, IOException {
+      String endDate, int userId) throws SQLException, HeadlessException, IOException {
     ingredientIdMap = new HashMap<>();
     String recipesSql = "SELECT * FROM Week WHERE currentDate >= ? AND currentDate <= ?";
     try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
