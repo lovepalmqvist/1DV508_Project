@@ -558,10 +558,10 @@ public class RecipeUi extends OuterBoardUi {
 
       ListView<String> descListView = new ListView<String>();
       descListView.getItems().addAll(recipe.getDescription());
-      descListView.setMaxWidth(450);
+      descListView.setMaxWidth(400);
       descListView.setMaxHeight(300);
       descListView.setTranslateY(300);
-      descListView.setTranslateX(250);
+      descListView.setTranslateX(30);
 
 
       Label recipeLabel = new Label(recipe.getShortDescription());
