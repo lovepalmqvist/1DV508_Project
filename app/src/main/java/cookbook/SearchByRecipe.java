@@ -51,7 +51,7 @@ public class SearchByRecipe extends OuterBoarder{
     /* Merging with the relevant ingredients. */
     List<Recipe> ingredientSearch = getIngridientMatches(query);
 
-    if (ingredientSearch.size() < 0){
+    if (ingredientSearch.size() > 0) {
       List<Recipe> mergedList = new ArrayList<>();
       Set<Recipe> uniqueRecipes = new HashSet<>();
       uniqueRecipes.addAll(filteredRecipes);
@@ -142,12 +142,6 @@ public class SearchByRecipe extends OuterBoarder{
       }
     } catch (SQLException e) {
       e.printStackTrace();
-    }
-
-    for(int i = 0; i<list.size();i++){
-      System.out.println(list.get(i).getName());
-      System.out.println(list.size());
-
     }
 
     return list;

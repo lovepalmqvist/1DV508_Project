@@ -82,7 +82,9 @@ public class RecipeUi extends OuterBoardUi {
       Label whatMessage = new Label("What message do you want to send with it?");
       whatMessage.setVisible(false);
 
-      Button notify = new Button("Buffa");
+      Button notify = new Button("Notify");
+      notify.getStyleClass().add("button-search");
+
       notify.setOnAction(e -> {
         if (choiceBox.isVisible()) {
           choiceBox.setVisible(false);
@@ -524,26 +526,32 @@ public class RecipeUi extends OuterBoardUi {
 
   private Button setButtonInfo(Recipe recipe) {
     Button starButton = new Button("");
+    starButton.setPrefWidth(100);
     boolean favoriteStatus = recipe.getFavoriteStatus();
     if (favoriteStatus) {
       starButton.setText("Unstar");
+      starButton.getStyleClass().clear(); // Clear existing CSS classes
+      starButton.getStyleClass().add("button-search");
     } else {
       starButton.setText("Star");
+      starButton.getStyleClass().clear(); // Clear existing CSS classes
+      starButton.getStyleClass().add("button-search");
     }
     starButton.setOnAction(e -> {
       boolean status = recipe.getFavoriteStatus();
-      System.out.println("favoriteStatus");
       if (status) {
-        System.out.println("unfavorites");
         starButton.setText("Star");
+        starButton.getStyleClass().clear(); // Clear existing CSS classes
+        starButton.getStyleClass().add("button-search");
         try {
           recipe.unstar();
         } catch (SQLException e1) {
           e1.printStackTrace();
         }
       } else {
-        System.out.println("favorites");
         starButton.setText("Unstar");
+        starButton.getStyleClass().clear(); // Clear existing CSS classes
+        starButton.getStyleClass().add("button-search");
         try {
           recipe.star();
         } catch (SQLException e1) {
@@ -552,6 +560,7 @@ public class RecipeUi extends OuterBoardUi {
       }
     });
     return starButton;
+
   }
 
   public void setMultiplicative(Integer multiplicative) {

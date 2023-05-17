@@ -42,6 +42,9 @@
   -fx-font-size: 14px;
   -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1); /* Add a subtle drop shadow effect */
   -fx-transition-duration: 0.3s; /* Set the transition duration */
+  width: 100px; /* Set a fixed width */
+  height: 30px; /* Set a fixed height */
+
 }
 
 .button-search:hover {
@@ -59,3 +62,82 @@
   -fx-font-family: 'Helvetica Neue', Arial, sans-serif;
   -fx-alignment: center;
 }
+
+
+.starButtonOff:pressed {
+  -fx-background-color: #8ACB5A; /* Brighter color when pressed */
+}
+
+.custom-choicebox .label {
+  -fx-text-fill: #ffffff; /* Set the text color */
+  -fx-font-size: 14px; /* Set the font size */
+}
+
+.custom-choicebox .arrow-button {
+  -fx-background-color: #76B947; /* Set the background color */
+  -fx-background-radius: 30px; /* Adjust the radius to create an oval shape */
+  -fx-padding: 10px 20px; /* Set the padding */
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1); /* Add a subtle drop shadow effect */
+  -fx-transition-duration: 0.3s; /* Set the transition duration */
+}
+
+.custom-choicebox .arrow-button:hover {
+  -fx-background-color: #5D923C; /* Darker color when hovering */
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 0, 1); /* Increase the drop shadow effect */
+}
+
+.custom-choicebox .arrow-button:pressed {
+  -fx-background-color: #8ACB5A; /* Brighter color when pressed */
+}
+.custom-choicebox .combo-box {
+  -fx-background-color: #76B947; /* Green background color */
+  -fx-text-fill: #ffffff; /* Text color */
+  -fx-padding: 5px 10px; /* Adjust padding as needed */
+  -fx-font-size: 14px; /* Font size */
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1); /* Add a subtle drop shadow effect */
+  -fx-pref-width: 120px; /* Set a preferred width */
+}
+
+.custom-choicebox .list-cell {
+  -fx-text-fill: #000000; /* List cell text color */
+  -fx-background-color:#76B947
+}
+
+.custom-choicebox .list-view {
+  -fx-background-color: #76B947; /* List view background color */
+}
+
+.custom-choicebox{
+  -fx-background-color: #76B947;
+  width: 100px; /* Set a fixed width */
+  height: 30px; /* Set a fixed height */
+}
+
+.cb .context-menu {
+  -fx-background-color: #76B947;
+}
+
+.custom-search-bar .text-field {
+  -fx-background-color: #ffffff; /* Background color */
+  -fx-background-radius: 80px; /* Adjust the radius to create a rounded shape */
+  -fx-padding: 5px 10px; /* Adjust padding as needed */
+  -fx-font-size: 14px; /* Font size */
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1); /* Add a subtle drop shadow effect */
+}
+
+.custom-search-bar .text-field:focused {
+  -fx-background-color: #e0e0e0; /* Background color when focused */
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 0, 1); /* Increase the drop shadow effect when focused */
+}
+
+.custom-background {
+  -fx-background-color: linear-gradient(45deg, #9fccac 10%, #ffffff 10%, #ffffff 50%, #9fccac 50%, #9fccac 60%, #ffffff 60%, #ffffff 100%);
+  -fx-background-size: 35.36px 35.36px;
+
+}
+
+.rounded-textfield {
+  -fx-background-radius: 15px;
+  -fx-border-radius: 15px;
+}
+

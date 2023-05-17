@@ -69,7 +69,11 @@ public class Login {
    */
   public Button loginButton() {
     // create login button
+    String cssFile = getClass().getResource("style.css").toExternalForm();
+    scene.getStylesheets().add(cssFile);
     Button loginButton = new Button("Login");
+    loginButton.getStyleClass().add("button-search");
+
     loginButton.setOnAction(e -> {
       int user = validateCredentials();
       if (user != - 1) {

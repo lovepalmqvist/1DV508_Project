@@ -38,6 +38,7 @@ public class UserManager extends OuterBoarder {
       PreparedStatement pstm = conn.prepareStatement("SELECT userID, userName, isAdmin FROM Users");
       ResultSet rs = pstm.executeQuery();
       Button createNewUser = new Button("Create new user");
+      createNewUser.getStyleClass().add("button-search");
       pane.addRow(0, createNewUser);
       createNewUser.setOnAction(e -> {
         CreateNewUser newUser = new CreateNewUser(stage, user, isAdmin, scene);
@@ -56,6 +57,9 @@ public class UserManager extends OuterBoarder {
                          + "-fx-text-fill: white;"
                          + "-fx-font-weight: bold;" 
                          + "-fx-padding: 5px 10px;";
+          modifyButton.getStyleClass().add("button-search");
+          deleteButton.getStyleClass().add("button-search");
+
           deleteButton.setStyle(color);
 
           pane.addRow(i, new Label(rs.getString("userName")), modifyButton, deleteButton);
@@ -109,8 +113,12 @@ public class UserManager extends OuterBoarder {
     ResultSet rs = pstmt.executeQuery();
     if (rs.next()) {
       TextField usNameField = new TextField(rs.getString("userName"));
+      usNameField.getStyleClass().add("custom-search-bar");
       TextField nameField = new TextField(rs.getString("name"));
+      nameField.getStyleClass().add("custom-search-bar");
       TextField pwField = new TextField(rs.getString("Password"));
+      pwField.getStyleClass().add("custom-search-bar");
+
       Button saveButton = new Button("Save");
       saveButton.setOnAction(e -> {
         try {
