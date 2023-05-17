@@ -20,11 +20,9 @@ public class UserManagerUi extends OuterBoardUi {
     userManager = user;
   }
 
-  /**
-   * .
-   */
-
-
+/**
+ * Displays the user manager.
+ */
   public void displayState(Stage stage, Scene sceneToUse, BorderPane pane) {
     GridPane umPane = new GridPane();
     umPane.setAlignment(Pos.CENTER);
@@ -35,7 +33,6 @@ public class UserManagerUi extends OuterBoardUi {
     userManager.listUsers(umPane);
 
     // create scene and set it on the stage
-    stage.setTitle("Manage users");
     stage.setScene(sceneToUse);
     stage.setFullScreen(true);
     stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);

@@ -50,8 +50,6 @@ public class LoginUi extends LoggedOutBoarderUi {
     
     pane.setCenter(loginPane);
 
-    // create scene and set it on the stage
-    stage.setTitle("Login");
 
 
 
