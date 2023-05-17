@@ -46,6 +46,11 @@ public class CreateNewUser extends OuterBoarder {
    */
   public Button createNewUserButton() {
     Button createNewUserButton = new Button("Create new user");
+    String colorGreen = "-fx-background-color: #76B947;"
+                      + "-fx-text-fill: white;"
+                      + "-fx-font-weight: bold;" 
+                      + "-fx-padding: 5px 10px;";
+    createNewUserButton.setStyle(colorGreen);
     createNewUserButton.setOnAction(e -> {
       addUserToDatabase();
       UserManager userManager = new UserManager(this.user, this.stage, this.isAdmin, this.scene);
