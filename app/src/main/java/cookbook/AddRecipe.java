@@ -8,17 +8,17 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
+import java.util.Set;
 import javafx.scene.Scene;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 
-
-
 /**
  * Logic for adding recipe.
  */
+
 public class AddRecipe extends OuterBoarder {
 
   AddRecipe(int currentUser, Stage currentstage, Scene importantScene, boolean admin) {
@@ -35,7 +35,7 @@ public class AddRecipe extends OuterBoarder {
    * Function that creates recipe.
    */
   public void createRecipe(String name, String shortDesc, String ingredients,
-      String desc, List<HBox> ingredientRows) throws SQLException {
+      String desc, List<HBox> ingredientRows, Set<String> selectedFilters) throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
 
@@ -50,6 +50,7 @@ public class AddRecipe extends OuterBoarder {
     recipeStmt.setString(1, name);
     recipeStmt.setString(2, shortDesc);
     recipeStmt.setString(3, desc);
+    
 
     // Execute the prepared statement
     int affectedRows = recipeStmt.executeUpdate();
@@ -59,9 +60,10 @@ public class AddRecipe extends OuterBoarder {
     }
 
     // Get the recipe ID of the newly inserted recipe
+    int recipeId = 0;
     try (ResultSet generatedKeys = recipeStmt.getGeneratedKeys()) {
       if (generatedKeys.next()) {
-        int recipeId = generatedKeys.getInt(1);
+        recipeId = generatedKeys.getInt(1);
 
         // Insert each ingredient and quantity into the database
         for (HBox ingredientRow : ingredientRows) {
@@ -118,9 +120,23 @@ public class AddRecipe extends OuterBoarder {
       }
 
     }
+    String recipeTagSql = "INSERT INTO RecipeTags (RecID, TagID) VALUES (?, ?)";
+    PreparedStatement recipeTagStmt = conn.prepareStatement(recipeTagSql);
+    recipeTagStmt.setInt(1, recipeId);
+
+    for (String filter : selectedFilters) {
+      // Get the TagID for the selected filter
+      // Can be removed if TagID is retrived instead of name in AddRecipeUi thing.
+      String getTagIdSql = "SELECT TagID FROM Tags WHERE TagName = ?";
+      PreparedStatement getTagIdStmt = conn.prepareStatement(getTagIdSql);
+      getTagIdStmt.setString(1, filter);
+      ResultSet tagIdRes = getTagIdStmt.executeQuery();
+
+      if (tagIdRes.next()) {
+        int tagId = tagIdRes.getInt("TagID");
+        recipeTagStmt.setInt(2, tagId);
+        recipeTagStmt.executeUpdate();
+      }
+    }
   }
-
-
-
 }
-
