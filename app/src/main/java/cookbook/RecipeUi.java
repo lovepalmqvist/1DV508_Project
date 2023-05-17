@@ -9,6 +9,8 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -502,19 +504,55 @@ public class RecipeUi extends OuterBoardUi {
       title.setAlignment(Pos.CENTER_RIGHT);
     
 
+      
       TextArea commentTextArea = new TextArea();
       commentTextArea.setMaxWidth(300);
       commentTextArea.setMaxHeight(200);
-
       commentTextArea.setWrapText(true);
-      Button send = new Button("send");
-      VBox commentBox = new VBox(title, commentTextArea, send);
+      ListView<String> commentListView = new ListView<>();
+      commentListView.setPrefSize(300, 200);
+      Integer userId = logicMenu.getUser();
+      Stage currentStage = logicMenu.getStage();
+      Scene currentScene = logicMenu.getScene();
+      Integer Recid = recipe.getRecId(); 
+      Boolean adminStatus = logicMenu.getAdminStatus();
+
+      Comments comments = new Comments(userId, currentStage, currentScene, adminStatus);
+      List<String> updatedComments = comments.getCommentsWithUserNames(Recid);
+      commentListView.getItems().addAll(updatedComments);
+
+
+
+      
+      Button send = new Button("Send");
+      send.setOnAction(e -> {
+      String comment = commentTextArea.getText();
+      // Create an instance of the Comments class
+      try {
+          comments.saveComment(userId, Recid, comment);
+          commentTextArea.clear();
+          RecipeUi ui = new RecipeUi(recipe);
+          try {
+            ui.start(recipe.getStage(), recipe.getScene());
+          } catch (HeadlessException | SQLException | IOException j) {
+            j.printStackTrace();
+          }
+          
+          
+      } catch (Exception ex) {
+          ex.printStackTrace();
+
+      }
+      });
+    
+      VBox commentBox = new VBox(title, commentTextArea, send, commentListView);
       commentBox.setAlignment(Pos.BOTTOM_RIGHT);
       commentBox.setTranslateY(-190);
 
       title.setStyle("-fx-font-size: 40px; -fx-font-weight: bold; -fx-padding: 10;");
       title.setAlignment(Pos.CENTER);
       HBox commentSection = new HBox(commentBox);
+      commentListView.setMaxWidth(300);
       commentSection.setAlignment(Pos.CENTER_RIGHT);
       
 
