@@ -18,9 +18,11 @@ import javafx.stage.Stage;
 public class UserManager extends OuterBoarder {
 
   private Connection conn;
+  private int currentUser;
 
   UserManager(int loginUser, Stage currenStage, boolean admin, Scene sceneToUse) {
     super(loginUser, currenStage, sceneToUse, admin);
+    currentUser = loginUser;
     try {
       DatabaseManager database = DatabaseManager.getInstance();
       conn = database.getConnection();
@@ -28,6 +30,7 @@ public class UserManager extends OuterBoarder {
       e.printStackTrace();
     }
   }
+
 
   /**
    * Lists the users for the admin to choose from. 
@@ -48,7 +51,16 @@ public class UserManager extends OuterBoarder {
       });
       PreparedStatement pstm = conn.prepareStatement("SELECT userID, userName, isAdmin FROM Users");
       ResultSet rs = pstm.executeQuery();
-      int i = 1;
+      Button modifyButtonUser = new Button("Modify user");
+      pane.addRow(1, new Label("You:"), modifyButtonUser);
+      modifyButtonUser.setOnAction(e -> {
+        try {
+          modifyUser(this.currentUser, pane);
+        } catch (Exception erro) {
+          erro.printStackTrace();
+        }
+      });
+      int i = 2;
       while (rs.next()) {
         if (!rs.getBoolean("isAdmin")) {
           Button modifyButton = new Button("Modify user");

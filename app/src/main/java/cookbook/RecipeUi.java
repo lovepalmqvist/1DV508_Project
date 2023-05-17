@@ -628,14 +628,13 @@ public class RecipeUi extends OuterBoardUi {
     this.multiplicative = multiplicative;
   }
 
+
   /**
-   * .
+   * Adds the chosen recipe to the chosen date via a function in the Recipe (logic) class.
    */
 
   public Label addToDinnerList() {
     Recipe recipe = (Recipe) this.logicMenu;
-    //System.out.println(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay));
-    // create the label with the message
     Label messageLabel = new Label(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay));
     return messageLabel;
 
