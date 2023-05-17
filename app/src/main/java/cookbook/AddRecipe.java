@@ -82,7 +82,8 @@ public class AddRecipe extends OuterBoarder {
           // Create a prepared statement with the SQL insert statement for the ingredient
           PreparedStatement ingredientStmt = 
               conn.prepareStatement(ingredientSql, Statement.RETURN_GENERATED_KEYS);
-          ingredientStmt.setString(1, ingredientName);
+          // Makes the ingredient name lowercase.
+          ingredientStmt.setString(1, ingredientName.toLowerCase());
 
           // Execute the prepared statement for the ingredient
           int ingredientAffectedRows = ingredientStmt.executeUpdate();
