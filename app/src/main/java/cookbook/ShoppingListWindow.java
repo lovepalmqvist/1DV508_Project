@@ -142,7 +142,8 @@ public class ShoppingListWindow extends OuterBoarder {
       for (String ingId : ingredientMap.keySet()) {
         String name1 = "";
 
-        try (PreparedStatement ingNameStmt = conn.prepareStatement("SELECT name FROM Ingredients WHERE IngID = ?")) {
+        try (PreparedStatement ingNameStmt = conn.prepareStatement("SELECT name FROM "
+                + "Ingredients WHERE IngID = ?")) {
           int ingredientId;
           try {
             ingredientId = Integer.parseInt(ingId);

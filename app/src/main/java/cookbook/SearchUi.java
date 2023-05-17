@@ -67,7 +67,8 @@ public class SearchUi extends OuterBoardUi {
     HBox searchBox = new HBox(10, searchLabel, searchField);
     searchBox.setPadding(new Insets(10));
     
-    HBox filterBox = new HBox(10, filter1, filter2, filter3, filter4, filter5, filter6, filter7, filter8);
+    HBox filterBox = new HBox(10, filter1, filter2, filter3,
+        filter4, filter5, filter6, filter7, filter8);
     filterBox.setPadding(new Insets(10));
     
     Button searchButton = new Button("Search");

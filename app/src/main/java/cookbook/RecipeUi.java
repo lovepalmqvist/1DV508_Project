@@ -24,7 +24,6 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -180,7 +179,6 @@ public class RecipeUi extends OuterBoardUi {
               successFailure.setText("Du lyckades buffa " + userToSend + "!");
               successFailure.setTextFill(Color.GREEN);
             } catch (SQLException e1) {
-              // TODO Auto-generated catch block
               e1.printStackTrace();
             }
           } else {
@@ -189,7 +187,6 @@ public class RecipeUi extends OuterBoardUi {
             successFailure.setTextFill(Color.RED);
           }
         } catch (SQLException e1) {
-          // TODO Auto-generated catch block
           e1.printStackTrace();
         }
 
@@ -300,8 +297,9 @@ public class RecipeUi extends OuterBoardUi {
       VBox notificationWindow = new VBox(hbox, successFailure, whoTo, choiceBox, 
           whatMessage, message, finalSend);
       notificationWindow.setAlignment(Pos.CENTER_RIGHT);
-      notificationWindow.setTranslateY(-70);
+      notificationWindow.setTranslateY(-110);
       hbox.setAlignment(Pos.TOP_RIGHT);
+
 
       VBox vbox = new VBox();
       vbox.setAlignment(Pos.CENTER_LEFT);
@@ -342,22 +340,55 @@ public class RecipeUi extends OuterBoardUi {
         Label error = new Label("An error has occurred: " + ex.getMessage());
         hej.getChildren().add(error);
       }
+
+      TextField newTagField = new TextField();
+      newTagField.setPromptText("Enter a new tag");
+      newTagField.setMaxWidth(300);
+      newTagField.setVisible(false);
+      Button confirmButton = new Button("Confirm");
+      confirmButton.setVisible(false);
+      Button cancelButton = new Button("Cancel");
+      cancelButton.setVisible(false);
+
+      HBox buttonContainer = new HBox(confirmButton, cancelButton);
+      buttonContainer.setSpacing(10);
+
+      VBox tager = new VBox(newTagField, buttonContainer);
+      tager.setAlignment(Pos.TOP_LEFT);
+      tager.setTranslateY(-50);
+
         
       addTagButton.setOnAction(event -> {
         // Prompt the user to enter a new tag or select an existing one
         if (tagComboBox.getValue().equals("Create a new Tag")) {
-          TextInputDialog dialog = new TextInputDialog();
-          dialog.setTitle("Add Tag");
-          dialog.setHeaderText("Enter a new tag");
-          dialog.setContentText("Tag Name:");
+          if (newTagField.isVisible()) {
+            newTagField.setVisible(false);
+            confirmButton.setVisible(false);
+            cancelButton.setVisible(false);
+          } else {
+            newTagField.setVisible(true);
+            confirmButton.setVisible(true);
+            cancelButton.setVisible(true);
+          }
 
-          Optional<String> result = dialog.showAndWait();
-          result.ifPresent(tag -> {
+
+          cancelButton.setOnAction(ev -> {
+            newTagField.setVisible(false);
+            confirmButton.setVisible(false);
+            cancelButton.setVisible(false);
+          });
+
+          confirmButton.setOnAction(confirmEvent -> {
+            String newTag = newTagField.getText().trim();
+            if (newTag.isEmpty()) {
+              return;
+            }
             // Check if the tag already exists
             try {
+              tagComboBox.getItems().contains(newTag);
               PreparedStatement checkTagStmt = conn.prepareStatement(
                       "SELECT COUNT(*) AS count FROM Tags WHERE TagName = ?");
-              checkTagStmt.setString(1, tag);
+              checkTagStmt.setString(1, newTag);
               ResultSet tagCountRes = checkTagStmt.executeQuery();
               if (tagCountRes.next() && tagCountRes.getInt("count") > 0) {
                 // Tag already exists, show an error message
@@ -372,6 +403,9 @@ public class RecipeUi extends OuterBoardUi {
               hej.getChildren().add(error);
               return;
             }
+            newTagField.setVisible(false);
+            confirmButton.setVisible(false);
+            cancelButton.setVisible(false);
       
             // Add the new tag to the Tags table and the recipe
             try {
@@ -382,7 +416,7 @@ public class RecipeUi extends OuterBoardUi {
               PreparedStatement insertTagStmt = conn.prepareStatement(
                       "INSERT INTO Tags (TagName) VALUES (?)",
                       Statement.RETURN_GENERATED_KEYS);
-              insertTagStmt.setString(1, tag);
+              insertTagStmt.setString(1, newTag);
               insertTagStmt.executeUpdate();
               ResultSet generatedKeys = insertTagStmt.getGeneratedKeys();
               if (generatedKeys.next()) {
@@ -395,8 +429,12 @@ public class RecipeUi extends OuterBoardUi {
               addTagStmt.executeUpdate();
               addTagStmt.close();
       
-              tagComboBox.getItems().add(tag);
-              tagComboBox.setValue(tag);
+              tagComboBox.getItems().add(newTag);
+              tagComboBox.setValue(newTag);
+
+              newTagField.setVisible(false);
+              confirmButton.setVisible(false);
+              cancelButton.setVisible(false);
       
             } catch (SQLException ex) {
               Label error = new Label("An error has occurred: " + ex.getMessage());
@@ -405,6 +443,9 @@ public class RecipeUi extends OuterBoardUi {
           });
         } else {
           String selectedTag = tagComboBox.getValue();
+          newTagField.setVisible(false);
+          confirmButton.setVisible(false);
+          cancelButton.setVisible(false);
           
           // Check if the tag already exists for this recipe
           try {
@@ -458,11 +499,11 @@ public class RecipeUi extends OuterBoardUi {
 
       // TO ADD A TAG ENDING
 
-
-
       Label title = new Label("Comments");
       title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-padding: 10px;");
       title.setAlignment(Pos.CENTER_RIGHT);
+    
+
       
       TextArea commentTextArea = new TextArea();
       commentTextArea.setMaxWidth(300);
@@ -506,6 +547,7 @@ public class RecipeUi extends OuterBoardUi {
     
       VBox commentBox = new VBox(title, commentTextArea, send, commentListView);
       commentBox.setAlignment(Pos.BOTTOM_RIGHT);
+      commentBox.setTranslateY(-190);
 
       title.setStyle("-fx-font-size: 40px; -fx-font-weight: bold; -fx-padding: 10;");
       title.setAlignment(Pos.CENTER);
@@ -526,7 +568,7 @@ public class RecipeUi extends OuterBoardUi {
       recipeLabel.setFont(Font.font("Arial", FontPosture.ITALIC, 15));
       recipeLabel.setTranslateY(100);
       VBox text = new VBox(titleLabel, recipeLabel);
-      VBox rightSide = new VBox(hej, notificationWindow, commentSection);
+      VBox rightSide = new VBox(hej, tager, notificationWindow, commentSection);
       rightSide.setSpacing(60);
       text.setAlignment(Pos.CENTER);
       StackPane stacky = new StackPane();
@@ -539,12 +581,6 @@ public class RecipeUi extends OuterBoardUi {
       StackPane.setAlignment(vbox, Pos.CENTER_LEFT);
       StackPane.setAlignment(commentSection, Pos.CENTER_RIGHT);
       StackPane.setAlignment(scrollPane, Pos.BOTTOM_LEFT);
-
-
-
-
-
-
 
       // Add the star button to an HBox
       outerPane.setCenter(stacky);
