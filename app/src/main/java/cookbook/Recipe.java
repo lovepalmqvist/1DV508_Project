@@ -158,7 +158,6 @@ public class Recipe extends OuterBoarder {
       String row = Integer.toString(toMultiply * Integer.parseInt(rs.getString("Amount"))) 
           + " " + rs.getString("unit") + " " + rs.getString("name");
       rows.add(row);
-      System.out.println(row);
     }
     return rows;
 
@@ -373,26 +372,27 @@ public class Recipe extends OuterBoarder {
         for (int i = 0; i < 7; i++) {
           LocalDate currentDate = startOfWeek.plusDays(i);
           String dateString = currentDate.toString();
-          String sqlWeekRealMaybe = "SELECT currentDate FROM Week WHERE currentDate = ?";
+          String sqlWeekRealMaybe = "SELECT currentDate "
+                + "FROM Week "
+                + "WHERE currentDate = ? AND UserID = ?";
           PreparedStatement stmtLast = conn.prepareStatement(sqlWeekRealMaybe);
           stmtLast.setString(1, dateString);
-          System.out.println(stmtLast);
+          stmtLast.setInt(2, getUser());
           ResultSet rsLast = stmtLast.executeQuery();
           if (rsLast.next()) {
             dayIsInWeek = true;
-            String sqlGetListId = "SELECT ListID, RecID FROM Week WHERE currentDate = ? AND UserID = ?";
+            String sqlGetListId = "SELECT ListID, RecID FROM Week "
+                + "WHERE currentDate = ? "
+                + "AND UserID = ?";
             PreparedStatement stmtGetListId = conn.prepareStatement(sqlGetListId);
             stmtGetListId.setString(1, dateString);
             stmtGetListId.setInt(2, getUser());
-            System.out.println(stmtGetListId);
-            System.out.println(date);
             ResultSet rsGetListId = stmtGetListId.executeQuery();
             if (rsGetListId.next() && (hasBeenAdded == false)) {
               listIdd = rsGetListId.getInt("ListID");
               dayIsInWeek = true;
               Integer recidInteger = rsGetListId.getInt("RecID");
               if (recidInteger.equals(getRecId()) && date.equals(currentDate)) {
-                System.out.println("I'm a giraffe");
                 return "Recipe has already been added to this day";
               } else if (date.equals(currentDate) && !recidInteger.equals(getRecId())) {
                 String insertSqlIntoWeek = "INSERT INTO Week "
@@ -404,7 +404,6 @@ public class Recipe extends OuterBoarder {
                 stmtInsertIntoWeek.setInt(3, getRecId());
                 stmtInsertIntoWeek.setInt(4, getUser());
                 stmtInsertIntoWeek.executeUpdate();
-                System.out.println("The INSERT STATEMENT SHOULD WORK");
                 hasBeenAdded = true;
                 return "Recipe added succesfully!";
               }
@@ -418,17 +417,14 @@ public class Recipe extends OuterBoarder {
           // iterate over the results and print each currentDate value
           // Date or String datatype? Which is best?
 
-
-          System.out.printf("THIS IS THE LISTID WE'RE USING: ", listIdd);
-          System.out.println("No new ListID has been made");
-          String insertSql = "INSERT INTO Week (currentDate, ListID, RecID, UserID) VALUES (?, ?, ?, ?)";
+          String insertSql = "INSERT INTO Week (currentDate, ListID, RecID, UserID) "
+              + "VALUES (?, ?, ?, ?)";
           PreparedStatement stmtInsert = conn.prepareStatement(insertSql);
           //String currentDateChosen = chosenYear + "-" + chosenMonth + "-" + chosenDay;
           stmtInsert.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
           stmtInsert.setInt(2, listIdd);
           stmtInsert.setInt(3, getRecId());
           stmtInsert.setInt(4, getUser());
-          System.out.println(stmtInsert);
           stmtInsert.executeUpdate();
           return "Recipe added succesfully!";
         

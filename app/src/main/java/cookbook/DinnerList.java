@@ -7,7 +7,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -51,12 +50,16 @@ public class DinnerList extends OuterBoarder {
       Connection conn = database.getConnection();   
     
       String query = "SELECT Week.currentDate, Recipies.name, Week.ListID "
-          + "FROM Week "
-          + "INNER JOIN Recipies ON Week.RecID = Recipies.RecID "
-          + "ORDER BY YEAR(Week.currentDate) ASC, MONTH(Week.currentDate) "
-          + "ASC, DAY(Week.currentDate) ASC, Week.ListID";
-      Statement stmt = conn.createStatement();
-      ResultSet rs = stmt.executeQuery(query);
+            + "FROM Week "
+            + "INNER JOIN Recipies ON Week.RecID = Recipies.RecID "
+            + "WHERE Week.UserID = ? "
+            + "ORDER BY YEAR(Week.currentDate) ASC, "
+            + "         MONTH(Week.currentDate) ASC, "
+            + "         DAY(Week.currentDate) ASC, "
+            + "         Week.ListID";
+      PreparedStatement stmt = conn.prepareStatement(query);
+      stmt.setInt(1, this.getUser());  
+      ResultSet rs = stmt.executeQuery();
 
       int currentListId = -1;
       Map<String, List<String>> dataMap = null;
