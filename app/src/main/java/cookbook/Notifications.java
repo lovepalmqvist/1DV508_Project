@@ -148,8 +148,7 @@ public class Notifications extends OuterBoarder {
       DatabaseManager database = DatabaseManager.getInstance();
       Connection conn = database.getConnection();
       PreparedStatement stmt = conn.prepareStatement(
-          "select Users.name from Notification join Users on Users.UserID = Notification.Use"
-          + "rID where Notification.UserID = ? and Notification.RecID = ?");
+          "select Users.name from Notification join Users on Users.UserID = Notification.sentUserID where Notification.UserID = ? and Notification.RecID = ?");
       stmt.setInt(1, this.user);
       stmt.setInt(2, recid);
 

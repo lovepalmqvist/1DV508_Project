@@ -6,6 +6,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -59,7 +62,12 @@ public abstract class OuterBoarder {
 
   }
 
-  public void goToShopping(){
+  /**
+   * Goes to the shopping window.
+   */
+  public void goToShopping() throws SQLException, HeadlessException, IOException {
+    ShoppingListWindow shopping = new ShoppingListWindow(this.stage, this.user, 
+          this.isAdmin, this.scene);
 
   }
 
@@ -100,8 +108,29 @@ public abstract class OuterBoarder {
 
   }
 
+  public Stage getStage() {
+    return this.stage;
+  }
+
   public int getUser() {
-    return user;
+    return this.user;
+  }
+
+  public void goToBrowse(){
+    SearchByRecipe search = new SearchByRecipe(user, stage, scene, isAdmin);
+    List<String> selectedFilters = new ArrayList<>();
+    List<Recipe> searchResults = search.search("", selectedFilters);
+    SearchResultsUi ui = new SearchResultsUi(search, searchResults);
+    try {
+      ui.start(stage, scene);
+    } catch (HeadlessException | SQLException | IOException e1) {
+      e1.printStackTrace();
+    }
+
+  }
+  
+  public Scene getScene() {
+    return this.scene;
   }
 
   public void goToHelp() throws HeadlessException, SQLException, IOException {

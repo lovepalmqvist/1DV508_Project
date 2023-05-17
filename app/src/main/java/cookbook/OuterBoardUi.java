@@ -95,7 +95,7 @@ public abstract class OuterBoardUi implements MenuUiInterface {
     
     
     // Creating the main menu options
-    Button option1 = new Button("Favoriter");
+    Button option1 = new Button("Favorites");
     option1.setOnAction(e -> {
       try {
         logicMenu.goToFavorite();
@@ -115,7 +115,7 @@ public abstract class OuterBoardUi implements MenuUiInterface {
       
 
 
-    Button option3 = new Button("Lägg till recept");
+    Button option3 = new Button("Add recipe");
     option3.setOnAction(e -> {
       try {
         logicMenu.goToAddRecipe();
@@ -124,7 +124,7 @@ public abstract class OuterBoardUi implements MenuUiInterface {
       }
     });
 
-    Button option4 = new Button("Mat listor ");
+    Button option4 = new Button("Dinner lists ");
 
     option4.setOnAction(e -> {
       try {
@@ -137,21 +137,20 @@ public abstract class OuterBoardUi implements MenuUiInterface {
     Integer notificationNumber = logicMenu.getNotificationNumber();
 
 
-    Button option6 = new Button("Buffar");
+    Button option6 = new Button("Buffs");
 
     if (notificationNumber != 0) {
-      option6.setText("Buffar \n (" + Integer.toString(notificationNumber) + ")");
+      option6.setText("Buffs \n (" + Integer.toString(notificationNumber) + ")");
     }
     option6.setOnAction(e -> {
       try {
-        System.out.println("Whats happening my guys hahaha.");
         logicMenu.goToNotification();
       } catch (Exception e1) {
         e1.printStackTrace();
       }
     });
 
-    Button option7 = new Button("Sök");
+    Button option7 = new Button("Search");
     option7.setOnAction(e -> {
       try {
         logicMenu.goToSearchMenu();
@@ -160,15 +159,39 @@ public abstract class OuterBoardUi implements MenuUiInterface {
       }
     });
 
-    Button option5 = new Button("Shopping lista");
-    VBox menuOptions = new VBox(10, option1, option3, option4, option5, option6, option7);
+    Button option5 = new Button("Shopping");
+  
+    option5.setOnAction(e -> {
+      try {
+        logicMenu.goToShopping();
+      } catch (SQLException | HeadlessException | IOException e1) {
+        e1.printStackTrace();
+      }
+    });
+
+    Button option8 = new Button("Browse");
+    option8.setOnAction(e -> {
+      try {
+        logicMenu.goToBrowse();
+      } catch (HeadlessException e1) {
+        e1.printStackTrace();
+      }
+    });
+      
+    VBox menuOptions = new VBox(10, option1, option3, option4, option5, option6, option7, option8);
+
+
 
     if (logicMenu.getAdminStatus()) {
-      Button option2 = new Button("Hantera användare");
-      option2.setMinHeight(100);
+      Button option2 = new Button("Users");
+      option2.getStyleClass().add("button1");
+      option2.setMinHeight(70);
       option2.setMinWidth(140);
+      option2.setMaxWidth(140);
+
       menuOptions.getChildren().add(option2);
       option2.setOnAction(e -> {
+        option2.getStyleClass().add("button1");
         try {
           logicMenu.gotToUserManagement();
         } catch (Exception e1) {
@@ -182,19 +205,17 @@ public abstract class OuterBoardUi implements MenuUiInterface {
 
     
     
-    Screen screen = Screen.getPrimary();
-    double screenWidth = screen.getBounds().getWidth();
-    System.out.println(screenWidth);
     
     menuOptions.setPadding(new Insets(10));
     menuOptions.setAlignment(Pos.CENTER_LEFT);
     menuOptions.setFillWidth(true); // Set the VBox to expand to fill the available space
-    option1.setMinHeight(100);
-    option3.setMinHeight(100);
-    option4.setMinHeight(100);
-    option5.setMinHeight(100);
-    option6.setMinHeight(100);
-    option7.setMinHeight(100);
+    option1.setMinHeight(70);
+    option3.setMinHeight(70);
+    option4.setMinHeight(70);
+    option5.setMinHeight(70);
+    option6.setMinHeight(70);
+    option7.setMinHeight(70);
+    option8.setMinHeight(70);
 
 
 
@@ -204,13 +225,27 @@ public abstract class OuterBoardUi implements MenuUiInterface {
     option5.setMinWidth(140);
     option6.setMinWidth(140);
     option7.setMinWidth(140);
+    option8.setMinWidth(140);
 
     root.setLeft(menuOptions);
 
     importantScene.setRoot(root);
 
     // pass the Scene and BorderPane to the LoginUi
+
+    
+    option1.getStyleClass().add("button1");
+    option3.getStyleClass().add("button1");
+    option4.getStyleClass().add("button1");
+    option5.getStyleClass().add("button1");
+    option6.getStyleClass().add("button1");
+    option7.getStyleClass().add("button1");
+    option8.getStyleClass().add("button1");
+    String cssFile = getClass().getResource("style.css").toExternalForm();
+    root.getStylesheets().add(cssFile);
+
     displayState(primaryStage, importantScene, root);
+
 
   }
 }

@@ -1,32 +1,23 @@
 package cookbook;
 
 
-import java.sql.*;
+import java.awt.HeadlessException;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import javafx.application.Application;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
-import javafx.scene.input.KeyCombination;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.shape.Box;
 import javafx.stage.Stage;
 
 
@@ -35,11 +26,8 @@ import javafx.stage.Stage;
  * The class responsible for the ShoppingList view.
  */
 
-public class ShoppingListWindow extends Application {
-  private String username;
-  private int userId;
+public class ShoppingListWindow extends OuterBoarder {
   private VBox ingredientBox;
-
   private String startDate;
   private String endDate;
   private ArrayList<String> shoppingList;
@@ -54,23 +42,29 @@ public class ShoppingListWindow extends Application {
    * ShoppingListWindow decides the fields' values.
    */
 
-  public ShoppingListWindow() throws SQLException {
+  public ShoppingListWindow(Stage currentStage, 
+      int currentUser, boolean admin, Scene sen) throws SQLException {
+    super(currentUser, currentStage, sen, admin);
     this.shoppingList = new ArrayList<>();
     this.startDate = LocalDate.now().toString();
     LocalDate endLocalDate = LocalDate.now().plusDays(7);
     this.endDate = endLocalDate.toString();
     ingredientBox = new VBox();
-
-    this.userId = 4;
-    shoppingList(shoppingList, startDate, endDate, userId);
+    try {
+      shoppingList(shoppingList, startDate, endDate, this.user);
+    } catch (HeadlessException | IOException e) {
+      // TODO Auto-generated catch block
+      e.printStackTrace();
+    }
   }
 
 
   /**
    * Retrieves data from the database and creates the shoppingList.
+
    */
   public void shoppingList(ArrayList<String> shoppingList, String startDate,
-                           String endDate, int userId) throws SQLException {
+                           String endDate, int userId) throws SQLException, HeadlessException, IOException {
     ingredientIdMap = new HashMap<>();
     String recipesSql = "SELECT * FROM Week WHERE currentDate >= ? AND currentDate <= ?";
     try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
@@ -83,7 +77,6 @@ public class ShoppingListWindow extends Application {
       Map<String, Map<String, Integer>> ingredientMap = new HashMap<>();
 
       while (rs.next()) {
-        String recId = rs.getString("RecID");
 
         // Query the measures for the current recipe
         String recipeSql = "SELECT RecipeMeasures.Amount, RecipeMeasures.Unit, Ingredients.name "
@@ -113,7 +106,7 @@ public class ShoppingListWindow extends Application {
           if (ingId == -1) {
             //The ingredient has not been encountered before, so query the database to get its IngID
             try (PreparedStatement ingIdStmt = conn.prepareStatement("SELECT IngID FROM "
-                    +"Ingredients WHERE LOWER(name) = LOWER(?)")) {
+                    + "Ingredients WHERE LOWER(name) = LOWER(?)")) {
               ingIdStmt.setString(1, ingName);
               ResultSet ingIdRs = ingIdStmt.executeQuery();
               if (ingIdRs.next()) {
@@ -149,8 +142,7 @@ public class ShoppingListWindow extends Application {
       for (String ingId : ingredientMap.keySet()) {
         String name1 = "";
 
-        try (PreparedStatement ingNameStmt = conn.prepareStatement("SELECT name FROM "
-                +"Ingredients WHERE IngID = ?")) {
+        try (PreparedStatement ingNameStmt = conn.prepareStatement("SELECT name FROM Ingredients WHERE IngID = ?")) {
           int ingredientId;
           try {
             ingredientId = Integer.parseInt(ingId);
@@ -188,9 +180,6 @@ public class ShoppingListWindow extends Application {
         HBox ingredientHbox = new HBox(new Label(ingredientString), removeButton);
         removeButton.setOnAction(e -> {
 
-
-
-
           // Get the ingredient name from the label
           String ingredientName = ((Label) ingredientHbox.getChildren().get(0)).getText();
           // Split the ingredient name based on the '(' character
@@ -202,8 +191,7 @@ public class ShoppingListWindow extends Application {
 
           int testingId = -1;
           try (Connection conn2 = DriverManager.getConnection(DB_URL, USER, PASS);
-               PreparedStatement stmt2 = conn2.prepareStatement("SELECT IngID FROM"
-                       + "Ingredients WHERE LOWER(name) = LOWER(?)")) {
+               PreparedStatement stmt2 = conn2.prepareStatement("SELECT IngID FROM Ingredients WHERE LOWER(name) = LOWER(?)")) {
             stmt2.setString(1, ingredientWithoutAmountOrNumbers.toLowerCase());
 
             ResultSet rs2 = stmt2.executeQuery();
@@ -232,15 +220,20 @@ public class ShoppingListWindow extends Application {
 
           // Add the ingredient to the DeletedIngredientsShoppingList table
           try (Connection conn1 = DriverManager.getConnection(DB_URL, USER, PASS);
-               PreparedStatement stmt1 = conn1.prepareStatement(
-                       "INSERT INTO DeletedIngredientsShoppingList"
-                               +  "(UserID, IngID, Amount) VALUES (?, ?, ?)")) {
+               PreparedStatement stmt1 = conn1.prepareStatement("INSERT INTO DeletedIngredientsShoppingList (UserID, IngID, Amount) VALUES (?, ?, ?)")) {
             stmt1.setInt(1, userId);
             stmt1.setInt(2, testingId);
             stmt1.setInt(3, amount);
             stmt1.executeUpdate();
           } catch (SQLException ex) {
             ex.printStackTrace();
+          }
+
+          try {
+            ShoppingListWindow newInstance = new ShoppingListWindow(this.stage, this.user, this.isAdmin, this.scene);
+          } catch (SQLException e1) {
+            // TODO Auto-generated catch block
+            e1.printStackTrace();
           }
         });
 
@@ -255,39 +248,16 @@ public class ShoppingListWindow extends Application {
     } catch (SQLException e) {
       e.printStackTrace();
     }
+    ShoppingListWindowUi ui = new ShoppingListWindowUi(this);
+    ui.start(this.stage, this.scene);
   }
 
-  /**
-   * Displays the shoppingList.
-   */
+  public ArrayList<String> getShoppingList() {
+    return this.shoppingList;
+  }
 
-  public void start(Stage primaryStage) throws SQLException {
-    //shoppingList(shoppingList, startDate, endDate, UserID);
-
-    if (shoppingList == null) {
-      System.out.println("Error...");
-      return;
-    }
-
-    VBox weekNumber = new VBox();
-
-    // Creating the week label.
-    Calendar cal = Calendar.getInstance();
-    int week = cal.get(Calendar.WEEK_OF_YEAR);
-    Label weekLabel = new Label("Week " + week);
-    weekLabel.setStyle("-fx-font-size: 2em; -fx-font-weight: bold;");
-    weekNumber.getChildren().add(weekLabel);
-    weekNumber.setSpacing(10);
-    weekNumber.setPadding(new Insets(10, 10, 10, 10));
-
-    // Create a new VBox that contains both the weekNumber and the ingredientBox
-    VBox root = new VBox(weekNumber, ingredientBox);
-    root.setSpacing(10);
-    root.setPadding(new Insets(10, 10, 10, 10));
-
-    Scene scene = new Scene(root, 400, 400);
-    primaryStage.setScene(scene);
-    primaryStage.show();
+  public VBox getIngredientBox() {
+    return this.ingredientBox;
   }
 }
 
