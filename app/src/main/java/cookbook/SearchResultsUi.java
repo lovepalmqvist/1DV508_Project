@@ -13,9 +13,8 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /**
- * .
+ * Search result.
  */
-
 public class SearchResultsUi extends OuterBoardUi {
   List<Recipe> results;
 
@@ -28,9 +27,8 @@ public class SearchResultsUi extends OuterBoardUi {
   }
 
   /**
-   * .
+   * Displays the search result.
    */
-
   public void displayState(Stage stage, Scene scene, BorderPane outerPane)
       throws HeadlessException, SQLException, IOException {
     if (results.isEmpty()) {

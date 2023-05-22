@@ -6,16 +6,15 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-/**
- * .
- */
 
+/**
+ * Searches among recipes.
+ */
 public class SearchByRecipe extends OuterBoarder {
   
   
@@ -56,20 +55,36 @@ public class SearchByRecipe extends OuterBoarder {
     }
 
     List<Recipe> filteredRecipes = tagFilter(tags, recipes);
-    
-    /* Merging with the relevant ingredients. */
+    List<Recipe> tagSearch = getTagMatches(query);
     List<Recipe> ingredientSearch = getIngridientMatches(query);
+    
 
-    if (ingredientSearch.size() > 0) {
-      List<Recipe> mergedList = new ArrayList<>();
-      Set<Recipe> uniqueRecipes = new HashSet<>();
-      uniqueRecipes.addAll(filteredRecipes);
-      uniqueRecipes.addAll(ingredientSearch);
-      mergedList.addAll(uniqueRecipes);
-      return mergedList;
-    } else {
+    List<Recipe> mergedList = new ArrayList<>();
+    mergedList.addAll(filteredRecipes);
+    mergedList.addAll(ingredientSearch);
+    mergedList.addAll(tagSearch);
+
+    if (ingredientSearch.size()<1 && tagSearch.size() <1){
       return filteredRecipes;
     }
+
+    List<Recipe> resultList = new ArrayList<>();
+    for (Recipe element : mergedList) {
+      int recId = element.getRecId();
+      boolean isDuplicate = false;
+      
+      for (Recipe result : resultList) {
+          if (result.getRecId() == recId) {
+              isDuplicate = true;
+              break;
+          }
+      }
+      
+      if (!isDuplicate) {
+          resultList.add(element);
+      }
+    }
+  return resultList;
   }
 
   /**
@@ -165,5 +180,40 @@ public class SearchByRecipe extends OuterBoarder {
     }
     return list;
   }
+
+  public List<Recipe> getTagMatches(String input){
+    List<Recipe> list = new ArrayList<>();
+    Integer ka = 0;
+    try {
+      // establish a connection to the database
+      DatabaseManager database = DatabaseManager.getInstance();
+      Connection conn = database.getConnection();
+      String val = "SELECT Recipies.name, Recipies.RecID, Recipies.description, Recipies.shortdescription, Tags.TagName FROM Recipies JOIN RecipeTags ON Recipies.RecID = RecipeTags.RecID JOIN Tags ON RecipeTags.TagID = Tags.TagID WHERE Tags.TagName = ?";
+      PreparedStatement pstmt = conn.prepareStatement(val);
+      pstmt.setString(1, input);
+      ResultSet rs = pstmt.executeQuery();
+
+      // iterate over the results and create recipe boxes for each one
+      while (rs.next()) {
+        String recipeName = rs.getString("Recipies.name");
+        System.out.println(recipeName);
+        System.out.println(ka);
+        ka++;
+
+        String recipeInstructions = rs.getString("description");
+        String shortDesc = rs.getString("shortdescription");
+        int recId = rs.getInt("RecID");
+        Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc, this.user, this.stage, this.isAdmin, this.scene);
+        list.add(rec);
+      }
+    } catch (SQLException e) {
+      e.printStackTrace();
+    }
+    return list;
+
+
+  }
+
+
 }
 

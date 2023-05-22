@@ -67,7 +67,7 @@ public class RecipeUi extends OuterBoardUi {
       titleLabel.setAlignment(Pos.CENTER);
       Label whoTo = new Label("To who do you want to send it?");
       whoTo.setVisible(false);
-      Button finalSend = new Button("Skicka buff");
+      Button finalSend = new Button("Send buff");
       finalSend.setVisible(false);
       TextField message = new TextField(null);
       message.setVisible(false);
@@ -81,7 +81,7 @@ public class RecipeUi extends OuterBoardUi {
       Label whatMessage = new Label("What message do you want to send with it?");
       whatMessage.setVisible(false);
 
-      Button notify = new Button("Buffa");
+      Button notify = new Button("Buff");
       notify.setOnAction(e -> {
         if (choiceBox.isVisible()) {
           choiceBox.setVisible(false);
@@ -195,14 +195,14 @@ public class RecipeUi extends OuterBoardUi {
           if (recipe.alreadyNotified(userToSend)) {
             try {
               recipe.addNotification(text, userToSend);
-              successFailure.setText("Du lyckades buffa " + userToSend + "!");
+              successFailure.setText("You buffed " + userToSend + "!");
               successFailure.setTextFill(Color.GREEN);
             } catch (SQLException e1) {
               e1.printStackTrace();
             }
           } else {
-            successFailure.setText("Kunde inte lägga till buff då " 
-                + userToSend + " har en oläst buff från dig med samma recept");
+            successFailure.setText("Couldn't add buff since " 
+                + userToSend + " has an unseen buff with the same recipe.");
             successFailure.setTextFill(Color.RED);
           }
         } catch (SQLException e1) {
@@ -545,22 +545,23 @@ public class RecipeUi extends OuterBoardUi {
       
       Button send = new Button("Send");
       send.setOnAction(e -> {
-        String comment = commentTextArea.getText();
-        // Create an instance of the Comments class
-        try {
-          comments.saveComment(userId, recId, comment);
-          commentTextArea.clear();
-          RecipeUi ui = new RecipeUi(recipe);
+          String comment = commentTextArea.getText();
+          // Create an instance of the Comments class
           try {
-            ui.start(recipe.getStage(), recipe.getScene());
-          } catch (HeadlessException | SQLException | IOException j) {
-            j.printStackTrace();
+              comments.saveComment(userId, recId, comment);
+              commentTextArea.clear();
+              RecipeUi ui = new RecipeUi(recipe);
+              try {
+                ui.start(recipe.getStage(), recipe.getScene());
+              } catch (HeadlessException | SQLException | IOException j) {
+                j.printStackTrace();
+              }
+              
+              
+          } catch (Exception ex) {
+              ex.printStackTrace();
+
           }
-          
-          
-        } catch (Exception ex) {
-          ex.printStackTrace();
-        }
       });
     
       VBox commentBox = new VBox(title, commentTextArea, send, commentListView);

@@ -4,11 +4,15 @@ import java.awt.HeadlessException;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -31,26 +35,40 @@ public class FavoriteMenuUi extends OuterBoardUi {
       throws HeadlessException, SQLException, IOException {
 
 
-    VBox recipeContainer = new VBox();
-    ArrayList<GridPane> allReci = new ArrayList<>();
+    ArrayList<Recipe> allReci = new ArrayList<>();
     for (Integer i = 0; i < recs.size(); i++) {
-      allReci.add(recs.get(i).createRecipeGrid());
+      allReci.add(recs.get(i));
     }
-    recipeContainer.getChildren().addAll(allReci);
+    VBox recipeContainer = new VBox();
+    recipeContainer.setSpacing(10);
+    recipeContainer.setPadding(new Insets(10));
+  
+    for (Recipe recipe : allReci) {
+      Label nameLabel = recipe.getNameLabelWithHyperlink();
+      Label descriptionLabel = new Label(recipe.getShortDescription());      
+      Button button = new Button("X");
+      button.setOnAction(e -> {
+        try {
+          recipe.unstar();
+          logicMenu.goToFavorite();
+        } catch (SQLException | HeadlessException | IOException e1) {
+          // TODO Auto-generated catch block
+          e1.printStackTrace();
+        }
+      });
+      VBox recipeNode = new VBox(nameLabel, descriptionLabel);
+      HBox allTogether = new HBox(recipeNode, button);
+      recipeContainer.getChildren().add(allTogether);
 
+    }
 
-    ScrollPane scrollPane = new ScrollPane();
-    scrollPane.setContent(recipeContainer);
+    ScrollPane scrollPane = new ScrollPane(recipeContainer);
+    scrollPane.setFitToWidth(true);
 
-    // Add the scrollPane to the desired container or layout
-    outerPane.setCenter(scrollPane);
-
-
+    BorderPane mainPane = new BorderPane(scrollPane);
+    outerPane.setCenter(mainPane);
     scene.setRoot(outerPane);
-
     stage.setScene(scene);
-    stage.setFullScreen(true);
-    stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
     stage.show();
   } 
 
