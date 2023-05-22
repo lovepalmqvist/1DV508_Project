@@ -55,10 +55,6 @@ public class Comments extends OuterBoarder {
       e.printStackTrace();
     }
   }
-    } catch (SQLException e) {
-      e.printStackTrace();
-    }
-  }
 
   /**
    * .

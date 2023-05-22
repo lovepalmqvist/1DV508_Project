@@ -67,7 +67,7 @@ public class RecipeUi extends OuterBoardUi {
       titleLabel.setAlignment(Pos.CENTER);
       Label whoTo = new Label("To who do you want to send it?");
       whoTo.setVisible(false);
-      Button finalSend = new Button("Skicka buff");
+      Button finalSend = new Button("Send buff");
       finalSend.setVisible(false);
       TextField message = new TextField(null);
       message.setVisible(false);
@@ -528,7 +528,7 @@ public class RecipeUi extends OuterBoardUi {
           String comment = commentTextArea.getText();
           // Create an instance of the Comments class
           try {
-              comments.saveComment(userId, Recid, comment);
+              comments.saveComment(userId, recId, comment);
               commentTextArea.clear();
               RecipeUi ui = new RecipeUi(recipe);
               try {
