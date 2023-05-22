@@ -47,6 +47,9 @@ public class Notifications extends OuterBoarder {
       String sentUser =  rs.getString("Users.userName");
       Integer sentUserId =  rs.getInt("Notification.sentuserid");
       String message =  rs.getString("Notification.message");
+      if (message == null || message == "null") {
+        message = "";
+      }
       Recipe reciPeToAdd = new Recipe(
           recId, description, name, shortdescription, 
           this.user, this.stage, this.isAdmin, this.scene);

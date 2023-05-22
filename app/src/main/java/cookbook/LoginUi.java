@@ -26,6 +26,7 @@ public class LoginUi extends LoggedOutBoarderUi {
   private PasswordField passwordField;
   private GridPane loginPane;
   public Login login;
+  private Label errorMessage;
 
 
   /**
@@ -52,6 +53,13 @@ public class LoginUi extends LoggedOutBoarderUi {
     Button knapp = this.login.loginButton();
     knapp.setTranslateY(-25);
     loginPane.add(knapp, 2, 1);
+    Label errorMessage = new Label("");
+    GridPane.setValignment(errorMessage, VPos.TOP);
+    GridPane.setHalignment(errorMessage, HPos.CENTER);
+    loginPane.add(errorMessage, 1, 4);
+    this.errorMessage = errorMessage;
+
+
     
     
     pane.setCenter(loginPane);
@@ -67,13 +75,9 @@ public class LoginUi extends LoggedOutBoarderUi {
    */
   public void wrongInput() {
     // create a label with the error message
-    Label errorMessage = new Label("Incorrect username or password!");
     errorMessage.setTextFill(Color.RED);
-
+    errorMessage.setText("Incorrect username or password");
     // add the label to the GridPane at row 3, column 1
-    GridPane.setValignment(errorMessage, VPos.TOP);
-    GridPane.setHalignment(errorMessage, HPos.CENTER);
-    loginPane.add(errorMessage, 1, 4);
 
     // create a TranslateTransition to shake the label
     TranslateTransition errorMovement = new TranslateTransition(Duration.millis(50), errorMessage);
@@ -91,16 +95,11 @@ public class LoginUi extends LoggedOutBoarderUi {
    */
   public void correctInput() {
     // create a label with the success message
-    Label successMessage = new Label("Login successful!");
-    successMessage.setTextFill(Color.GREEN);
-
-    // add the label to the GridPane at row 3, column 1
-    GridPane.setValignment(successMessage, VPos.TOP);
-    GridPane.setHalignment(successMessage, HPos.CENTER);
-    loginPane.add(successMessage, 1, 4);
+    errorMessage.setText("Login successful!");
+    errorMessage.setTextFill(Color.GREEN);
 
     // create a FadeTransition to fade out the label
-    FadeTransition successFade = new FadeTransition(Duration.millis(2000), successMessage);
+    FadeTransition successFade = new FadeTransition(Duration.millis(2000), errorMessage);
     successFade.setFromValue(1.0);
     successFade.setToValue(0.0);
 
