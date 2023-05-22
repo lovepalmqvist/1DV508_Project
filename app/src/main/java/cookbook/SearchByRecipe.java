@@ -26,65 +26,83 @@ public class SearchByRecipe extends OuterBoarder {
    * .
    */
 
-  public List<Recipe> search(String query, List<String> tags) {
-    List<Recipe> recipes = new ArrayList<>();
-    String sql = "SELECT DISTINCT r. RecID, r.name, r.description, r.shortdescription "
-        + "FROM Recipies r  WHERE r.name LIKE ? ORDER BY r.name ASC";
-          
-    try {
-      DatabaseManager database = DatabaseManager.getInstance();
-      Connection conn = database.getConnection();
-      PreparedStatement pstmt = conn.prepareStatement(sql);
-      pstmt.setString(1, "%" + query + "%");
-      ResultSet rs = pstmt.executeQuery();
+  public List<Recipe> search(ArrayList<String> queries, List<String> tags) {
 
-      while (rs.next()) {
-        int recId = rs.getInt("RecID");
-        String name = rs.getString("name");
-        String description = rs.getString("description");
-        String shortDescription = rs.getString("shortdescription");
-
-      
-        Recipe recipe = new Recipe(recId, description, name, shortDescription,
-            this.user, this.stage, this.isAdmin, this.scene);
-        recipes.add(recipe);
-        
-      }  
-    } catch (SQLException e) {
-      System.out.println(e.getMessage());
+    if (queries.isEmpty()) {
+      queries.add("");
     }
-
-    List<Recipe> filteredRecipes = tagFilter(tags, recipes);
-    List<Recipe> tagSearch = getTagMatches(query);
-    List<Recipe> ingredientSearch = getIngridientMatches(query);
-    
-
-    List<Recipe> mergedList = new ArrayList<>();
-    mergedList.addAll(filteredRecipes);
-    mergedList.addAll(ingredientSearch);
-    mergedList.addAll(tagSearch);
-
-    if (ingredientSearch.size()<1 && tagSearch.size() <1){
-      return filteredRecipes;
-    }
-
     List<Recipe> resultList = new ArrayList<>();
-    for (Recipe element : mergedList) {
-      int recId = element.getRecId();
-      boolean isDuplicate = false;
-      
-      for (Recipe result : resultList) {
-          if (result.getRecId() == recId) {
-              isDuplicate = true;
-              break;
-          }
+    List<Recipe> recipes = new ArrayList<>();
+    
+    for (String query : queries) {
+      String sql = "SELECT DISTINCT r. RecID, r.name, r.description, r.shortdescription "
+          + "FROM Recipies r  WHERE r.name LIKE ? ORDER BY r.name ASC";
+            
+      try {
+        DatabaseManager database = DatabaseManager.getInstance();
+        Connection conn = database.getConnection();
+        PreparedStatement pstmt = conn.prepareStatement(sql);
+        pstmt.setString(1, "%" + query + "%");
+        ResultSet rs = pstmt.executeQuery();
+
+        while (rs.next()) {
+          int recId = rs.getInt("RecID");
+          String name = rs.getString("name");
+          String description = rs.getString("description");
+          String shortDescription = rs.getString("shortdescription");
+
+        
+          Recipe recipe = new Recipe(recId, description, name, shortDescription,
+              this.user, this.stage, this.isAdmin, this.scene);
+          recipes.add(recipe);
+          
+        }  
+      } catch (SQLException e) {
+        System.out.println(e.getMessage());
       }
+      List<Recipe> filteredRecipes = tagFilter(tags, recipes);
+      List<Recipe> tagSearch = getTagMatches(query);
+      List<Recipe> ingredientSearch = getIngridientMatches(query);
       
-      if (!isDuplicate) {
+  
+      List<Recipe> mergedList = new ArrayList<>();
+      mergedList.addAll(filteredRecipes);
+      mergedList.addAll(ingredientSearch);
+      mergedList.addAll(tagSearch);
+  
+      if (ingredientSearch.size() < 1 && tagSearch.size() < 1) {
+        return filteredRecipes;
+      }
+  
+      for (Recipe element : mergedList) {
+        int recId = element.getRecId();
+        boolean isDuplicate = false;
+        boolean hasAllIngredients = true; // Flag to check if recipe has all ingredients
+
+        for (String ingredient : queries) {
+          if (!hasIngredientInRecipe(ingredient, element.getName())) {
+            hasAllIngredients = false;
+            break;
+          }
+        }
+      
+        if (!hasAllIngredients) {
+          continue; // Skip recipes that don't have all ingredients
+        }
+        
+        for (Recipe result : resultList) {
+          if (result.getRecId() == recId) {
+            isDuplicate = true;
+            break;
+          }
+        }
+        
+        if (!isDuplicate) {
           resultList.add(element);
+        }
       }
     }
-  return resultList;
+    return resultList;
   }
 
   /**
@@ -213,6 +231,33 @@ public class SearchByRecipe extends OuterBoarder {
 
 
   }
+
+  public boolean hasIngredientInRecipe(String ingredientName, String recipeName) {
+    String sql = "SELECT r.RecID, r.name, r.description, r.shortdescription "
+            + "FROM Recipies r "
+            + "INNER JOIN RecipeMeasures rm ON r.RecID = rm.RecID "
+            + "INNER JOIN Ingredients i ON i.IngID = rm.IngID "
+            + "WHERE r.name = ? AND i.name = ?";
+    
+    try {
+        DatabaseManager database = DatabaseManager.getInstance();
+        Connection conn = database.getConnection();
+        PreparedStatement pstmt = conn.prepareStatement(sql);
+        pstmt.setString(1, recipeName);
+        pstmt.setString(2, ingredientName);
+        ResultSet rs = pstmt.executeQuery();
+        
+        if (rs.next()) {
+            // Ingredient is present in the recipe
+            return true;
+        }
+    } catch (SQLException e) {
+        System.out.println(e.getMessage());
+    }
+    
+    // Ingredient is not found in the recipe
+    return false;
+}
 
 
 }
