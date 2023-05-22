@@ -9,6 +9,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -141,7 +142,7 @@ public class UserManager extends OuterBoarder {
   public void modifyUser(int userId, GridPane pane) throws SQLException {
     pane.getChildren().clear();
     PreparedStatement pstmt =
-         conn.prepareStatement("SELECT userName, name, Password FROM Users WHERE userID = ?");
+         conn.prepareStatement("SELECT userName, name FROM Users WHERE userID = ?");
     pstmt.setInt(1, userId);
     ResultSet rs = pstmt.executeQuery();
     if (rs.next()) {
@@ -149,7 +150,8 @@ public class UserManager extends OuterBoarder {
       usNameField.getStyleClass().add("custom-search-bar");
       TextField nameField = new TextField(rs.getString("name"));
       nameField.getStyleClass().add("custom-search-bar");
-      TextField pwField = new TextField(rs.getString("New Password"));
+      TextField pwField = new PasswordField();
+      pwField.setPromptText("New password");
       pwField.getStyleClass().add("custom-search-bar");
 
       Button saveButton = new Button("Save");
