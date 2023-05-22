@@ -81,7 +81,7 @@ public class RecipeUi extends OuterBoardUi {
       Label whatMessage = new Label("What message do you want to send with it?");
       whatMessage.setVisible(false);
 
-      Button notify = new Button("Buffa");
+      Button notify = new Button("Buff");
       notify.setOnAction(e -> {
         if (choiceBox.isVisible()) {
           choiceBox.setVisible(false);
@@ -175,14 +175,14 @@ public class RecipeUi extends OuterBoardUi {
           if (recipe.alreadyNotified(userToSend)) {
             try {
               recipe.addNotification(text, userToSend);
-              successFailure.setText("Du lyckades buffa " + userToSend + "!");
+              successFailure.setText("You buffed " + userToSend + "!");
               successFailure.setTextFill(Color.GREEN);
             } catch (SQLException e1) {
               e1.printStackTrace();
             }
           } else {
-            successFailure.setText("Kunde inte lägga till buff då " 
-                + userToSend + " har en oläst buff från dig med samma recept");
+            successFailure.setText("Couldn't add buff since " 
+                + userToSend + " has an unseen buff with the same recipe.");
             successFailure.setTextFill(Color.RED);
           }
         } catch (SQLException e1) {
