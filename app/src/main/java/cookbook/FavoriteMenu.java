@@ -35,6 +35,9 @@ public class FavoriteMenu extends OuterBoarder {
     FavoriteMenuUi ui = new FavoriteMenuUi(this);
     ui.setRecs(recipes);
     ui.start(this.stage, this.scene);
+
+
+    
   }
 
   /**

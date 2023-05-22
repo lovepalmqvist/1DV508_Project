@@ -117,9 +117,8 @@ public abstract class OuterBoarder {
   }
 
   /**
-   * .
+   * Goes to the browse window.
    */
-
   public void goToBrowse() {
     SearchByRecipe search = new SearchByRecipe(user, stage, scene, isAdmin);
     List<String> selectedFilters = new ArrayList<>();
