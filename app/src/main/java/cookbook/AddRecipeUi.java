@@ -78,6 +78,8 @@ public class AddRecipeUi extends OuterBoardUi {
     List<HBox> ingredientRows = new ArrayList<>();
 
     Button addIngredientBtn = new Button("Add Ingredient");
+    addIngredientBtn.getStyleClass().add("button-search");
+
     addIngredientBtn.setOnAction(e -> {
       HBox ingredientRow = new HBox(10);
 
@@ -89,6 +91,8 @@ public class AddRecipeUi extends OuterBoardUi {
       unitChoiceBox.setValue("unit/s");
 
       Button removeIngredientBtn = new Button("Remove");
+      removeIngredientBtn.getStyleClass().add("button-search");
+
       removeIngredientBtn.setOnAction(event -> {
         ingredientsVbox.getChildren().remove(ingredientRow);
         ingredientRows.remove(ingredientRow);
@@ -129,6 +133,8 @@ public class AddRecipeUi extends OuterBoardUi {
     CheckBox filter8 = new CheckBox("Sweets");
 
     Button addButton = new Button("Add tag(s)");
+    addButton.getStyleClass().add("button-search");
+
 
     HBox filterBox = new HBox(10, filter1, filter2, filter3,
         filter4, filter5, filter6, filter7, filter8, addButton);
@@ -169,6 +175,8 @@ public class AddRecipeUi extends OuterBoardUi {
 
     // Add recipe button
     Button addRecipeBtn = new Button("Add Recipe");
+    addRecipeBtn.getStyleClass().add("button-search");
+
     grid.add(addRecipeBtn, 0, 5, 2, 1); // set the column span to 2
     // set the alignment of the button to the center
     GridPane.setHalignment(addRecipeBtn, javafx.geometry.HPos.CENTER);

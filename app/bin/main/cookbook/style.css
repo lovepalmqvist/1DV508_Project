@@ -118,14 +118,6 @@
 }
 
 .custom-search-bar .text-field {
-  -fx-background-color: #ffffff; /* Background color */
-  -fx-background-radius: 80px; /* Adjust the radius to create a rounded shape */
-  -fx-padding: 5px 10px; /* Adjust padding as needed */
-  -fx-font-size: 14px; /* Font size */
-  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1); /* Add a subtle drop shadow effect */
-}
-
-.custom-search-bar .text-field:focused {
-  -fx-background-color: #e0e0e0; /* Background color when focused */
-  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 0, 1); /* Increase the drop shadow effect when focused */
+  -fx-border-radius: 10 10 0 0;
+  -fx-background-radius: 10 10 0 0;
 }

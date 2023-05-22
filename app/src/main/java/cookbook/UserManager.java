@@ -128,13 +128,13 @@ public class UserManager extends OuterBoarder {
       usNameField.getStyleClass().add("custom-search-bar");
       TextField nameField = new TextField(rs.getString("name"));
       nameField.getStyleClass().add("custom-search-bar");
-      TextField pwField = new TextField(rs.getString("Password"));
+      TextField pwField = new TextField(rs.getString("New Password"));
       pwField.getStyleClass().add("custom-search-bar");
 
       Button saveButton = new Button("Save");
       saveButton.setOnAction(e -> {
         try {
-          updateUserData(userId, usNameField.getText(), nameField.getText(), pwField.getText());
+          updateUserData(userId, usNameField.getText(), nameField.getText(), hashEncode(pwField.getText()));
           listUsers(pane);
         } catch (SQLException ex) {
           ex.printStackTrace();

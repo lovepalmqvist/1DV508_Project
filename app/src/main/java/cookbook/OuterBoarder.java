@@ -2,6 +2,9 @@ package cookbook;
 
 import java.awt.HeadlessException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -144,4 +147,31 @@ public abstract class OuterBoarder {
   public boolean getAdminStatus() {
     return isAdmin;
   }
+
+    /**
+   * Password encoding taken from chatgpt
+   */
+  public static String hashEncode(String input) {
+    try {
+      // Create an instance of the SHA-256 algorithm
+      MessageDigest digest = MessageDigest.getInstance("SHA-256");
+      // Convert the input string to bytes
+      byte[] encodedHash = digest.digest(input.getBytes(StandardCharsets.UTF_8));
+
+      // Convert the byte array to a hexadecimal string representation
+      StringBuilder hexString = new StringBuilder();
+      for (byte b : encodedHash) {
+        String hex = Integer.toHexString(0xff & b);
+        if (hex.length() == 1) {
+          hexString.append('0');
+        }
+        hexString.append(hex);
+      }
+      return hexString.toString();
+  } catch (NoSuchAlgorithmException e) {
+      // Handle the exception if the specified algorithm is not available
+      e.printStackTrace();
+      return null;
+    }
+}
 }
