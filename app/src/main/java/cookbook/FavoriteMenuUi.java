@@ -56,6 +56,8 @@ public class FavoriteMenuUi extends OuterBoardUi {
           e1.printStackTrace();
         }
       });
+      button.setTranslateY(-5);
+      button.getStyleClass().add("button-search");
       VBox recipeNode = new VBox(nameLabel, descriptionLabel);
       HBox allTogether = new HBox(recipeNode, button);
       recipeContainer.getChildren().add(allTogether);

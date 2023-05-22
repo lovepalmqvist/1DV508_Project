@@ -32,7 +32,7 @@ public class CreateNewUser extends OuterBoarder {
           "INSERT INTO Users (userName, name, Password, isAdmin) VALUES (?, ?, ?, ?)");
       pstmt.setString(1, ui.inputUserName());
       pstmt.setString(2, ui.inputName());
-      pstmt.setString(3, ui.inputPassword());
+      pstmt.setString(3, hashEncode(ui.inputPassword()));
       pstmt.setBoolean(4, ui.isAdmin());
       int n = pstmt.executeUpdate();
       System.out.println(n);
