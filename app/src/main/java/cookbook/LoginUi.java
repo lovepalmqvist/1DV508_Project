@@ -7,6 +7,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.VPos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -35,8 +36,11 @@ public class LoginUi extends LoggedOutBoarderUi {
     // create username and password fields
     usernameField = new TextField();
     usernameField.setPromptText("Username");
+    usernameField.getStyleClass().add("rounded-textfield");
     passwordField = new PasswordField();
     passwordField.setPromptText("Password");
+    passwordField.getStyleClass().add("rounded-textfield");
+
 
     GridPane loginPane = new GridPane();
     this.loginPane = loginPane;
@@ -54,6 +58,10 @@ public class LoginUi extends LoggedOutBoarderUi {
     GridPane.setHalignment(errorMessage, HPos.CENTER);
     loginPane.add(errorMessage, 1, 4);
 
+    Button knapp = this.login.loginButton();
+    knapp.setTranslateY(-25);
+    loginPane.add(knapp, 2, 1);
+    
     
     pane.setCenter(loginPane);
 

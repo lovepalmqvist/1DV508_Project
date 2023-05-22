@@ -32,14 +32,39 @@ public class Notifications extends OuterBoarder {
 
   }
 
+  private ArrayList<GridPane> getRecipies() throws SQLException {
+    ArrayList<Recipe> recipes = new ArrayList<>();
+    ArrayList<GridPane> gridToAdd = new ArrayList<>();
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement stmt = conn.prepareStatement("select distinct Recipies.RecID,Recipies.description, Recipies.name, Recipies.shortdescription, Users.userName, Notification.message from Notification join Recipies "
+        + "on Recipies.RecID = Notification.RecID join Users on Users.UserID = Notification.sentUserID where Notification.UserID = 1");
+    ResultSet rs = stmt.executeQuery();
+    while (rs.next()) {
+      String description = rs.getString("description");
+      String name = rs.getString("name");
+      String shortdescription = rs.getString("shortdescription");
+      Integer recId = rs.getInt("Recipies.RecID");
+      String sentUser =  rs.getString("Users.userName");
+      String message =  rs.getString("Notification.message");
+      Recipe reciPeToAdd = new Recipe(
+          recId, description, name, shortdescription, 
+          this.user, this.stage, this.isAdmin, this.scene);
+
+      GridPane grids = reciPeToAdd.createRecipeGridWithMessage(message, sentUser, this.user);
+      gridToAdd.add(grids);    
+    }
+    return gridToAdd;
+
+  }
+
 
   /**
    * Gets the notifications that are current.
    */
-  public ArrayList<GridPane> getNotificationNodes() {
-    ArrayList<Integer> recIds = getRecIdsFromUser();
-    ArrayList<Recipe> rec = getRecipesFromId(recIds);
-    return getGridsFromRecipe(rec);
+  public ArrayList<GridPane> getNotificationNodes() throws SQLException {
+    ArrayList<GridPane> recs = getRecipies();
+    return recs;
   }
 
   /**
@@ -51,7 +76,7 @@ public class Notifications extends OuterBoarder {
       DatabaseManager database = DatabaseManager.getInstance();
       Connection conn = database.getConnection();
       PreparedStatement stmt = conn.prepareStatement(
-          "select RecID from Notification where UserID = ?");
+          "select distinct RecID from Notification where UserID = ?");
       stmt.setInt(1, this.user);
       try (ResultSet rs = stmt.executeQuery()) {
         while (rs.next()) {
@@ -67,48 +92,6 @@ public class Notifications extends OuterBoarder {
     return recipeIds;
   }
 
-  /**
-   * Gets recipes as grids.
-   */
-  public ArrayList<GridPane> getGridsFromRecipe(ArrayList<Recipe> recs) {
-    ArrayList<GridPane> grids = new ArrayList<>();
-    for (int i = 0; i < recs.size(); i++) {
-      String message = getMessage(recs.get(i).getRecId());
-      String sentUser = getSentUserName(recs.get(i).getRecId());
-      Integer sentUserId = getSentUserId(recs.get(i).getRecId());
-      GridPane gridToAdd = recs.get(i).createRecipeGridWithMessage(message, sentUser, sentUserId);
-      grids.add(gridToAdd);
-    }
-    return grids;
-  }
-
-  /**
-   * Gets the message.
-   */
-  public String getMessage(Integer recid) {
-    String message = "";
-    try {
-      DatabaseManager database = DatabaseManager.getInstance();
-      Connection conn = database.getConnection();
-      PreparedStatement stmt = conn.prepareStatement(
-          "select message from Notification where UserID = ? and RecID = ?");
-      stmt.setInt(1, this.user);
-      stmt.setInt(2, recid);
-
-      try (ResultSet rs = stmt.executeQuery()) {
-        while (rs.next()) {
-          String messageToChange = rs.getString("message");
-          message = messageToChange;
-
-
-        }
-      }
-    } catch (SQLException e) {
-      System.out.println("Connection failed");
-      e.printStackTrace();
-    }
-    return message;
-  }
 
   /**
    * Gets the sent users id.
@@ -148,7 +131,9 @@ public class Notifications extends OuterBoarder {
       DatabaseManager database = DatabaseManager.getInstance();
       Connection conn = database.getConnection();
       PreparedStatement stmt = conn.prepareStatement(
-          "select Users.name from Notification join Users on Users.UserID = Notification.sentUserID where Notification.UserID = ? and Notification.RecID = ?");
+          "select Users.name from Notification join Users on"
+          + " Users.UserID = Notification.sentUserID where"
+          + " Notification.UserID = ? and Notification.RecID = ?");
       stmt.setInt(1, this.user);
       stmt.setInt(2, recid);
 

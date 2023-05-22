@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Optional;
+import java.util.List;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -23,7 +23,6 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -68,7 +67,7 @@ public class RecipeUi extends OuterBoardUi {
       titleLabel.setAlignment(Pos.CENTER);
       Label whoTo = new Label("To who do you want to send it?");
       whoTo.setVisible(false);
-      Button finalSend = new Button("Skicka buff");
+      Button finalSend = new Button("Send buff");
       finalSend.setVisible(false);
       TextField message = new TextField(null);
       message.setVisible(false);
@@ -82,7 +81,7 @@ public class RecipeUi extends OuterBoardUi {
       Label whatMessage = new Label("What message do you want to send with it?");
       whatMessage.setVisible(false);
 
-      Button notify = new Button("Buffa");
+      Button notify = new Button("Buff");
       notify.setOnAction(e -> {
         if (choiceBox.isVisible()) {
           choiceBox.setVisible(false);
@@ -176,19 +175,17 @@ public class RecipeUi extends OuterBoardUi {
           if (recipe.alreadyNotified(userToSend)) {
             try {
               recipe.addNotification(text, userToSend);
-              successFailure.setText("Du lyckades buffa " + userToSend + "!");
+              successFailure.setText("You buffed " + userToSend + "!");
               successFailure.setTextFill(Color.GREEN);
             } catch (SQLException e1) {
-              // TODO Auto-generated catch block
               e1.printStackTrace();
             }
           } else {
-            successFailure.setText("Kunde inte lägga till buff då " 
-                + userToSend + " har en oläst buff från dig med samma recept");
+            successFailure.setText("Couldn't add buff since " 
+                + userToSend + " has an unseen buff with the same recipe.");
             successFailure.setTextFill(Color.RED);
           }
         } catch (SQLException e1) {
-          // TODO Auto-generated catch block
           e1.printStackTrace();
         }
 
@@ -299,8 +296,9 @@ public class RecipeUi extends OuterBoardUi {
       VBox notificationWindow = new VBox(hbox, successFailure, whoTo, choiceBox, 
           whatMessage, message, finalSend);
       notificationWindow.setAlignment(Pos.CENTER_RIGHT);
-      notificationWindow.setTranslateY(-70);
+      notificationWindow.setTranslateY(-110);
       hbox.setAlignment(Pos.TOP_RIGHT);
+
 
       VBox vbox = new VBox();
       vbox.setAlignment(Pos.CENTER_LEFT);
@@ -341,22 +339,55 @@ public class RecipeUi extends OuterBoardUi {
         Label error = new Label("An error has occurred: " + ex.getMessage());
         hej.getChildren().add(error);
       }
+
+      TextField newTagField = new TextField();
+      newTagField.setPromptText("Enter a new tag");
+      newTagField.setMaxWidth(300);
+      newTagField.setVisible(false);
+      Button confirmButton = new Button("Confirm");
+      confirmButton.setVisible(false);
+      Button cancelButton = new Button("Cancel");
+      cancelButton.setVisible(false);
+
+      HBox buttonContainer = new HBox(confirmButton, cancelButton);
+      buttonContainer.setSpacing(10);
+
+      VBox tager = new VBox(newTagField, buttonContainer);
+      tager.setAlignment(Pos.TOP_LEFT);
+      tager.setTranslateY(-50);
+
         
       addTagButton.setOnAction(event -> {
         // Prompt the user to enter a new tag or select an existing one
         if (tagComboBox.getValue().equals("Create a new Tag")) {
-          TextInputDialog dialog = new TextInputDialog();
-          dialog.setTitle("Add Tag");
-          dialog.setHeaderText("Enter a new tag");
-          dialog.setContentText("Tag Name:");
+          if (newTagField.isVisible()) {
+            newTagField.setVisible(false);
+            confirmButton.setVisible(false);
+            cancelButton.setVisible(false);
+          } else {
+            newTagField.setVisible(true);
+            confirmButton.setVisible(true);
+            cancelButton.setVisible(true);
+          }
 
-          Optional<String> result = dialog.showAndWait();
-          result.ifPresent(tag -> {
+
+          cancelButton.setOnAction(ev -> {
+            newTagField.setVisible(false);
+            confirmButton.setVisible(false);
+            cancelButton.setVisible(false);
+          });
+
+          confirmButton.setOnAction(confirmEvent -> {
+            String newTag = newTagField.getText().trim();
+            if (newTag.isEmpty()) {
+              return;
+            }
             // Check if the tag already exists
             try {
+              tagComboBox.getItems().contains(newTag);
               PreparedStatement checkTagStmt = conn.prepareStatement(
                       "SELECT COUNT(*) AS count FROM Tags WHERE TagName = ?");
-              checkTagStmt.setString(1, tag);
+              checkTagStmt.setString(1, newTag);
               ResultSet tagCountRes = checkTagStmt.executeQuery();
               if (tagCountRes.next() && tagCountRes.getInt("count") > 0) {
                 // Tag already exists, show an error message
@@ -371,6 +402,9 @@ public class RecipeUi extends OuterBoardUi {
               hej.getChildren().add(error);
               return;
             }
+            newTagField.setVisible(false);
+            confirmButton.setVisible(false);
+            cancelButton.setVisible(false);
       
             // Add the new tag to the Tags table and the recipe
             try {
@@ -381,7 +415,7 @@ public class RecipeUi extends OuterBoardUi {
               PreparedStatement insertTagStmt = conn.prepareStatement(
                       "INSERT INTO Tags (TagName) VALUES (?)",
                       Statement.RETURN_GENERATED_KEYS);
-              insertTagStmt.setString(1, tag);
+              insertTagStmt.setString(1, newTag);
               insertTagStmt.executeUpdate();
               ResultSet generatedKeys = insertTagStmt.getGeneratedKeys();
               if (generatedKeys.next()) {
@@ -394,8 +428,12 @@ public class RecipeUi extends OuterBoardUi {
               addTagStmt.executeUpdate();
               addTagStmt.close();
       
-              tagComboBox.getItems().add(tag);
-              tagComboBox.setValue(tag);
+              tagComboBox.getItems().add(newTag);
+              tagComboBox.setValue(newTag);
+
+              newTagField.setVisible(false);
+              confirmButton.setVisible(false);
+              cancelButton.setVisible(false);
       
             } catch (SQLException ex) {
               Label error = new Label("An error has occurred: " + ex.getMessage());
@@ -404,6 +442,9 @@ public class RecipeUi extends OuterBoardUi {
           });
         } else {
           String selectedTag = tagComboBox.getValue();
+          newTagField.setVisible(false);
+          confirmButton.setVisible(false);
+          cancelButton.setVisible(false);
           
           // Check if the tag already exists for this recipe
           try {
@@ -457,40 +498,76 @@ public class RecipeUi extends OuterBoardUi {
 
       // TO ADD A TAG ENDING
 
-
-
       Label title = new Label("Comments");
       title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-padding: 10px;");
       title.setAlignment(Pos.CENTER_RIGHT);
+    
 
+      
       TextArea commentTextArea = new TextArea();
       commentTextArea.setMaxWidth(300);
       commentTextArea.setMaxHeight(200);
-
       commentTextArea.setWrapText(true);
-      Button send = new Button("send");
-      VBox commentBox = new VBox(title, commentTextArea, send);
+      ListView<String> commentListView = new ListView<>();
+      commentListView.setPrefSize(300, 200);
+      Integer userId = logicMenu.getUser();
+      Stage currentStage = logicMenu.getStage();
+      Scene currentScene = logicMenu.getScene();
+      Integer recId = recipe.getRecId(); 
+      Boolean adminStatus = logicMenu.getAdminStatus();
+
+      Comments comments = new Comments(userId, currentStage, currentScene, adminStatus);
+      List<String> updatedComments = comments.getCommentsWithUserNames(recId);
+      commentListView.getItems().addAll(updatedComments);
+
+
+
+      
+      Button send = new Button("Send");
+      send.setOnAction(e -> {
+          String comment = commentTextArea.getText();
+          // Create an instance of the Comments class
+          try {
+              comments.saveComment(userId, recId, comment);
+              commentTextArea.clear();
+              RecipeUi ui = new RecipeUi(recipe);
+              try {
+                ui.start(recipe.getStage(), recipe.getScene());
+              } catch (HeadlessException | SQLException | IOException j) {
+                j.printStackTrace();
+              }
+              
+              
+          } catch (Exception ex) {
+              ex.printStackTrace();
+
+          }
+      });
+    
+      VBox commentBox = new VBox(title, commentTextArea, send, commentListView);
       commentBox.setAlignment(Pos.BOTTOM_RIGHT);
+      commentBox.setTranslateY(-190);
 
       title.setStyle("-fx-font-size: 40px; -fx-font-weight: bold; -fx-padding: 10;");
       title.setAlignment(Pos.CENTER);
       HBox commentSection = new HBox(commentBox);
+      commentListView.setMaxWidth(300);
       commentSection.setAlignment(Pos.CENTER_RIGHT);
       
 
       ListView<String> descListView = new ListView<String>();
       descListView.getItems().addAll(recipe.getDescription());
-      descListView.setMaxWidth(450);
+      descListView.setMaxWidth(400);
       descListView.setMaxHeight(300);
       descListView.setTranslateY(300);
-      descListView.setTranslateX(250);
+      descListView.setTranslateX(30);
 
 
       Label recipeLabel = new Label(recipe.getShortDescription());
       recipeLabel.setFont(Font.font("Arial", FontPosture.ITALIC, 15));
       recipeLabel.setTranslateY(100);
       VBox text = new VBox(titleLabel, recipeLabel);
-      VBox rightSide = new VBox(hej, notificationWindow, commentSection);
+      VBox rightSide = new VBox(hej, tager, notificationWindow, commentSection);
       rightSide.setSpacing(60);
       text.setAlignment(Pos.CENTER);
       StackPane stacky = new StackPane();
@@ -503,12 +580,6 @@ public class RecipeUi extends OuterBoardUi {
       StackPane.setAlignment(vbox, Pos.CENTER_LEFT);
       StackPane.setAlignment(commentSection, Pos.CENTER_RIGHT);
       StackPane.setAlignment(scrollPane, Pos.BOTTOM_LEFT);
-
-
-
-
-
-
 
       // Add the star button to an HBox
       outerPane.setCenter(stacky);
@@ -558,14 +629,13 @@ public class RecipeUi extends OuterBoardUi {
     this.multiplicative = multiplicative;
   }
 
+
   /**
-   * .
+   * Adds the chosen recipe to the chosen date via a function in the Recipe (logic) class.
    */
 
   public Label addToDinnerList() {
     Recipe recipe = (Recipe) this.logicMenu;
-    //System.out.println(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay));
-    // create the label with the message
     Label messageLabel = new Label(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay));
     return messageLabel;
 

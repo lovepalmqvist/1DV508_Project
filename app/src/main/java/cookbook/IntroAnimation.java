@@ -61,7 +61,7 @@ public class IntroAnimation {
     
 
     // Fixes text that fades in and out.
-    Text text = new Text("Välkommen till Leif Mannerströms Kokbok");
+    Text text = new Text("Leif Mannerstroms Chef Book");
     text.setFill(Color.BLACK);
     text.setFont(Font.font("Arial", FontWeight.BOLD, 48));
     text.setX((stage.getWidth() - text.getBoundsInLocal().getWidth()) / 2);

@@ -43,6 +43,7 @@ public class UserManager extends OuterBoarder {
     pane.getChildren().clear();
     try {      
       Button createNewUser = new Button("Create new user");
+      createNewUser.getStyleClass().add("button-search");
       pane.addRow(0, createNewUser);
       createNewUser.setOnAction(e -> {
         CreateNewUser newUser = new CreateNewUser(stage, user, isAdmin, scene);
@@ -86,12 +87,16 @@ public class UserManager extends OuterBoarder {
           Button modifyButton = new Button("Modify user");
           modifyButton.setStyle(colorGreen);
           Button deleteButton = new Button("Delete user");
-          String colorRed = "-fx-background-color: #e60000;"
-                           + "-fx-text-fill: white;"
-                           + "-fx-font-weight: bold;"
-                           + "-fx-padding: 5px 10px;";
-          deleteButton.setStyle(colorRed);
-          innerPane.addRow(i, new Label(rs.getString("userName")), modifyButton, deleteButton);
+          String color = "-fx-background-color: #e60000;"
+                         + "-fx-text-fill: white;"
+                         + "-fx-font-weight: bold;" 
+                         + "-fx-padding: 5px 10px;";
+          modifyButton.getStyleClass().add("button-search");
+          deleteButton.getStyleClass().add("button-search");
+
+          deleteButton.setStyle(color);
+
+          pane.addRow(i, new Label(rs.getString("userName")), modifyButton, deleteButton);
           i++;
           int userId = rs.getInt("userID");
           modifyButton.setOnAction(e -> {
@@ -142,8 +147,12 @@ public class UserManager extends OuterBoarder {
     ResultSet rs = pstmt.executeQuery();
     if (rs.next()) {
       TextField usNameField = new TextField(rs.getString("userName"));
+      usNameField.getStyleClass().add("custom-search-bar");
       TextField nameField = new TextField(rs.getString("name"));
+      nameField.getStyleClass().add("custom-search-bar");
       TextField pwField = new TextField(rs.getString("Password"));
+      pwField.getStyleClass().add("custom-search-bar");
+
       Button saveButton = new Button("Save");
       String colorGreen = "-fx-background-color: #76B947;"
                       + "-fx-text-fill: white;"

@@ -8,7 +8,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -65,6 +64,7 @@ public abstract class OuterBoarder {
   /**
    * Goes to the shopping window.
    */
+  
   public void goToShopping() throws SQLException, HeadlessException, IOException {
     ShoppingListWindow shopping = new ShoppingListWindow(this.stage, this.user, 
           this.isAdmin, this.scene);
@@ -116,7 +116,10 @@ public abstract class OuterBoarder {
     return this.user;
   }
 
-  public void goToBrowse(){
+  /**
+   * Goes to the browse window.
+   */
+  public void goToBrowse() {
     SearchByRecipe search = new SearchByRecipe(user, stage, scene, isAdmin);
     List<String> selectedFilters = new ArrayList<>();
     List<Recipe> searchResults = search.search("", selectedFilters);
