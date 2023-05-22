@@ -177,6 +177,8 @@ public class ShoppingListWindow extends OuterBoarder {
 
         // Create a button for removing the ingredient
         Button removeButton = new Button("Remove");
+        removeButton.getStyleClass().add("button-search");
+
         HBox ingredientHbox = new HBox(new Label(ingredientString), removeButton);
         removeButton.setOnAction(e -> {
 

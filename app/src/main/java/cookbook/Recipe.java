@@ -205,6 +205,7 @@ public class Recipe extends OuterBoarder {
     remove.setOnAction(e -> {
       try {
         removeFromNotifications(sentUserId);
+        System.out.println("YOLOLOLOLOLOLOLOLOLOLO");
         Notifications notify = new Notifications(this.user, this.stage, this.scene, this.isAdmin);
         notify.startUi();
       } catch (Exception e1) {
@@ -223,8 +224,6 @@ public class Recipe extends OuterBoarder {
     grid.add(userNotice, 1, 0);    
     grid.add(comment, 2, 0);    
     grid.add(remove, 3, 0);    
-
-
     return grid;
   }
 
@@ -234,6 +233,10 @@ public class Recipe extends OuterBoarder {
   public void removeFromNotifications(Integer sentUserId) throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
+    System.out.println(this.user);
+    System.out.println(this.recId);
+    System.out.println(sentUserId);
+
     PreparedStatement pstmt = 
         conn.prepareStatement(
           "DELETE FROM Notification WHERE userID = ? AND recID = ? and sentUserID = ?");
@@ -242,7 +245,6 @@ public class Recipe extends OuterBoarder {
     pstmt.setInt(3, sentUserId);
 
     pstmt.executeUpdate();
-    this.favoriteStatus = false;
   }
 
 

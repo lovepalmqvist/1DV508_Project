@@ -303,6 +303,8 @@ public class DinnerList extends OuterBoarder {
   public void activate() throws HeadlessException, SQLException, IOException {
     HBox buttonBox = new HBox();
     Button button = new Button("Increase");
+    button.getStyleClass().add("button-search");
+
 
     buttonBox.getChildren().add(button);
 

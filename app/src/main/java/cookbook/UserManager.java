@@ -52,6 +52,7 @@ public class UserManager extends OuterBoarder {
       PreparedStatement pstm = conn.prepareStatement("SELECT userID, userName, isAdmin FROM Users");
       ResultSet rs = pstm.executeQuery();
       Button modifyButtonUser = new Button("Modify user");
+      modifyButtonUser.getStyleClass().add("button-search");
       pane.addRow(1, new Label("You:"), modifyButtonUser);
       modifyButtonUser.setOnAction(e -> {
         try {
@@ -128,7 +129,7 @@ public class UserManager extends OuterBoarder {
       usNameField.getStyleClass().add("custom-search-bar");
       TextField nameField = new TextField(rs.getString("name"));
       nameField.getStyleClass().add("custom-search-bar");
-      TextField pwField = new TextField(rs.getString("New Password"));
+      TextField pwField = new TextField("New Password");
       pwField.getStyleClass().add("custom-search-bar");
 
       Button saveButton = new Button("Save");

@@ -35,10 +35,10 @@ public class LoginUi extends LoggedOutBoarderUi {
     // create username and password fields
     usernameField = new TextField();
     usernameField.setPromptText("Username");
-    usernameField.getStyleClass().add("custom-search-bar");
+    usernameField.getStyleClass().add("ios-field");
     passwordField = new PasswordField();
     passwordField.setPromptText("Password");
-    passwordField.getStyleClass().add("custom-search-bar");
+    passwordField.getStyleClass().add("ios-field");
 
 
     GridPane loginPane = new GridPane();
@@ -47,8 +47,8 @@ public class LoginUi extends LoggedOutBoarderUi {
     loginPane.setHgap(10);
     loginPane.setVgap(10);
     loginPane.setPadding(new Insets(10));
-    loginPane.addRow(0, new Label("Username:"), usernameField);
-    loginPane.addRow(1, new Label("Password:"), passwordField);
+    loginPane.addRow(0, new Label(""), usernameField);
+    loginPane.addRow(1, new Label(""), passwordField);
     Button knapp = this.login.loginButton();
     knapp.setTranslateY(-25);
     loginPane.add(knapp, 2, 1);

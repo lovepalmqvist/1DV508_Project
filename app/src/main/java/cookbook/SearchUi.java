@@ -36,6 +36,7 @@ public class SearchUi extends OuterBoardUi {
 
     Label searchLabel = new Label("What do you want to eat?:");
     TextField searchField = new TextField();
+    searchField.getStyleClass().add("ios-field");
     searchField.getStyleClass().add("custom-search-bar");
     CheckBox filter1 = new CheckBox("Vegetarian");
     CheckBox filter2 = new CheckBox("Vegan");

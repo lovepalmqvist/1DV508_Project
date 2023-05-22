@@ -57,7 +57,7 @@ public class AddRecipeUi extends OuterBoardUi {
     grid.add(nameLabel, 0, 0);
     //root.setSpacing(20);
     TextField nameField = new TextField();
-    nameField.getStyleClass().add("custom-search-bar");
+    nameField.getStyleClass().add("ios-field");
     grid.add(nameField, 1, 0);
     //root.setSpacing(10);
 
@@ -66,7 +66,7 @@ public class AddRecipeUi extends OuterBoardUi {
     Label shortDescLabel = new Label("Short Description:");
     grid.add(shortDescLabel, 0, 1);
     TextField shortDescField = new TextField();
-    shortDescField.getStyleClass().add("custom-search-bar");
+    shortDescField.getStyleClass().add("ios-field");
     grid.add(shortDescField, 1, 1);
 
     // Ingredients
@@ -87,6 +87,7 @@ public class AddRecipeUi extends OuterBoardUi {
 
       // Units dropdown box
       ChoiceBox<String> unitChoiceBox = new ChoiceBox<>();
+      unitChoiceBox.getStyleClass().add("button-search");
       unitChoiceBox.getItems().addAll("ml", "g", "pinch/s", "piece/s");
       unitChoiceBox.setValue("unit/s");
 
@@ -100,8 +101,9 @@ public class AddRecipeUi extends OuterBoardUi {
 
       TextField ingredientNameField = new TextField();
       TextField ingredientQuantityField = new TextField();
-      ingredientNameField.getStyleClass().add("custom-search-bar");
-      ingredientQuantityField.getStyleClass().add("custom-search-bar");
+      ingredientNameField.getStyleClass().add("ios-field");
+      ingredientQuantityField.getStyleClass().add("ios-field");
+
 
       ingredientRow.getChildren().addAll(removeIngredientBtn, ingredientNameField, 
           ingredientQuantityField, unitChoiceBox);
@@ -119,9 +121,13 @@ public class AddRecipeUi extends OuterBoardUi {
 
     // Detailed description
     Label descLabel = new Label("Detailed Description:");
+    descLabel.getStyleClass().add("ios-field");
+
     grid.add(descLabel, 0, 3);
     TextArea descArea = new TextArea();
+    
     grid.add(descArea, 1, 3);
+    
 
     CheckBox filter1 = new CheckBox("Vegetarian");
     CheckBox filter2 = new CheckBox("Vegan");

@@ -68,6 +68,7 @@ public class RecipeUi extends OuterBoardUi {
       Label whoTo = new Label("To who do you want to send it?");
       whoTo.setVisible(false);
       Button finalSend = new Button("Send buff");
+      finalSend.getStyleClass().add("button-search");
       finalSend.setVisible(false);
       TextField message = new TextField(null);
       message.setVisible(false);
@@ -76,12 +77,15 @@ public class RecipeUi extends OuterBoardUi {
       ChoiceBox<String> choiceBox = new ChoiceBox<>();
       ArrayList<String> users = recipe.getAllUsernames();
       choiceBox.getItems().addAll(users);
+      choiceBox.getStyleClass().add("button-search");
+
       choiceBox.setVisible(false);
 
       Label whatMessage = new Label("What message do you want to send with it?");
       whatMessage.setVisible(false);
 
       Button notify = new Button("Buff");
+      notify.getStyleClass().add("button-search");
       notify.setOnAction(e -> {
         if (choiceBox.isVisible()) {
           choiceBox.setVisible(false);
@@ -121,6 +125,8 @@ public class RecipeUi extends OuterBoardUi {
       } else {
         amount.setValue("12 Pers");
       }
+      amount.getStyleClass().add("button-search");
+
 
       amount.setOnAction(event -> {
         if (this.logicMenu instanceof Recipe) {   
@@ -170,6 +176,7 @@ public class RecipeUi extends OuterBoardUi {
               e1.printStackTrace();
             }
           }
+          amount.getStyleClass().add("button-search");
         }
       });
 
@@ -182,7 +189,8 @@ public class RecipeUi extends OuterBoardUi {
         recipe.addNotification();
         */
         String text = message.getText();
-        String userToSend = choiceBox.getValue();    
+        String userToSend = choiceBox.getValue();   
+         
         message.setText("");
         choiceBox.getSelectionModel().clearSelection();
         choiceBox.setVisible(false);
@@ -288,6 +296,8 @@ public class RecipeUi extends OuterBoardUi {
 
       // Create a button
       Button addingToDinner = new Button("Add Dinner List");
+      addingToDinner.getStyleClass().add("button-search");
+
 
       // Set the action to be taken when the button is clicked
       addingToDinner.setOnAction(event -> {
@@ -341,7 +351,9 @@ public class RecipeUi extends OuterBoardUi {
       final int id = recipe.getRecId();
       VBox hej = new VBox();
       Button addTagButton = new Button("Add Tag");
+      addTagButton.getStyleClass().add("button-search");
       ComboBox<String> tagComboBox = new ComboBox<>();
+      tagComboBox.getStyleClass().add("button-search");
       tagComboBox.getItems().add("Create a new Tag");
       hej.getChildren().addAll(addTagButton, tagComboBox);
         
@@ -544,6 +556,9 @@ public class RecipeUi extends OuterBoardUi {
 
       
       Button send = new Button("Send");
+      send.getStyleClass().add("button-search");
+
+      
       send.setOnAction(e -> {
           String comment = commentTextArea.getText();
           // Create an instance of the Comments class
@@ -621,6 +636,7 @@ public class RecipeUi extends OuterBoardUi {
     } else {
       starButton.setText("Star");
     }
+    starButton.getStyleClass().add("button-search");
     starButton.setOnAction(e -> {
       boolean status = recipe.getFavoriteStatus();
       System.out.println("favoriteStatus");
