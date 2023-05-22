@@ -25,6 +25,7 @@ public class LoginUi extends LoggedOutBoarderUi {
   private PasswordField passwordField;
   private GridPane loginPane;
   public Login login;
+  private Label errorMessage;
 
 
   /**
@@ -46,6 +47,12 @@ public class LoginUi extends LoggedOutBoarderUi {
     loginPane.addRow(0, new Label("Username:"), usernameField);
     loginPane.addRow(1, new Label("Password:"), passwordField);
     loginPane.add(this.login.loginButton(), 1, 2);
+    errorMessage = new Label("Incorrect username or password!");
+    errorMessage.setTextFill(Color.RED);
+    errorMessage.setVisible(false);
+    GridPane.setValignment(errorMessage, VPos.TOP);
+    GridPane.setHalignment(errorMessage, HPos.CENTER);
+    loginPane.add(errorMessage, 1, 4);
 
     
     pane.setCenter(loginPane);
@@ -60,15 +67,7 @@ public class LoginUi extends LoggedOutBoarderUi {
    * Adds a label if the validateCredentials() for the user input is false.
    */
   public void wrongInput() {
-    // create a label with the error message
-    Label errorMessage = new Label("Incorrect username or password!");
-    errorMessage.setTextFill(Color.RED);
-
-    // add the label to the GridPane at row 3, column 1
-    GridPane.setValignment(errorMessage, VPos.TOP);
-    GridPane.setHalignment(errorMessage, HPos.CENTER);
-    loginPane.add(errorMessage, 1, 4);
-
+    errorMessage.setVisible(true);
     // create a TranslateTransition to shake the label
     TranslateTransition errorMovement = new TranslateTransition(Duration.millis(50), errorMessage);
     errorMovement.setFromX(-10);
@@ -84,6 +83,7 @@ public class LoginUi extends LoggedOutBoarderUi {
    * Temporary method for presentation.
    */
   public void correctInput() {
+    errorMessage.setVisible(false);
     // create a label with the success message
     Label successMessage = new Label("Login successful!");
     successMessage.setTextFill(Color.GREEN);
