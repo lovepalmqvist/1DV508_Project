@@ -10,7 +10,6 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -514,11 +513,11 @@ public class RecipeUi extends OuterBoardUi {
       Integer userId = logicMenu.getUser();
       Stage currentStage = logicMenu.getStage();
       Scene currentScene = logicMenu.getScene();
-      Integer Recid = recipe.getRecId(); 
+      Integer recId = recipe.getRecId(); 
       Boolean adminStatus = logicMenu.getAdminStatus();
 
       Comments comments = new Comments(userId, currentStage, currentScene, adminStatus);
-      List<String> updatedComments = comments.getCommentsWithUserNames(Recid);
+      List<String> updatedComments = comments.getCommentsWithUserNames(recId);
       commentListView.getItems().addAll(updatedComments);
 
 
@@ -558,10 +557,10 @@ public class RecipeUi extends OuterBoardUi {
 
       ListView<String> descListView = new ListView<String>();
       descListView.getItems().addAll(recipe.getDescription());
-      descListView.setMaxWidth(450);
+      descListView.setMaxWidth(400);
       descListView.setMaxHeight(300);
       descListView.setTranslateY(300);
-      descListView.setTranslateX(250);
+      descListView.setTranslateX(30);
 
 
       Label recipeLabel = new Label(recipe.getShortDescription());
@@ -630,14 +629,13 @@ public class RecipeUi extends OuterBoardUi {
     this.multiplicative = multiplicative;
   }
 
+
   /**
-   * .
+   * Adds the chosen recipe to the chosen date via a function in the Recipe (logic) class.
    */
 
   public Label addToDinnerList() {
     Recipe recipe = (Recipe) this.logicMenu;
-    //System.out.println(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay));
-    // create the label with the message
     Label messageLabel = new Label(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay));
     return messageLabel;
 

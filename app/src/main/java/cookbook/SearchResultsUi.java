@@ -32,7 +32,9 @@ public class SearchResultsUi extends OuterBoardUi {
   public void displayState(Stage stage, Scene scene, BorderPane outerPane)
       throws HeadlessException, SQLException, IOException {
     if (results.isEmpty()) {
-      Label stufftodo = new Label("No Results Found\nYour search did not match any recipes\nPlease try a different search term");
+      Label stufftodo = new Label(
+          "No Results Found\nYour search did not match any recipes\n"
+          + "Please try a different search term");
       outerPane.setCenter(stufftodo);
       scene.setRoot(outerPane);
       stage.setScene(scene);

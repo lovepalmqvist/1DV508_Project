@@ -8,7 +8,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -55,8 +54,8 @@ public abstract class OuterBoarder {
    * Function that handles user management.
    */
   public void gotToUserManagement() throws HeadlessException, SQLException, IOException {
-    UserManager user = new UserManager(this.user, this.stage, this.isAdmin, this.scene);
-    UserManagerUi ui = new UserManagerUi(user);
+    UserManager userManager = new UserManager(this.user, this.stage, this.isAdmin, this.scene);
+    UserManagerUi ui = new UserManagerUi(userManager);
     ui.start(this.stage, this.scene);
 
 
@@ -65,6 +64,7 @@ public abstract class OuterBoarder {
   /**
    * Goes to the shopping window.
    */
+  
   public void goToShopping() throws SQLException, HeadlessException, IOException {
     ShoppingListWindow shopping = new ShoppingListWindow(this.stage, this.user, 
           this.isAdmin, this.scene);

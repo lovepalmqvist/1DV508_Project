@@ -53,7 +53,6 @@ public class ShoppingListWindow extends OuterBoarder {
     try {
       shoppingList(shoppingList, startDate, endDate, this.user);
     } catch (HeadlessException | IOException e) {
-      // TODO Auto-generated catch block
       e.printStackTrace();
     }
   }
@@ -64,7 +63,7 @@ public class ShoppingListWindow extends OuterBoarder {
 
    */
   public void shoppingList(ArrayList<String> shoppingList, String startDate,
-                           String endDate, int userId) throws SQLException, HeadlessException, IOException {
+      String endDate, int userId) throws SQLException, HeadlessException, IOException {
     ingredientIdMap = new HashMap<>();
     String recipesSql = "SELECT * FROM Week WHERE currentDate >= ? AND currentDate <= ?";
     try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
@@ -192,7 +191,8 @@ public class ShoppingListWindow extends OuterBoarder {
 
           int testingId = -1;
           try (Connection conn2 = DriverManager.getConnection(DB_URL, USER, PASS);
-               PreparedStatement stmt2 = conn2.prepareStatement("SELECT IngID FROM Ingredients WHERE LOWER(name) = LOWER(?)")) {
+               PreparedStatement stmt2 = conn2.prepareStatement(
+                  "SELECT IngID FROM Ingredients WHERE LOWER(name) = LOWER(?)")) {
             stmt2.setString(1, ingredientWithoutAmountOrNumbers.toLowerCase());
 
             ResultSet rs2 = stmt2.executeQuery();
@@ -221,7 +221,9 @@ public class ShoppingListWindow extends OuterBoarder {
 
           // Add the ingredient to the DeletedIngredientsShoppingList table
           try (Connection conn1 = DriverManager.getConnection(DB_URL, USER, PASS);
-               PreparedStatement stmt1 = conn1.prepareStatement("INSERT INTO DeletedIngredientsShoppingList (UserID, IngID, Amount) VALUES (?, ?, ?)")) {
+               PreparedStatement stmt1 = conn1.prepareStatement(
+                  "INSERT INTO DeletedIngredientsShoppingList "
+                  + "(UserID, IngID, Amount) VALUES (?, ?, ?)")) {
             stmt1.setInt(1, userId);
             stmt1.setInt(2, testingId);
             stmt1.setInt(3, amount);
@@ -231,9 +233,9 @@ public class ShoppingListWindow extends OuterBoarder {
           }
 
           try {
-            ShoppingListWindow newInstance = new ShoppingListWindow(this.stage, this.user, this.isAdmin, this.scene);
+            ShoppingListWindow newInstance = new ShoppingListWindow(this.stage, this.user,
+                this.isAdmin, this.scene);
           } catch (SQLException e1) {
-            // TODO Auto-generated catch block
             e1.printStackTrace();
           }
         });

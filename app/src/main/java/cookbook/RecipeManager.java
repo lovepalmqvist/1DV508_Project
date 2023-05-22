@@ -6,6 +6,10 @@ import java.util.List;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+/**
+ * .
+ */
+
 public class RecipeManager extends OuterBoarder {
   private List<Recipe> recipes;
 
@@ -17,9 +21,10 @@ public class RecipeManager extends OuterBoarder {
     recipes = new ArrayList<>();
   }
 
-  public void addRecipe(Integer recId, String desc, String name, String shortDesc, Integer user, Stage stage, boolean admin) throws SQLException {
-      Recipe recipe = new Recipe(recId, desc, name, shortDesc, user, stage, admin, this.scene);
-      recipes.add(recipe);
+  public void addRecipe(Integer recId, String desc, String name, String shortDesc,
+      Integer user, Stage stage, boolean admin) throws SQLException {
+    Recipe recipe = new Recipe(recId, desc, name, shortDesc, user, stage, admin, this.scene);
+    recipes.add(recipe);
   }
 }
 

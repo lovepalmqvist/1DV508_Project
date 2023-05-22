@@ -20,9 +20,9 @@ public class UserManagerUi extends OuterBoardUi {
     userManager = user;
   }
 
-/**
- * Displays the user manager.
- */
+  /**
+  * Displays the user manager.
+  */
   public void displayState(Stage stage, Scene sceneToUse, BorderPane pane) {
     GridPane umPane = new GridPane();
     umPane.setAlignment(Pos.CENTER);

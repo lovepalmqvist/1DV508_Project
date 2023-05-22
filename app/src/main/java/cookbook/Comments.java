@@ -14,8 +14,9 @@ import javafx.stage.Stage;
  * Comments class.
  */
 public class Comments extends OuterBoarder {
-  private Connection connection;
-
+    private Connection connection;
+    private Integer userId;
+    private String username;
 
   /**
    * Comments constructor.
@@ -40,7 +41,13 @@ public class Comments extends OuterBoarder {
       statement.setInt(1, userId);
       statement.setInt(2, recipeId);
       statement.setString(3, comment);
+      // Set the parameter values
+      statement.setInt(1, userId);
+      statement.setInt(2, recipeId);
+      statement.setString(3, comment);
 
+      // Execute the query
+      statement.executeUpdate();
       // Execute the query
       statement.executeUpdate();
 
@@ -48,7 +55,14 @@ public class Comments extends OuterBoarder {
       e.printStackTrace();
     }
   }
+    } catch (SQLException e) {
+      e.printStackTrace();
+    }
+  }
 
+  /**
+   * .
+   */
 
 
   /**
