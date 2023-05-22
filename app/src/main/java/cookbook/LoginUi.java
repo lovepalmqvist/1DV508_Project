@@ -35,10 +35,10 @@ public class LoginUi extends LoggedOutBoarderUi {
     // create username and password fields
     usernameField = new TextField();
     usernameField.setPromptText("Username");
-    usernameField.getStyleClass().add("rounded-textfield");
+    usernameField.getStyleClass().add("custom-search-bar");
     passwordField = new PasswordField();
     passwordField.setPromptText("Password");
-    passwordField.getStyleClass().add("rounded-textfield");
+    passwordField.getStyleClass().add("custom-search-bar");
 
 
     GridPane loginPane = new GridPane();

@@ -3,6 +3,9 @@ package cookbook;
 import java.awt.HeadlessException;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -46,7 +49,8 @@ public class Login {
       PreparedStatement pstmt = 
             conn.prepareStatement("SELECT * FROM Users WHERE userName=? AND Password=?");
       pstmt.setString(1, ui.inputUserName());
-      pstmt.setString(2, ui.inputPassword());
+      pstmt.setString(2, hashEncode(ui.inputPassword()));
+      System.out.println(hashEncode(ui.inputPassword()));
       ResultSet rs = pstmt.executeQuery();
       if (rs.next()) {
         CurrentUser currentUser = new CurrentUser(
@@ -57,7 +61,6 @@ public class Login {
         return -1;
       }
     } catch (SQLException e) {
-      System.out.println("Connection failed");
       e.printStackTrace();
       return -1;
     }
@@ -154,6 +157,35 @@ public class Login {
     }
 
   }
+
+  /**
+   * Password encoding taken from chatgpt
+   */
+  public static String hashEncode(String input) {
+    try {
+      // Create an instance of the SHA-256 algorithm
+      MessageDigest digest = MessageDigest.getInstance("SHA-256");
+
+      // Convert the input string to bytes
+      byte[] encodedHash = digest.digest(input.getBytes(StandardCharsets.UTF_8));
+
+      // Convert the byte array to a hexadecimal string representation
+      StringBuilder hexString = new StringBuilder();
+      for (byte b : encodedHash) {
+        String hex = Integer.toHexString(0xff & b);
+        if (hex.length() == 1) {
+          hexString.append('0');
+        }
+        hexString.append(hex);
+      }
+      return hexString.toString();
+  } catch (NoSuchAlgorithmException e) {
+      // Handle the exception if the specified algorithm is not available
+      e.printStackTrace();
+      return null;
+    }
+}
+
   
 }
 
