@@ -132,7 +132,7 @@ public class SearchByRecipe extends OuterBoarder {
     List<Recipe> commonElements = new ArrayList<>();
     for (Recipe element : list) {
       for (Recipe compareElement : comparing) {
-        if (element.getName().equals(compareElement.getName())) {
+        if (element.getRecId().equals(compareElement.getRecId())) {
           commonElements.add(element);
         }
       }
@@ -146,7 +146,7 @@ public class SearchByRecipe extends OuterBoarder {
   /**
    * .
    */
-
+  
   public List<Recipe> getIngridientMatches(String input) {
     List<Recipe> list = new ArrayList<>();
     Integer ka = 0;
