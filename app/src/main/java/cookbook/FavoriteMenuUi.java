@@ -9,9 +9,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -44,18 +42,17 @@ public class FavoriteMenuUi extends OuterBoardUi {
     recipeContainer.setPadding(new Insets(10));
   
     for (Recipe recipe : allReci) {
-      Label nameLabel = recipe.getNameLabelWithHyperlink();
-      Label descriptionLabel = new Label(recipe.getShortDescription());      
       Button button = new Button("X");
       button.setOnAction(e -> {
         try {
           recipe.unstar();
           logicMenu.goToFavorite();
         } catch (SQLException | HeadlessException | IOException e1) {
-          // TODO Auto-generated catch block
           e1.printStackTrace();
         }
       });
+      Label nameLabel = recipe.getNameLabelWithHyperlink();
+      Label descriptionLabel = new Label(recipe.getShortDescription());
       button.setTranslateY(-5);
       button.getStyleClass().add("button-search");
       VBox recipeNode = new VBox(nameLabel, descriptionLabel);

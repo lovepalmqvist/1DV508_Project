@@ -8,8 +8,8 @@ import java.sql.SQLException;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -162,7 +162,8 @@ public class UserManager extends OuterBoarder {
       saveButton.setStyle(colorGreen);
       saveButton.setOnAction(e -> {
         try {
-          updateUserData(userId, usNameField.getText(), nameField.getText(), hashEncode(pwField.getText()));
+          updateUserData(
+              userId, usNameField.getText(), nameField.getText(), hashEncode(pwField.getText()));
           listUsers(pane);
         } catch (SQLException ex) {
           ex.printStackTrace();
