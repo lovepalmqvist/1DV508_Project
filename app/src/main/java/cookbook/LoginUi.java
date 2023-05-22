@@ -50,7 +50,6 @@ public class LoginUi extends LoggedOutBoarderUi {
     loginPane.setPadding(new Insets(10));
     loginPane.addRow(0, new Label("Username:"), usernameField);
     loginPane.addRow(1, new Label("Password:"), passwordField);
-    loginPane.add(this.login.loginButton(), 1, 2);
     errorMessage = new Label("Incorrect username or password!");
     errorMessage.setTextFill(Color.RED);
     errorMessage.setVisible(false);
@@ -64,9 +63,6 @@ public class LoginUi extends LoggedOutBoarderUi {
     
     
     pane.setCenter(loginPane);
-
-
-
 
     stage.show();
   }

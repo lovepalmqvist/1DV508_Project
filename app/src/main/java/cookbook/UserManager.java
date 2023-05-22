@@ -15,7 +15,6 @@ import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 
 
-
 /**
  * This class is only accessed by admins and lets them make changes to existing users.
  */
@@ -96,7 +95,7 @@ public class UserManager extends OuterBoarder {
 
           deleteButton.setStyle(color);
 
-          pane.addRow(i, new Label(rs.getString("userName")), modifyButton, deleteButton);
+          innerPane.addRow(i, new Label(rs.getString("userName")), modifyButton, deleteButton);
           i++;
           int userId = rs.getInt("userID");
           modifyButton.setOnAction(e -> {
