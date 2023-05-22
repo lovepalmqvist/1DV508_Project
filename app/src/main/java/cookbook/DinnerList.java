@@ -140,12 +140,10 @@ public class DinnerList extends OuterBoarder {
    */
 
   public void sendingRecipeUi(Recipe recipe) throws HeadlessException, SQLException, IOException {
-    Pair<VBox, GridPane> pair = new Pair<>(new VBox(), new GridPane());
-    DinnerListUi userInterface = new DinnerListUi(this, weekExtend, pair, buttonBox);
+    DinnerListUi userInterface = new DinnerListUi(this, weekExtend, buttonBox);
     userInterface.setRecipe(recipe);
     userInterface.start(stage, scene);
   }
-
 
 
   /**
