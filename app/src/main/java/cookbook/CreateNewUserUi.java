@@ -1,7 +1,10 @@
 package cookbook;
 
+import javafx.animation.TranslateTransition;
+import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.scene.Scene;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -11,7 +14,9 @@ import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /**
  * Handles the user interface for creation of new profile.
@@ -28,9 +33,10 @@ public class CreateNewUserUi extends OuterBoardUi {
   private CheckBox adminCheckBox;
   public GridPane loginPane;
   public CreateNewUser newUser;
+  private Label errorMessage;
 
   /**
-   * .
+   * Displays the ui for createNewUser .
    */
   public void displayState(Stage stage, Scene sceneToUse, BorderPane paneToUse) {
     // create username and password fields
@@ -53,6 +59,12 @@ public class CreateNewUserUi extends OuterBoardUi {
     loginPane.addRow(2, new Label("Password:"), passwordField);
     loginPane.addRow(3, new Label("Admin"), checkBox);
     loginPane.add(this.newUser.createNewUserButton(), 1, 4);
+    errorMessage = new Label("Username already exists");
+    GridPane.setValignment(errorMessage, VPos.TOP);
+    GridPane.setHalignment(errorMessage, HPos.CENTER);
+    loginPane.add(errorMessage, 1, 5);
+    errorMessage.setTextFill(Color.RED);
+    errorMessage.setVisible(false);
 
     // create a StackPane and add the GridPane to it
     StackPane stackPane = new StackPane();
@@ -83,6 +95,22 @@ public class CreateNewUserUi extends OuterBoardUi {
 
   public String inputPassword() {
     return passwordField.getText();
+  }
+
+  /**
+   * Displays if the username already exists.
+   */
+  public void wrongInput() {
+    errorMessage.setVisible(true);
+    // create a TranslateTransition to shake the label
+    TranslateTransition errorMovement = new TranslateTransition(Duration.millis(50), errorMessage);
+    errorMovement.setFromX(-10);
+    errorMovement.setToX(10);
+    errorMovement.setCycleCount(4);
+    errorMovement.setAutoReverse(true);
+
+    // play the animation
+    errorMovement.play();
   }
 
   /**
