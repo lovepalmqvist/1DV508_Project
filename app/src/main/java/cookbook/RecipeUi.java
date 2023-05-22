@@ -106,14 +106,20 @@ public class RecipeUi extends OuterBoardUi {
       amount.getItems().add("4 Pers");
       amount.getItems().add("6 Pers");
       amount.getItems().add("8 Pers");
+      amount.getItems().add("10 Pers");
+      amount.getItems().add("12 Pers");
       if (multiplicative == 1) {
         amount.setValue("2 Pers");
       } else if (multiplicative == 2) {
         amount.setValue("4 Pers");
       } else if (multiplicative == 3) {
         amount.setValue("6 Pers");
-      } else {
+      } else if (multiplicative == 4) {
         amount.setValue("8 Pers");
+      } else if (multiplicative == 5) {
+        amount.setValue("10 Pers");
+      } else {
+        amount.setValue("12 Pers");
       }
 
       amount.setOnAction(event -> {
@@ -142,9 +148,23 @@ public class RecipeUi extends OuterBoardUi {
             } catch (HeadlessException | SQLException | IOException e1) {
               e1.printStackTrace();
             }
-          } else {
+          } else if (selectedOption.equals("8 Pers")) {
             try {
               newUi.setMultiplicative(4);
+              newUi.start(stage, scene);
+            } catch (HeadlessException | SQLException | IOException e1) {
+              e1.printStackTrace();
+            }
+          } else if (selectedOption.equals("10 Pers")) {
+            try {
+              newUi.setMultiplicative(5);
+              newUi.start(stage, scene);
+            } catch (HeadlessException | SQLException | IOException e1) {
+              e1.printStackTrace();
+            }
+          } else {
+            try {
+              newUi.setMultiplicative(6);
               newUi.start(stage, scene);
             } catch (HeadlessException | SQLException | IOException e1) {
               e1.printStackTrace();

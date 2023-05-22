@@ -41,6 +41,12 @@ public class DinnerListUi extends OuterBoardUi {
     this.buttonBox = buttonBox;
   }
 
+  DinnerListUi(DinnerList logic, Integer weekExtend, HBox buttonBox) {
+    super(logic);
+    this.pair = null;
+    this.buttonBox = buttonBox;
+  }
+
 
   private HBox buttonBox;
 
