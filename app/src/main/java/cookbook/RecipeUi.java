@@ -526,23 +526,23 @@ public class RecipeUi extends OuterBoardUi {
       
       Button send = new Button("Send");
       send.setOnAction(e -> {
-      String comment = commentTextArea.getText();
-      // Create an instance of the Comments class
-      try {
-          comments.saveComment(userId, Recid, comment);
-          commentTextArea.clear();
-          RecipeUi ui = new RecipeUi(recipe);
+          String comment = commentTextArea.getText();
+          // Create an instance of the Comments class
           try {
-            ui.start(recipe.getStage(), recipe.getScene());
-          } catch (HeadlessException | SQLException | IOException j) {
-            j.printStackTrace();
-          }
-          
-          
-      } catch (Exception ex) {
-          ex.printStackTrace();
+              comments.saveComment(userId, Recid, comment);
+              commentTextArea.clear();
+              RecipeUi ui = new RecipeUi(recipe);
+              try {
+                ui.start(recipe.getStage(), recipe.getScene());
+              } catch (HeadlessException | SQLException | IOException j) {
+                j.printStackTrace();
+              }
+              
+              
+          } catch (Exception ex) {
+              ex.printStackTrace();
 
-      }
+          }
       });
     
       VBox commentBox = new VBox(title, commentTextArea, send, commentListView);
