@@ -117,15 +117,4 @@ public class LoginUi extends LoggedOutBoarderUi {
   public void setLogin(Login login) {
     this.login = login;
   }
-  
-  public void takeInput(){
-  }
-
-  public void newUserInput(){
-
-  }
-
-
 }
-
-

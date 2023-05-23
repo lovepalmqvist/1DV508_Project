@@ -341,9 +341,10 @@ public class Recipe extends OuterBoarder {
   }
 
   /**
-   * Get ingredient information
+   * Get ingredient information.
    */
 
+  //TODO FIX PLS
   public ArrayList<String> getIngridientInformation() throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
