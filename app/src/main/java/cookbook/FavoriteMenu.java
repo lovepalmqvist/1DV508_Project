@@ -72,7 +72,7 @@ public class FavoriteMenu extends OuterBoarder {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
     PreparedStatement statement = conn.prepareStatement(
-        "SELECT recId, description, name, shortdescription FROM Recipies Where recId =" 
+        "SELECT recId, description, name, creatorID, shortdescription FROM Recipies Where recId =" 
         + Integer.toString(number));
     ResultSet resultSet = statement.executeQuery();
     Recipe recipe = null;
@@ -82,9 +82,12 @@ public class FavoriteMenu extends OuterBoarder {
       String description = resultSet.getString("description");
       String name = resultSet.getString("name");
       String shortDesc = resultSet.getString("shortdescription");
+      Integer creator = resultSet.getInt("creatorID");
+
+
 
       recipe = new Recipe(recId, description, name, shortDesc, 
-      this.user, this.stage, this.isAdmin, this.scene);
+      this.user, creator, this.stage, this.isAdmin, this.scene);
     }
     return recipe;
   }
