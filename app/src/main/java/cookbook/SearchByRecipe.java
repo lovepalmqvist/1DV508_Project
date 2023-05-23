@@ -222,7 +222,7 @@ public class SearchByRecipe extends OuterBoarder {
       Connection conn = database.getConnection();
       String val = 
           "SELECT Recipies.name, Recipies.RecID, Recipies.description, "
-          + "Recipies.shortdescription, Recipies.creatorID"
+          + "Recipies.shortdescription, Recipies.creatorID, "
           + "Tags.TagName FROM Recipies JOIN RecipeTags ON Recipies.RecID = RecipeTags.RecID JOIN"
           + " Tags ON RecipeTags.TagID = Tags.TagID WHERE Tags.TagName = ?";
       PreparedStatement pstmt = conn.prepareStatement(val);

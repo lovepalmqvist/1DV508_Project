@@ -326,10 +326,20 @@ public class RecipeUi extends OuterBoardUi {
             
       Button editRecipeButton = new Button("Edit");
       editRecipeButton.getStyleClass().add("button-search");
-      if (recipe.isCreator()) {
+      editRecipeButton.setOnAction(ev -> {
+        AddRecipe recp = new AddRecipe(logicMenu.getUser(), logicMenu.getStage(), logicMenu.getScene(), logicMenu.getAdminStatus());
+        try {
+          recp.initiateUi();
+        } catch (HeadlessException | SQLException | IOException e1) {
+          // TODO Auto-generated catch block
+          e1.printStackTrace();
+        }
+      });
 
-      }
       HBox hbox = new HBox(starButton, notify, amount);
+      if (recipe.isCreator()) {
+        hbox.getChildren().add(editRecipeButton);
+      }
 
 
       VBox notificationWindow = new VBox(hbox, successFailure, whoTo, choiceBox, 
