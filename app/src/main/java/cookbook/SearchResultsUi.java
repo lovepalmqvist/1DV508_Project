@@ -48,6 +48,7 @@ public class SearchResultsUi extends OuterBoardUi {
     recipeList.setStyle("-fx-background-color: white;");
   
     for (Recipe recipe : results) {
+      System.out.println(recipe.getName());
       Label nameLabel = recipe.getNameLabelWithHyperlink();
       nameLabel.setStyle("-fx-font-size: 18pt; -fx-font-weight: bold; -fx-text-fill: #222;");
       Label descriptionLabel = new Label(recipe.getShortDescription());

@@ -37,6 +37,7 @@ public class SearchUi extends OuterBoardUi {
     outerPane.getStylesheets().add(cssFile);
 
     TextField searchField = new TextField();
+    searchField.getStyleClass().add("ios-field");
     searchField.getStyleClass().add("custom-search-bar");
     CheckBox filter1 = new CheckBox("Vegetarian");
     CheckBox filter2 = new CheckBox("Vegan");

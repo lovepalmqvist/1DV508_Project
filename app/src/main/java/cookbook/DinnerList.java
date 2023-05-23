@@ -216,9 +216,17 @@ public class DinnerList extends OuterBoarder {
                     ArrayList<String[]> result = recipeDetails(recipe);
                     String recidString = result.get(0)[0];
                     int recid = Integer.parseInt(recidString);
+
                     String description = result.get(0)[1];
+
                     String shortDescrip = result.get(0)[3];
-                    System.out.println(result);
+
+                    String creat = result.get(0)[4];
+                    int creator = Integer.parseInt(recidString);
+
+                    System.out.println(recidString);
+                    System.out.println(description);
+                    System.out.println(shortDescrip); 
                     try {
                       Recipe recLogic = new Recipe(
                             recid, 
@@ -226,6 +234,7 @@ public class DinnerList extends OuterBoarder {
                             recipe, 
                             shortDescrip, 
                             user, 
+                            creator,
                             stage, 
                             isAdmin,
                              scene
@@ -238,6 +247,7 @@ public class DinnerList extends OuterBoarder {
                   });
                   recipeGrid.add(recipeLabel, 1, dayRow++);
                 }
+                
               }
               dayRow++;
             }
@@ -304,6 +314,8 @@ public class DinnerList extends OuterBoarder {
   public void activate() throws HeadlessException, SQLException, IOException {
     HBox buttonBox = new HBox();
     Button button = new Button("Increase");
+    button.getStyleClass().add("button-search");
+
 
     buttonBox.getChildren().add(button);
 

@@ -11,13 +11,7 @@
       "mainClass": "cookbook.Main",
       "projectName": "app"
     },
-    {
-      "type": "java",
-      "name": "CreateNewUser",
-      "request": "launch",
-      "mainClass": "cookbook.CreateNewUser",
-      "projectName": "app"
-    },
+
     {
       "type": "java",
       "name": "Cookbook",
