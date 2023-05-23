@@ -11,11 +11,13 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+
 
 /**
  * The ui for the main menu.
@@ -34,7 +36,6 @@ public class SearchUi extends OuterBoardUi {
     String cssFile = getClass().getResource("style.css").toExternalForm();
     outerPane.getStylesheets().add(cssFile);
 
-    Label searchLabel = new Label("What do you want to eat?:");
     TextField searchField = new TextField();
     searchField.getStyleClass().add("custom-search-bar");
     CheckBox filter1 = new CheckBox("Vegetarian");
@@ -53,10 +54,28 @@ public class SearchUi extends OuterBoardUi {
     filter6.getStyleClass().add("check-box");
     filter7.getStyleClass().add("check-box");
     filter8.getStyleClass().add("check-box");
+    Label searchLabel = new Label("What do you want to eat?:");
+    ArrayList<TextField> searches = new ArrayList<>();
 
+    searches.add(searchField);
 
     HBox searchBox = new HBox(10, searchLabel, searchField);
     searchBox.setPadding(new Insets(10));
+
+    VBox allSearches = new VBox(searchBox);
+    allSearches.setPadding(new Insets(10));
+
+
+    Button addSearchFieldButton = new Button("Add Search Field");
+    addSearchFieldButton.setOnAction(e -> {
+      TextField newSearchField = new TextField();
+      searches.add(newSearchField);
+      Label searchLabelMore = new Label("Add a search: ");
+      newSearchField.getStyleClass().add("custom-search-bar");
+      HBox searchBoxSecond = new HBox(10, searchLabelMore, newSearchField);
+      allSearches.getChildren().add(searchBoxSecond);
+    });
+
     
     HBox filterBox = new HBox(10, filter1, filter2, filter3,
         filter4, filter5, filter6, filter7, filter8);
@@ -68,7 +87,11 @@ public class SearchUi extends OuterBoardUi {
     
     searchButton.setOnAction(e -> {
 
-      String query = searchField.getText();
+      ArrayList<String> queries = new ArrayList<>();
+      for (TextField search : searches) {
+        queries.add(search.getText());
+      }
+
       try {
         List<String> selectedFilters = new ArrayList<>();
         if (filter1.isSelected()) {
@@ -103,7 +126,7 @@ public class SearchUi extends OuterBoardUi {
         SearchByRecipe searchByRecipe = new SearchByRecipe(userid, currentStage,
             currentScene, adminStatus);
 
-        List<Recipe> searchResults = searchByRecipe.search(query, selectedFilters);
+        List<Recipe> searchResults = searchByRecipe.search(queries, selectedFilters);
 
         SearchResultsUi ui = new SearchResultsUi(logicMenu, searchResults);
         ui.start(stage, scene);
@@ -119,13 +142,18 @@ public class SearchUi extends OuterBoardUi {
 
 
     
-    VBox searchAndFilterBox = new VBox(10, searchBox, filterBox, buttonBox);
+    VBox searchAndFilterBox = new VBox(10, allSearches, addSearchFieldButton, filterBox, buttonBox);
     searchAndFilterBox.setPadding(new Insets(10));
 
-    BorderPane.setAlignment(searchAndFilterBox, Pos.CENTER);
+    searchAndFilterBox.setAlignment(Pos.CENTER);
+
+    ScrollPane scrollingResult = new ScrollPane(searchAndFilterBox);
+
+
+    BorderPane.setAlignment(scrollingResult, Pos.CENTER);
 
     // Creating a new VBox to hold the searchAndFilterBox and center it
-    VBox centerBox = new VBox(searchAndFilterBox);
+    VBox centerBox = new VBox(scrollingResult);
     centerBox.setAlignment(Pos.CENTER);
 
     // Setting the center of the outerPane to the centerBox

@@ -33,16 +33,20 @@ public class Comments extends OuterBoarder {
    * .
    */
 
-  public void saveComment(int userId, int recipeId, String comment) {
+  public void saveComment(int userId, int recipeId, String comment, String rating) {
     try {
       // Prepare the SQL statement
-      String sql = "INSERT INTO Ratings_comments (UserID, RecID, Comment) VALUES (?, ?, ?)";
+      String sql =
+          "INSERT INTO Ratings_comments (UserID, RecID, Comment, Rating) VALUES (?, ?, ?, ?)";
       PreparedStatement statement = connection.prepareStatement(sql);
+
+      int ratingNumber = Integer.parseInt(rating);
 
       // Set the parameter values
       statement.setInt(1, userId);
       statement.setInt(2, recipeId);
       statement.setString(3, comment);
+      statement.setInt(4, ratingNumber);
 
       // Execute the query
       statement.executeUpdate();
@@ -64,7 +68,7 @@ public class Comments extends OuterBoarder {
       connection = database.getConnection();
 
       // Prepare the SQL statement to retrieve comments with user names
-      String sql = "SELECT Comment, UserID FROM Ratings_comments WHERE RecID = ?";
+      String sql = "SELECT Comment, UserID, Rating FROM Ratings_comments WHERE RecID = ?";
       PreparedStatement statement = connection.prepareStatement(sql);
       statement.setInt(1, recId);
 
@@ -75,12 +79,15 @@ public class Comments extends OuterBoarder {
       while (resultSet.next()) {
         String comment = resultSet.getString("Comment");
         String username = resultSet.getString("UserID");
+        int commentRating = resultSet.getInt("Rating");
 
         // Append the username to the comment
-        String commentWithUsername = username + ": " + comment;
+        String commentWithUsernameAndRating = username + ": " + comment + ": " + commentRating 
+              + "/5";
 
-        commentsWithUserNames.add(commentWithUsername);
-      }  
+        commentsWithUserNames.add(commentWithUsernameAndRating);
+      }
+    
     } catch (SQLException e) {
       e.printStackTrace();
       // Handle any database errors
