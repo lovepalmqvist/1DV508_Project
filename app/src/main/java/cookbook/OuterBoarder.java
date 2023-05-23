@@ -127,6 +127,7 @@ public abstract class OuterBoarder {
     List<String> selectedFilters = new ArrayList<>();
     List<Recipe> searchResults = search.search("", selectedFilters);
     SearchResultsUi ui = new SearchResultsUi(search, searchResults);
+    System.out.println("goToBrowse");
     try {
       ui.start(stage, scene);
     } catch (HeadlessException | SQLException | IOException e1) {
