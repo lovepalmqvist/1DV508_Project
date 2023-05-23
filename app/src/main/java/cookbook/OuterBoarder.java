@@ -69,7 +69,7 @@ public abstract class OuterBoarder {
    */
   
   public void goToShopping() throws SQLException, HeadlessException, IOException {
-    ShoppingListWindow shopping = new ShoppingListWindow(this.stage, this.user, 
+    new ShoppingListWindow(this.stage, this.user, 
           this.isAdmin, this.scene);
 
   }
@@ -148,8 +148,8 @@ public abstract class OuterBoarder {
     return isAdmin;
   }
 
-    /**
-   * Password encoding taken from chatgpt
+  /**
+   * Password encoding taken from chatgpt.
    */
   public static String hashEncode(String input) {
     try {
@@ -168,10 +168,10 @@ public abstract class OuterBoarder {
         hexString.append(hex);
       }
       return hexString.toString();
-  } catch (NoSuchAlgorithmException e) {
+    } catch (NoSuchAlgorithmException e) {
       // Handle the exception if the specified algorithm is not available
       e.printStackTrace();
       return null;
     }
-}
+  }
 }

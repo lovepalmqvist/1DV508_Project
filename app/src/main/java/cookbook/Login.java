@@ -159,7 +159,7 @@ public class Login {
   }
 
   /**
-   * Password encoding taken from chatgpt
+   * Password encoding taken from chatgpt.
    */
   public static String hashEncode(String input) {
     try {
@@ -179,14 +179,10 @@ public class Login {
         hexString.append(hex);
       }
       return hexString.toString();
-  } catch (NoSuchAlgorithmException e) {
+    } catch (NoSuchAlgorithmException e) {
       // Handle the exception if the specified algorithm is not available
       e.printStackTrace();
       return null;
     }
+  }
 }
-
-  
-}
-
-

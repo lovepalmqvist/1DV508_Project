@@ -7,7 +7,6 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -64,7 +63,7 @@ public class SearchByRecipe extends OuterBoarder {
     mergedList.addAll(ingredientSearch);
     mergedList.addAll(tagSearch);
 
-    if (ingredientSearch.size()<1 && tagSearch.size() <1){
+    if (ingredientSearch.size() < 1 && tagSearch.size() < 1) {
       return filteredRecipes;
     }
 
@@ -74,17 +73,17 @@ public class SearchByRecipe extends OuterBoarder {
       boolean isDuplicate = false;
       
       for (Recipe result : resultList) {
-          if (result.getRecId() == recId) {
-              isDuplicate = true;
-              break;
-          }
+        if (result.getRecId() == recId) {
+          isDuplicate = true;
+          break;
+        }
       }
       
       if (!isDuplicate) {
-          resultList.add(element);
+        resultList.add(element);
       }
     }
-  return resultList;
+    return resultList;
   }
 
   /**
@@ -181,14 +180,21 @@ public class SearchByRecipe extends OuterBoarder {
     return list;
   }
 
-  public List<Recipe> getTagMatches(String input){
+  /**
+   * .
+   */
+
+  public List<Recipe> getTagMatches(String input) {
     List<Recipe> list = new ArrayList<>();
     Integer ka = 0;
     try {
       // establish a connection to the database
       DatabaseManager database = DatabaseManager.getInstance();
       Connection conn = database.getConnection();
-      String val = "SELECT Recipies.name, Recipies.RecID, Recipies.description, Recipies.shortdescription, Tags.TagName FROM Recipies JOIN RecipeTags ON Recipies.RecID = RecipeTags.RecID JOIN Tags ON RecipeTags.TagID = Tags.TagID WHERE Tags.TagName = ?";
+      String val = 
+          "SELECT Recipies.name, Recipies.RecID, Recipies.description, Recipies.shortdescription, "
+          + "Tags.TagName FROM Recipies JOIN RecipeTags ON Recipies.RecID = RecipeTags.RecID JOIN"
+          + " Tags ON RecipeTags.TagID = Tags.TagID WHERE Tags.TagName = ?";
       PreparedStatement pstmt = conn.prepareStatement(val);
       pstmt.setString(1, input);
       ResultSet rs = pstmt.executeQuery();
@@ -203,7 +209,8 @@ public class SearchByRecipe extends OuterBoarder {
         String recipeInstructions = rs.getString("description");
         String shortDesc = rs.getString("shortdescription");
         int recId = rs.getInt("RecID");
-        Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc, this.user, this.stage, this.isAdmin, this.scene);
+        Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc,
+            this.user, this.stage, this.isAdmin, this.scene);
         list.add(rec);
       }
     } catch (SQLException e) {

@@ -33,12 +33,15 @@ public class Notifications extends OuterBoarder {
   }
 
   private ArrayList<GridPane> getRecipies() throws SQLException {
-    ArrayList<Recipe> recipes = new ArrayList<>();
     ArrayList<GridPane> gridToAdd = new ArrayList<>();
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
-    PreparedStatement stmt = conn.prepareStatement("select distinct Recipies.RecID,Recipies.description, Recipies.name, Recipies.shortdescription, Users.userName, Notification.message from Notification join Recipies "
-        + "on Recipies.RecID = Notification.RecID join Users on Users.UserID = Notification.sentUserID where Notification.UserID = 1");
+    PreparedStatement stmt = conn.prepareStatement(
+        "SELECT DISTINCT Recipies.RecID, Recipies.description, Recipies.name, "
+        + "Recipies.shortdescription, Users.userName, Notification.message, Notification.sentuserid"
+        + " FROM Notification JOIN Recipies "
+        + "ON Recipies.RecID = Notification.RecID JOIN Users ON Users.UserID = "
+        + "Notification.sentUserID WHERE Notification.UserID = " + Integer.toString(this.user));
     ResultSet rs = stmt.executeQuery();
     while (rs.next()) {
       String description = rs.getString("description");
@@ -46,13 +49,14 @@ public class Notifications extends OuterBoarder {
       String shortdescription = rs.getString("shortdescription");
       Integer recId = rs.getInt("Recipies.RecID");
       String sentUser =  rs.getString("Users.userName");
+      Integer sentUserId =  rs.getInt("Notification.sentuserid");
       String message =  rs.getString("Notification.message");
       Recipe reciPeToAdd = new Recipe(
           recId, description, name, shortdescription, 
           this.user, this.stage, this.isAdmin, this.scene);
 
-      GridPane grids = reciPeToAdd.createRecipeGridWithMessage(message, sentUser, this.user);
-      gridToAdd.add(grids);    
+      GridPane grids = reciPeToAdd.createRecipeGridWithMessage(message, sentUser, sentUserId);
+      gridToAdd.add(grids);
     }
     return gridToAdd;
 
