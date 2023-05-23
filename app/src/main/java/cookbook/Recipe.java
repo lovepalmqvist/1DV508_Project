@@ -365,7 +365,7 @@ public class Recipe extends OuterBoarder {
   }
 
   /**
-   * .
+   * Makes a hyperlink to recipe and a tooltip to said recipe.
    */
   
   public Label getNameLabelWithHyperlink() {

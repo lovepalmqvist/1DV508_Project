@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SplitPane;
 import javafx.scene.input.KeyCombination;
@@ -52,6 +53,8 @@ public class DinnerListUi extends OuterBoardUi {
 
   private Pair<VBox, GridPane> pair;
 
+  private Label nameWithHyper;
+
 
 
 
@@ -72,7 +75,11 @@ public class DinnerListUi extends OuterBoardUi {
       // Create a SplitPane to hold the week VBox and the recipe grid
       SplitPane splitPane = new SplitPane();
       splitPane.setOrientation(Orientation.HORIZONTAL);
-      GridPane recipeGrid = pair.getValue();
+      GridPane recipeGrid = new GridPane();
+      recipeGrid.getChildren().add(pair.getValue());
+      if (nameWithHyper != null) {
+        recipeGrid.getChildren().add(nameWithHyper);
+      }
       splitPane.getItems().addAll(scrollWeek, recipeGrid);
       StackPane stacky = new StackPane();
       stacky.getChildren().addAll(splitPane);

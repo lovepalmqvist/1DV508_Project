@@ -199,7 +199,7 @@ public class SearchByRecipe extends OuterBoarder {
         String shortDesc = rs.getString("shortdescription");
         int recId = Integer.parseInt(rs.getString("recID"));
         Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc,
-            this.user, creator,this.stage, this.isAdmin, this.scene);
+            this.user, creator, this.stage, this.isAdmin, this.scene);
         list.add(rec);
       }
     } catch (SQLException e) {
@@ -214,7 +214,6 @@ public class SearchByRecipe extends OuterBoarder {
 
   public List<Recipe> getTagMatches(String input) {
     List<Recipe> list = new ArrayList<>();
-    Integer ka = 0;
     try {
       // establish a connection to the database
       DatabaseManager database = DatabaseManager.getInstance();
@@ -237,7 +236,7 @@ public class SearchByRecipe extends OuterBoarder {
         String shortDesc = rs.getString("shortdescription");
         int recId = rs.getInt("RecID");
         Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc,
-            this.user, creator , this.stage, this.isAdmin, this.scene);
+            this.user, creator, this.stage, this.isAdmin, this.scene);
         list.add(rec);
       }
     } catch (SQLException e) {
