@@ -23,6 +23,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -212,44 +213,58 @@ public class DinnerList extends OuterBoarder {
               if (recipes != null) {
                 for (String recipe : recipes) {
                   Label recipeLabel = new Label(recipe);
-                  recipeLabel.setOnMouseClicked(event2 -> {
-                    ArrayList<String[]> result = recipeDetails(recipe);
-                    String recidString = result.get(0)[0];
-                    int recid = Integer.parseInt(recidString);
+                  ArrayList<String[]> result = recipeDetails(recipe);
+                  String recidString = result.get(0)[0];
+                  int recid = Integer.parseInt(recidString);
 
-                    String description = result.get(0)[1];
+                  String description = result.get(0)[1];
 
-                    String shortDescrip = result.get(0)[3];
+                  String shortDescrip = result.get(0)[3];
 
-                    String creat = result.get(0)[4];
-                    int creator = Integer.parseInt(recidString);
+                  int creator = Integer.parseInt(recidString);
 
-                    System.out.println(recidString);
-                    System.out.println(description);
-                    System.out.println(shortDescrip); 
-                    try {
-                      Recipe recLogic = new Recipe(
-                            recid, 
-                            description, 
-                            recipe, 
-                            shortDescrip, 
-                            user, 
-                            creator,
-                            stage, 
-                            isAdmin,
-                             scene
-                        );
-                      sendingRecipeUi(recLogic);
-                    } catch (SQLException | HeadlessException | IOException e) {
-                      System.out.println("Getting the ReccUI stuff failed, sql-wise");
-                      e.printStackTrace();
-                    }
-                  });
+                  System.out.println(recidString);
+                  System.out.println(description);
+                  System.out.println(shortDescrip); 
+                  Recipe recLogic;
+                  try {
+                    recLogic = new Recipe(
+                              recid, 
+                              description, 
+                              recipe, 
+                              shortDescrip, 
+                              user, 
+                              creator,
+                              stage, 
+                              isAdmin,
+                               scene
+                          );
+                    Tooltip tooltip = new Tooltip(recLogic.getShortDescription());
+                    String tooltipStyle = "-fx-background-color: yellow; -fx-text-fill: black;";
+                    tooltip.setStyle(tooltipStyle);
+                    Tooltip.install(recipeLabel, tooltip);
+                      
+                    recipeLabel.setOnMouseClicked(event2 -> {
+                      try {
+                        sendingRecipeUi(recLogic);
+                      } catch (HeadlessException | SQLException | IOException e) {
+                        e.printStackTrace();
+                      }
+                    });
+                  } catch (SQLException e) {
+                    e.printStackTrace();
+                  }
                   recipeGrid.add(recipeLabel, 1, dayRow++);
                 }
                 
               }
               dayRow++;
+            }
+            try {
+              // System.out.println("Dog_Testing_now");
+              // activate();
+            } catch (HeadlessException e) {
+              e.printStackTrace();
             }
           });
           displayedWeeks.add(weekNumber);
@@ -304,11 +319,8 @@ public class DinnerList extends OuterBoarder {
 
   /**
    * Activates the DinnerList if there is not Recipe clicked on.
-   * SIDEPOINT: How can the "refresh" effect, where the entire scene reloads uppon the 
    * "Increase" button being clicked, be prevented? Whenever 
    * "activate()" is used, it'll refresh everything. You'd have to go through displayState().
-   * Except, how would you then update the actual list of weeks? Impossible, as far as I can see,
-   * without a redesign of the system. Will have to think about this.
    */
 
   public void activate() throws HeadlessException, SQLException, IOException {

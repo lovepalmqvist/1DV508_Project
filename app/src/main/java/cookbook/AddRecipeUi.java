@@ -44,7 +44,6 @@ public class AddRecipeUi extends OuterBoardUi {
 
     VBox root = new VBox(10);
     root.setPadding(new Insets(5));
-    stage.setTitle("Add Recipe");
 
     grid.setPadding(new Insets(10, 10, 10, 10));
     grid.setVgap(5);
@@ -133,18 +132,26 @@ public class AddRecipeUi extends OuterBoardUi {
     CheckBox filter7 = new CheckBox("Dessert");
     CheckBox filter8 = new CheckBox("Sweets");
 
-    Button addButton = new Button("Add tag(s)");
-    addButton.getStyleClass().add("button-search");
 
 
     HBox filterBox = new HBox(10, filter1, filter2, filter3,
-        filter4, filter5, filter6, filter7, filter8, addButton);
+        filter4, filter5, filter6, filter7, filter8);
     filterBox.setPadding(new Insets(10));
     grid.add(filterBox, 1, 4);
 
-    Set<String> selectedFilters = new HashSet<>();
-    addButton.setOnAction(e -> {
+
+    // Add recipe button
+    Button addRecipeBtn = new Button("Add Recipe");
+    addRecipeBtn.getStyleClass().add("button-search");
+
+    grid.add(addRecipeBtn, 0, 5, 2, 1); // set the column span to 2
+    // set the alignment of the button to the center
+    GridPane.setHalignment(addRecipeBtn, javafx.geometry.HPos.CENTER);
+    addRecipeBtn.setOnAction(e -> {
       try {
+        
+        Set<String> selectedFilters = new HashSet<>();
+
         if (filter1.isSelected()) {
           selectedFilters.add("Vegetarian");
         }
@@ -169,20 +176,7 @@ public class AddRecipeUi extends OuterBoardUi {
         if (filter8.isSelected()) {
           selectedFilters.add("Sweets");
         }
-      } catch (Exception ex) {
-        ex.printStackTrace();
-      }
-    });
-
-    // Add recipe button
-    Button addRecipeBtn = new Button("Add Recipe");
-    addRecipeBtn.getStyleClass().add("button-search");
-
-    grid.add(addRecipeBtn, 0, 5, 2, 1); // set the column span to 2
-    // set the alignment of the button to the center
-    GridPane.setHalignment(addRecipeBtn, javafx.geometry.HPos.CENTER);
-    addRecipeBtn.setOnAction(e -> {
-      try {
+         
         String name = nameField.getText();
         String shortDesc = shortDescField.getText();
         String ingred = ingredientsLabel.getText();
@@ -222,7 +216,7 @@ public class AddRecipeUi extends OuterBoardUi {
         nameField.setText(addRecipe.getName());
         shortDescField.setText(addRecipe.getShortDesc());
         descArea.setText(addRecipe.getDesc());
-        for (int i = 0; i < addRecipe.getTags().size(); i++){
+        for (int i = 0; i < addRecipe.getTags().size(); i++) {
           if (addRecipe.getTags().get(i).equals("Vegetarian")) {
             filter1.setSelected(true);
           } else if (addRecipe.getTags().get(i).equals("Vegan")) {
@@ -272,9 +266,9 @@ public class AddRecipeUi extends OuterBoardUi {
             ingredientNameField.getStyleClass().add("ios-field");
             ingredientQuantityField.getStyleClass().add("ios-field");
 
-            ingredientQuantityField.setText(ing.get(i*3));
-            unitChoiceBox.setValue(ing.get(3*i+1));
-            ingredientNameField.setText(ing.get(3*i+2));
+            ingredientQuantityField.setText(ing.get(i * 3));
+            unitChoiceBox.setValue(ing.get(3 * i + 1));
+            ingredientNameField.setText(ing.get(3 * i + 2));
 
 
 
@@ -329,3 +323,4 @@ public class AddRecipeUi extends OuterBoardUi {
 
 
 }
+

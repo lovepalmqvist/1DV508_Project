@@ -247,20 +247,32 @@ public class Recipe extends OuterBoarder {
   }
 
   public void deleteSelf() throws SQLException {
-    DatabaseManager database = DatabaseManager.getInstance();
-    Connection conn = database.getConnection();
     removeComments();
     deleteTags();
     deleteIngredients();
     deleteShopping();
     deleteFavorites();
     deleteNotifications();
+    deleteFromWeek();
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
     PreparedStatement pstmt = 
         conn.prepareStatement(
           "DELETE FROM Recipies WHERE creatorID = ? AND recID = ?");
     pstmt.setInt(1, this.user);
     pstmt.setInt(2, this.recId);
     pstmt.executeUpdate();
+  }
+
+  private void deleteFromWeek() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Week WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+    
   }
 
   private void removeComments() throws SQLException {
@@ -273,6 +285,9 @@ public class Recipe extends OuterBoarder {
     pstmt.executeUpdate();
   }
 
+  /**
+   * Deletes all ingredients from a recipe.
+   */
   public void deleteIngredients() throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
@@ -283,6 +298,10 @@ public class Recipe extends OuterBoarder {
     pstmt.executeUpdate();
   }
 
+
+  /**
+   * Deletes all tags from a recipe.
+   */
   public void deleteTags() throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
@@ -417,7 +436,7 @@ public class Recipe extends OuterBoarder {
   }
 
   /**
-   * .
+   * Get ingredient information.
    */
 
   public ArrayList<String> getIngridientInformation() throws SQLException {
@@ -441,7 +460,7 @@ public class Recipe extends OuterBoarder {
   }
 
   /**
-   * .
+   * Makes a hyperlink to recipe and a tooltip to said recipe.
    */
   
   public Label getNameLabelWithHyperlink() {
@@ -615,4 +634,17 @@ public class Recipe extends OuterBoarder {
     } 
     return false;
   }
+
+  public void setName(String nam) {
+    this.name = nam;
+  }
+
+  public void setDesc(String desc){
+    this.description = desc;
+  }
+
+  public void setShortDesc(String desc){
+    this.shortDesc = desc;
+  }
+
 }

@@ -40,12 +40,11 @@ public class Comments extends OuterBoarder {
           "INSERT INTO Ratings_comments (UserID, RecID, Comment, Rating) VALUES (?, ?, ?, ?)";
       PreparedStatement statement = connection.prepareStatement(sql);
 
-      int ratingNumber = Integer.parseInt(rating);
-
       // Set the parameter values
       statement.setInt(1, userId);
       statement.setInt(2, recipeId);
       statement.setString(3, comment);
+      int ratingNumber = Integer.parseInt(rating);
       statement.setInt(4, ratingNumber);
 
       // Execute the query
@@ -68,9 +67,10 @@ public class Comments extends OuterBoarder {
       connection = database.getConnection();
 
       // Prepare the SQL statement to retrieve comments with user names
-      String sql = "SELECT Ratings_comments.Comment, Ratings_comments.UserID, Users.userName, "
-          + "Ratings_comments.Rating FROM Ratings_comments join Users "
-          + "on Ratings_comments.UserID = Users.UserID WHERE RecID = ?";
+      String sql = "SELECT Ratings_comments.Comment, Users.name, Ratings_comments.Rating "
+           + "FROM Ratings_comments "
+           + "JOIN Users ON Ratings_comments.UserID = Users.UserID "
+           + "WHERE Ratings_comments.RecID = ?";
       PreparedStatement statement = connection.prepareStatement(sql);
       statement.setInt(1, recId);
 
@@ -80,8 +80,7 @@ public class Comments extends OuterBoarder {
       // Iterate over the result set
       while (resultSet.next()) {
         String comment = resultSet.getString("Comment");
-        String username = resultSet.getString("UserName");
-        int userId = resultSet.getInt("UserID");
+        String username = resultSet.getString("name");
         int commentRating = resultSet.getInt("Rating");
 
         // Append the username to the comment
@@ -96,5 +95,46 @@ public class Comments extends OuterBoarder {
       // Handle any database errors
     }
     return commentsWithUserNames;
+  }
+
+  /**
+   * .
+   */
+
+  public void removeComment(int userId, int recId, String commentText) {
+    try {
+      String sql = "DELETE FROM Ratings_comments WHERE RecID = ? AND UserID = ? AND Comment = ?";
+      PreparedStatement statement = connection.prepareStatement(sql);
+      statement.setInt(1, recId);
+      statement.setInt(2, userId);
+      statement.setString(3, commentText);
+
+      statement.executeUpdate();
+    } catch (SQLException e) {
+      e.printStackTrace();
+    }
+  }
+
+  /**
+   * .
+   */
+
+  public void modifyComment(int userId, int recId, String commentText,
+      String comment, String rating) {
+    try {
+      String sql = "UPDATE Ratings_comments SET Comment = ?, Rating = ? WHERE"
+          + " RecID = ? AND UserID = ? AND Comment = ?";
+      PreparedStatement statement = connection.prepareStatement(sql);
+      statement.setString(1, comment);
+      int ratingNumber = Integer.parseInt(rating);
+      statement.setInt(2, ratingNumber);
+      statement.setInt(3, recId);
+      statement.setInt(4, userId);
+      statement.setString(5, commentText);
+
+      statement.executeUpdate();
+    } catch (SQLException e) {
+      e.printStackTrace();
+    }
   }
 }

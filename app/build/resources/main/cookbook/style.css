@@ -39,6 +39,11 @@
   -fx-text-fill: #ffffff;
   -fx-background-radius: 30px; /* Adjust the radius to create an oval shape */
   -fx-padding: 10px 20px;
+  -fx-margin-right: 20px;
+  -fx-margin-top: 20px;
+  -fx-margin-bottom: 20px;
+  -fx-margin-left: 20px;
+
   -fx-font-size: 14px;
   -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1); /* Add a subtle drop shadow effect */
   -fx-transition-duration: 0.3s; /* Set the transition duration */
@@ -118,26 +123,15 @@
 }
 
 .custom-search-bar .text-field {
-  -fx-background-color: #ffffff; /* Background color */
-  -fx-background-radius: 80px; /* Adjust the radius to create a rounded shape */
-  -fx-padding: 5px 10px; /* Adjust padding as needed */
-  -fx-font-size: 14px; /* Font size */
-  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1); /* Add a subtle drop shadow effect */
+  -fx-border-radius: 40 40 0 0;
+  -fx-background-radius: 40 40 0 0;
 }
 
-.custom-search-bar .text-field:focused {
-  -fx-background-color: #e0e0e0; /* Background color when focused */
-  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 0, 1); /* Increase the drop shadow effect when focused */
+.ios-field {
+  -fx-background-color: white;
+  -fx-border-color : #D7D6DC;
+  -fx-background-insets: -0.2, 1, -1.4, 3;
+  -fx-background-radius: 0;
+  -fx-padding: 4 7 4 15 ;
+  -fx-prompt-text-fill: derive(-fx-control-inner-background,-30%);
 }
-
-.custom-background {
-  -fx-background-color: linear-gradient(45deg, #9fccac 10%, #ffffff 10%, #ffffff 50%, #9fccac 50%, #9fccac 60%, #ffffff 60%, #ffffff 100%);
-  -fx-background-size: 35.36px 35.36px;
-
-}
-
-.rounded-textfield {
-  -fx-background-radius: 15px;
-  -fx-border-radius: 15px;
-}
-

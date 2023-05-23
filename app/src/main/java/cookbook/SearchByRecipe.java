@@ -39,7 +39,8 @@ public class SearchByRecipe extends OuterBoarder {
     List<Recipe> recipes = new ArrayList<>();
     
     for (String query : queries) {
-      String sql = "SELECT DISTINCT r. RecID, r.name, r.description, r.shortdescription, r.creatorId "
+      String sql =
+          "SELECT DISTINCT r. RecID, r.name, r.description, r.shortdescription, r.creatorId "
           + "FROM Recipies r  WHERE r.name LIKE ? ORDER BY r.name ASC";
             
       try {
@@ -112,7 +113,6 @@ public class SearchByRecipe extends OuterBoarder {
         }
       }
     }
-    System.out.println("I love dogs");
     return resultList;
   }
 
@@ -132,8 +132,8 @@ public class SearchByRecipe extends OuterBoarder {
       }
       Statement stmt = conn.createStatement();
       ResultSet rs = stmt.executeQuery(
-            "SELECT DISTINCT Recipies.RecID, Recipies.name, Recipies.description, Recipies.creatorID,  "
-            + " Recipies.shortdescription FROM Recipies "
+            "SELECT DISTINCT Recipies.RecID, Recipies.name, Recipies.description, "
+            + "Recipies.creatorID, Recipies.shortdescription FROM Recipies "
             + "JOIN RecipeTags ON Recipies.RecID = RecipeTags.RecID "
             + "JOIN Tags ON RecipeTags.TagID = Tags.TagID "
             + whereClause + "GROUP BY Recipies.RecID "
@@ -200,7 +200,7 @@ public class SearchByRecipe extends OuterBoarder {
         String shortDesc = rs.getString("shortdescription");
         int recId = Integer.parseInt(rs.getString("recID"));
         Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc,
-            this.user, creator,this.stage, this.isAdmin, this.scene);
+            this.user, creator, this.stage, this.isAdmin, this.scene);
         list.add(rec);
       }
     } catch (SQLException e) {
@@ -237,7 +237,7 @@ public class SearchByRecipe extends OuterBoarder {
         String shortDesc = rs.getString("shortdescription");
         int recId = rs.getInt("RecID");
         Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc,
-            this.user, creator , this.stage, this.isAdmin, this.scene);
+            this.user, creator, this.stage, this.isAdmin, this.scene);
         list.add(rec);
       }
     } catch (SQLException e) {
