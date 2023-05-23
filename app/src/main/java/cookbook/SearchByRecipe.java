@@ -209,14 +209,21 @@ public class SearchByRecipe extends OuterBoarder {
     return list;
   }
 
-  public List<Recipe> getTagMatches(String input){
+  /**
+  * Gets the matching tags.
+  */
+
+  public List<Recipe> getTagMatches(String input) {
     List<Recipe> list = new ArrayList<>();
     Integer ka = 0;
     try {
       // establish a connection to the database
       DatabaseManager database = DatabaseManager.getInstance();
       Connection conn = database.getConnection();
-      String val = "SELECT Recipies.name, Recipies.RecID, Recipies.description, Recipies.shortdescription, Tags.TagName FROM Recipies JOIN RecipeTags ON Recipies.RecID = RecipeTags.RecID JOIN Tags ON RecipeTags.TagID = Tags.TagID WHERE Tags.TagName = ?";
+      String val = 
+          "SELECT Recipies.name, Recipies.RecID, Recipies.description, Recipies.shortdescription, "
+          + "Tags.TagName FROM Recipies JOIN RecipeTags ON Recipies.RecID = RecipeTags.RecID JOIN"
+          + " Tags ON RecipeTags.TagID = Tags.TagID WHERE Tags.TagName = ?";
       PreparedStatement pstmt = conn.prepareStatement(val);
       pstmt.setString(1, input);
       ResultSet rs = pstmt.executeQuery();
@@ -231,7 +238,8 @@ public class SearchByRecipe extends OuterBoarder {
         String recipeInstructions = rs.getString("description");
         String shortDesc = rs.getString("shortdescription");
         int recId = rs.getInt("RecID");
-        Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc, this.user, this.stage, this.isAdmin, this.scene);
+        Recipe rec = new Recipe(recId, recipeInstructions, recipeName, shortDesc,
+            this.user, this.stage, this.isAdmin, this.scene);
         list.add(rec);
       }
     } catch (SQLException e) {
@@ -241,6 +249,11 @@ public class SearchByRecipe extends OuterBoarder {
 
 
   }
+
+
+  /**
+   * Checks if an ingredient is in the recipe.
+   */
 
   public boolean hasIngredientInRecipe(String ingredientName, String recipeName) {
     String sql = "SELECT r.RecID, r.name, r.description, r.shortdescription "
@@ -258,8 +271,8 @@ public class SearchByRecipe extends OuterBoarder {
       ResultSet rs = pstmt.executeQuery();
         
       if (rs.next()) {
-          // Ingredient is present in the recipe
-          return true;
+        // Ingredient is present in the recipe
+        return true;
       }
     } catch (SQLException e) {
       System.out.println(e.getMessage());
