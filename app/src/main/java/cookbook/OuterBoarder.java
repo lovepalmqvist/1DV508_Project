@@ -125,7 +125,7 @@ public abstract class OuterBoarder {
   public void goToBrowse() {
     SearchByRecipe search = new SearchByRecipe(user, stage, scene, isAdmin);
     List<String> selectedFilters = new ArrayList<>();
-    List<Recipe> searchResults = search.search("", selectedFilters);
+    List<Recipe> searchResults = search.search(new ArrayList<String>(), selectedFilters);
     SearchResultsUi ui = new SearchResultsUi(search, searchResults);
     try {
       ui.start(stage, scene);
