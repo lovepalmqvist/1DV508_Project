@@ -217,7 +217,8 @@ public class DinnerList extends OuterBoarder {
                     String recidString = result.get(0)[0];
                     int recid = Integer.parseInt(recidString);
                     String description = result.get(0)[1];
-                    String shortDescrip = result.get(0)[2];
+                    String shortDescrip = result.get(0)[3];
+                    System.out.println(result);
                     try {
                       Recipe recLogic = new Recipe(
                             recid, 

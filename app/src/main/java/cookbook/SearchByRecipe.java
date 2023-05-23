@@ -111,7 +111,6 @@ public class SearchByRecipe extends OuterBoarder {
         }
       }
     }
-    System.out.println("I love dogs");
     return resultList;
   }
 
