@@ -75,6 +75,8 @@ public class RecipeUi extends OuterBoardUi {
       message.setVisible(false);
       message.setMaxWidth(300);
 
+
+
       ChoiceBox<String> choiceBox = new ChoiceBox<>();
       ArrayList<String> users = recipe.getAllUsernames();
       choiceBox.getItems().addAll(users);
@@ -321,6 +323,12 @@ public class RecipeUi extends OuterBoardUi {
 
 
       Button starButton = setButtonInfo(recipe);
+            
+      Button editRecipeButton = new Button("Edit");
+      editRecipeButton.getStyleClass().add("button-search");
+      if (recipe.isCreator()) {
+
+      }
       HBox hbox = new HBox(starButton, notify, amount);
 
 
@@ -379,8 +387,11 @@ public class RecipeUi extends OuterBoardUi {
       newTagField.setVisible(false);
       Button confirmButton = new Button("Confirm");
       confirmButton.setVisible(false);
+      confirmButton.getStyleClass().add("button-search");
       Button cancelButton = new Button("Cancel");
       cancelButton.setVisible(false);
+      cancelButton.getStyleClass().add("button-search");
+
 
       HBox buttonContainer = new HBox(confirmButton, cancelButton);
       buttonContainer.setSpacing(10);
@@ -541,7 +552,10 @@ public class RecipeUi extends OuterBoardUi {
       commentTextArea.setMaxHeight(200);
       commentTextArea.setWrapText(true);
       ListView<String> commentListView = new ListView<>();
-      commentListView.setPrefSize(300, 200);
+      commentListView.setPrefSize(300, 250);
+      commentListView.setMinHeight(100);
+      commentListView.setMaxHeight(250);
+
       Integer userId = logicMenu.getUser();
       Stage currentStage = logicMenu.getStage();
       Scene currentScene = logicMenu.getScene();
@@ -616,9 +630,9 @@ public class RecipeUi extends OuterBoardUi {
 
       ListView<String> descListView = new ListView<String>();
       descListView.getItems().addAll(recipe.getDescription());
-      descListView.setMaxWidth(400);
+      descListView.setMaxWidth(450);
       descListView.setMaxHeight(300);
-      descListView.setTranslateY(300);
+      descListView.setTranslateY(0);
       descListView.setTranslateX(30);
 
 
@@ -631,7 +645,7 @@ public class RecipeUi extends OuterBoardUi {
       text.setAlignment(Pos.CENTER);
       StackPane stacky = new StackPane();
       stacky.setPadding(new Insets(30, 10, 10, 10));
-      scrollPane.setMaxWidth(350);
+      scrollPane.setMaxWidth(450);
       stacky.getChildren().addAll(text, vbox, rightSide, scrollPane, messageBox, descListView);
       StackPane.setAlignment(text, Pos.TOP_CENTER);
       StackPane.setAlignment(hbox, Pos.TOP_RIGHT);

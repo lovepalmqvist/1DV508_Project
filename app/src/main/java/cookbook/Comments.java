@@ -68,7 +68,9 @@ public class Comments extends OuterBoarder {
       connection = database.getConnection();
 
       // Prepare the SQL statement to retrieve comments with user names
-      String sql = "SELECT Ratings_comments.Comment, Ratings_comments.UserID, Users.userName, Ratings_comments.Rating FROM Ratings_comments join Users on Ratings_comments.UserID = Users.UserID WHERE RecID = ?";
+      String sql = "SELECT Ratings_comments.Comment, Ratings_comments.UserID, Users.userName, "
+          + "Ratings_comments.Rating FROM Ratings_comments join Users "
+          + "on Ratings_comments.UserID = Users.UserID WHERE RecID = ?";
       PreparedStatement statement = connection.prepareStatement(sql);
       statement.setInt(1, recId);
 
@@ -79,7 +81,7 @@ public class Comments extends OuterBoarder {
       while (resultSet.next()) {
         String comment = resultSet.getString("Comment");
         String username = resultSet.getString("UserName");
-        int userID = resultSet.getInt("UserID");
+        int userId = resultSet.getInt("UserID");
         int commentRating = resultSet.getInt("Rating");
 
         // Append the username to the comment

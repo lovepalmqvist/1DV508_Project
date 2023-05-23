@@ -37,7 +37,7 @@ public class Notifications extends OuterBoarder {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
     PreparedStatement stmt = conn.prepareStatement(
-        "SELECT DISTINCT Recipies.RecID, Recipies.description, Recipies.name, "
+        "SELECT DISTINCT Recipies.RecID, Recipies.description, Recipies.name, Recipies.creatorID,"
         + "Recipies.shortdescription, Users.userName, Notification.message, Notification.sentuserid"
         + " FROM Notification JOIN Recipies "
         + "ON Recipies.RecID = Notification.RecID JOIN Users ON Users.UserID = "
@@ -48,6 +48,7 @@ public class Notifications extends OuterBoarder {
       String name = rs.getString("name");
       String shortdescription = rs.getString("shortdescription");
       Integer recId = rs.getInt("Recipies.RecID");
+      Integer creatorId = rs.getInt("Recipies.creatorID");
       String sentUser =  rs.getString("Users.userName");
       Integer sentUserId =  rs.getInt("Notification.sentuserid");
       String message =  rs.getString("Notification.message");
@@ -56,7 +57,7 @@ public class Notifications extends OuterBoarder {
       }
       Recipe reciPeToAdd = new Recipe(
           recId, description, name, shortdescription, 
-          this.user, this.stage, this.isAdmin, this.scene);
+          this.user, creatorId, this.stage, this.isAdmin, this.scene);
 
       GridPane grids = reciPeToAdd.createRecipeGridWithMessage(message, sentUser, sentUserId);
       gridToAdd.add(grids);    

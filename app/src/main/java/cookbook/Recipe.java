@@ -30,15 +30,17 @@ public class Recipe extends OuterBoarder {
   private String name;
   private boolean favoriteStatus;
   private String shortDesc;
+  private Integer creator;
 
   Recipe(int recId2, String desc, String name,
-      String shortDesc, Integer user, 
+      String shortDesc, Integer user, Integer theCreator, 
       Stage stage, boolean admin, Scene sceneToUse) throws SQLException {
     super(user, stage, sceneToUse, admin);
     this.recId = recId2;
     this.description = desc;
     this.name = name;
     this.shortDesc = shortDesc;
+    this.creator = theCreator;
     this.favoriteStatus = favoriteQuery();
   }
 
@@ -525,5 +527,16 @@ public class Recipe extends OuterBoarder {
       e.printStackTrace();
     }
     return "Recipe seems to not have been added successfully.";
+  }
+
+
+  /**
+   * Checks if the current user is the creator of the recipe.
+   */
+  public boolean isCreator() {
+    if (creator == recId) {
+      return true;
+    } 
+    return false;
   }
 }
