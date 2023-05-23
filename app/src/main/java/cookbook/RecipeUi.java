@@ -560,28 +560,25 @@ public class RecipeUi extends OuterBoardUi {
 
       
       send.setOnAction(e -> {
-          String comment = commentTextArea.getText();
-          // Create an instance of the Comments class
+        String comment = commentTextArea.getText();
+        // Create an instance of the Comments class
+        try {
+          comments.saveComment(userId, recId, comment);
+          commentTextArea.clear();
+          RecipeUi ui = new RecipeUi(recipe);
           try {
-              comments.saveComment(userId, recId, comment);
-              commentTextArea.clear();
-              RecipeUi ui = new RecipeUi(recipe);
-              try {
-                ui.start(recipe.getStage(), recipe.getScene());
-              } catch (HeadlessException | SQLException | IOException j) {
-                j.printStackTrace();
-              }
-              
-              
-          } catch (Exception ex) {
-              ex.printStackTrace();
-
+            ui.start(recipe.getStage(), recipe.getScene());
+          } catch (HeadlessException | SQLException | IOException j) {
+            j.printStackTrace();
           }
+        } catch (Exception ex) {
+          ex.printStackTrace();
+        }
       });
     
       VBox commentBox = new VBox(title, commentTextArea, send, commentListView);
       commentBox.setAlignment(Pos.BOTTOM_RIGHT);
-      commentBox.setTranslateY(-190);
+      commentBox.setTranslateY(-170);
 
       title.setStyle("-fx-font-size: 40px; -fx-font-weight: bold; -fx-padding: 10;");
       title.setAlignment(Pos.CENTER);

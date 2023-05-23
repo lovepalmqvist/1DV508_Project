@@ -81,10 +81,6 @@ public class AddRecipeUi extends OuterBoardUi {
     addIngredientBtn.getStyleClass().add("button-search");
 
     addIngredientBtn.setOnAction(e -> {
-      HBox ingredientRow = new HBox(10);
-
-    
-
       // Units dropdown box
       ChoiceBox<String> unitChoiceBox = new ChoiceBox<>();
       unitChoiceBox.getStyleClass().add("button-search");
@@ -93,6 +89,7 @@ public class AddRecipeUi extends OuterBoardUi {
 
       Button removeIngredientBtn = new Button("Remove");
       removeIngredientBtn.getStyleClass().add("button-search");
+      HBox ingredientRow = new HBox(10);
 
       removeIngredientBtn.setOnAction(event -> {
         ingredientsVbox.getChildren().remove(ingredientRow);

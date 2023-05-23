@@ -1,6 +1,7 @@
 package cookbook;
 
 
+
 import java.awt.HeadlessException;
 import java.io.IOException;
 import java.sql.Connection;
@@ -11,6 +12,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -31,7 +33,6 @@ public class ShoppingListWindow extends OuterBoarder {
   private String startDate;
   private String endDate;
   private ArrayList<String> shoppingList;
-  private Map<String, Integer> ingredientIdMap;
   private static final String DB_URL =
           "jdbc:mysql://fortan1.crjea4mkfqeu.eu-north-1.rds.amazonaws.com:3306/cookbook";
 
@@ -42,9 +43,9 @@ public class ShoppingListWindow extends OuterBoarder {
    * ShoppingListWindow decides the fields' values.
    */
 
-  public ShoppingListWindow(Stage currentStage, 
-      int currentUser, boolean admin, Scene sen) throws SQLException {
-    super(currentUser, currentStage, sen, admin);
+  public ShoppingListWindow(
+      Stage currenStage, int currentUser, boolean admin, Scene sen) throws SQLException {
+    super(currentUser, currenStage, sen, admin);
     this.shoppingList = new ArrayList<>();
     this.startDate = LocalDate.now().toString();
     LocalDate endLocalDate = LocalDate.now().plusDays(7);
@@ -60,98 +61,155 @@ public class ShoppingListWindow extends OuterBoarder {
 
   /**
    * Retrieves data from the database and creates the shoppingList.
-
    */
-  public void shoppingList(ArrayList<String> shoppingList, String startDate,
-      String endDate, int userId) throws SQLException, HeadlessException, IOException {
-    ingredientIdMap = new HashMap<>();
-    String recipesSql = "SELECT * FROM Week WHERE currentDate >= ? AND currentDate <= ?";
-    try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
-         PreparedStatement stmt = conn.prepareStatement(recipesSql)) {
-      stmt.setString(1, startDate);
-      stmt.setString(2, endDate);
-      ResultSet rs = stmt.executeQuery();
+  public void shoppingList(ArrayList<String> shoppingList, String startDate, String endDate,
+      int userId) throws SQLException, HeadlessException, IOException {
+    Map<Integer, Map<Integer, Integer>> deletedIngredientsMap = new HashMap<>();
 
-      // Use a Map of Maps to group ingredients by name
-      Map<String, Map<String, Integer>> ingredientMap = new HashMap<>();
+    try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+         PreparedStatement stmt = conn.prepareStatement(
+            "SELECT DeletedID, IngID, Amount FROM DeletedIngredientsShoppingList");
+         ResultSet rs = stmt.executeQuery()) {
 
       while (rs.next()) {
+        int deletedId = rs.getInt("DeletedID");
+        int ingId = rs.getInt("IngID");
+        int amount = rs.getInt("Amount");
 
-        // Query the measures for the current recipe
-        String recipeSql = "SELECT RecipeMeasures.Amount, RecipeMeasures.Unit, Ingredients.name "
-                + "FROM Week "
-                + "JOIN Recipies ON Week.RecID = Recipies.RecID "
-                + "JOIN RecipeMeasures ON Recipies.RecID = RecipeMeasures.RecID "
-                + "JOIN Ingredients ON RecipeMeasures.IngID = Ingredients.IngID "
-                + "WHERE Week.currentDate >= ? AND Week.currentDate <= ? "
-                + "AND NOT EXISTS ( "
-                + "SELECT * "
-                + "FROM DeletedIngredientsShoppingList "
-                + "WHERE DeletedIngredientsShoppingList.IngID = Ingredients.IngID "
-                + "AND DeletedIngredientsShoppingList.Amount = RecipeMeasures.Amount)";
+        Map<Integer, Integer> ingredientEntry = deletedIngredientsMap.get(deletedId);
+        if (ingredientEntry == null) {
+          ingredientEntry = new HashMap<>();
+          deletedIngredientsMap.put(deletedId, ingredientEntry);
+        }
 
-        PreparedStatement recipeStmt = conn.prepareStatement(recipeSql);
-        recipeStmt.setString(1, startDate);
-        recipeStmt.setString(2, endDate);
-        ResultSet recipeRs = recipeStmt.executeQuery();
+        ingredientEntry.put(ingId, amount);
+      }
+    } catch (SQLException ex) {
+      ex.printStackTrace();
+    }
 
-        // Combine the amounts and units for each unique ingredient name
-        while (recipeRs.next()) {
-          int amount = recipeRs.getInt("Amount");
-          String unit = recipeRs.getString("Unit");
-          String ingName = recipeRs.getString("name");
+    Map<Integer, List<Map<String, Object>>> weekIngredientsMap = new HashMap<>();
+    String recipesSql = 
+            "SELECT RecipeMeasures.Amount, RecipeMeasures.Unit, Ingredients.name, Ingredients.IngID"
+            + " FROM Week "
+            + "JOIN Recipies ON Week.RecID = Recipies.RecID "
+            + "JOIN RecipeMeasures ON Recipies.RecID = RecipeMeasures.RecID "
+            + "JOIN Ingredients ON RecipeMeasures.IngID = Ingredients.IngID "
+            + "WHERE Week.currentDate >= ? AND Week.currentDate <= ? AND Week.UserID = ?";
 
-          int ingId = ingredientIdMap.getOrDefault(ingName, -1);
-          if (ingId == -1) {
-            //The ingredient has not been encountered before, so query the database to get its IngID
-            try (PreparedStatement ingIdStmt = conn.prepareStatement("SELECT IngID FROM "
-                    + "Ingredients WHERE LOWER(name) = LOWER(?)")) {
-              ingIdStmt.setString(1, ingName);
-              ResultSet ingIdRs = ingIdStmt.executeQuery();
-              if (ingIdRs.next()) {
-                ingId = ingIdRs.getInt("IngID");
-                ingredientIdMap.put(ingName, ingId);
-              }
-              ingIdRs.close();
+
+    try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+         PreparedStatement stmt2 = conn.prepareStatement(recipesSql)) {
+      stmt2.setString(1, startDate);
+      stmt2.setString(2, endDate);
+      stmt2.setInt(3, user);
+      ResultSet rs2 = stmt2.executeQuery();
+      while (rs2.next()) {
+        String name = rs2.getString("name");
+        int ingId = rs2.getInt("IngID");
+        int amount = rs2.getInt("amount");
+        String unit = rs2.getString("unit");
+
+        Map<String, Object> ingredientEntry = new HashMap<>();
+        ingredientEntry.put("Name", name);
+        ingredientEntry.put("IngID", ingId);
+        ingredientEntry.put("Amount", amount);
+        ingredientEntry.put("Unit", unit);
+
+        if (weekIngredientsMap.containsKey(ingId)) {
+          // If the ingredient ID exists in the map, retrieve the list and add the new entry to it
+          List<Map<String, Object>> ingredientList = 
+              (List<Map<String, Object>>) weekIngredientsMap.get(ingId);
+          ingredientList.add(ingredientEntry);
+        } else {
+          List<Map<String, Object>> ingredientList = new ArrayList<>();
+          ingredientList.add(ingredientEntry);
+          weekIngredientsMap.put(ingId, ingredientList);
+        }
+      }
+    } catch (SQLException ex) {
+      ex.printStackTrace();
+    }
+
+
+    Map<Integer, Map<String, Object>> ingredientMap = new HashMap<>();
+
+    for (Map.Entry<Integer, List<Map<String, Object>>> weekEntry : weekIngredientsMap.entrySet()) {
+      Integer ingId = weekEntry.getKey();
+      List<Map<String, Object>> weekIngredientList = weekEntry.getValue();
+
+      for (Map<String, Object> weekIngredientEntry : weekIngredientList) {
+        // Check if the ingredient already exists in ingredientMap
+        boolean ingredientExists = false;
+        for (Map.Entry<Integer, Map<String, Object>> ingredientEntry : ingredientMap.entrySet()) {
+          Map<String, Object> ingredient = ingredientEntry.getValue();
+          if (ingredient.get("IngID") instanceof Integer) {
+            int ingredientId = (int) ingredient.get("IngID");
+            if (ingredientId == ingId) {
+              // Add the amount to the existing ingredient entry
+              int weekAmount = (int) ingredient.get("Amount");
+              int amount = (int) weekIngredientEntry.get("Amount");
+              ingredient.put("Amount", weekAmount + amount);
+              ingredientExists = true;
+              break;
             }
           }
-          if (ingId != -1) {
-            // Update the ingredientMap using the IngID instead of the ingredient name
-            Map<String, Integer> unitMap =
-                    ingredientMap.getOrDefault(String.valueOf(ingId), new HashMap<>());
-            int combinedAmount = unitMap.getOrDefault(unit, 0) + amount;
-            unitMap.put(unit, combinedAmount);
-            ingredientMap.put(String.valueOf(ingId), unitMap);
-          } else {
-            Map<String, Integer> unitMap = ingredientMap.getOrDefault(ingName, new HashMap<>());
-            int combinedAmount = unitMap.getOrDefault(unit, 0) + amount;
-            unitMap.put(unit, combinedAmount);
-            ingredientMap.put(ingName, unitMap);
-          }
-
         }
-        recipeRs.close();
-        recipeStmt.close();
+
+        if (!ingredientExists) {
+          // Create a new ingredient entry in ingredientMap
+          Map<String, Object> ingredientEntry = new HashMap<>(weekIngredientEntry);
+          ingredientMap.put(ingId, ingredientEntry);
+        }
       }
-      rs.close();
+    }
 
 
+    // Iterate over the entries in deletedIngredientsMap
+    for (Map.Entry<Integer, Map<Integer, Integer>> deletedEntry : 
+        deletedIngredientsMap.entrySet()) {
+      Map<Integer, Integer> deletedIngredientEntry = deletedEntry.getValue();
 
-      // Print out the shopping list with combined amounts and units for each unique ingredient
-      for (String ingId : ingredientMap.keySet()) {
-        String name1 = "";
+      for (Map.Entry<Integer, Integer> entry : deletedIngredientEntry.entrySet()) {
+        int deletedIngId = entry.getKey();
+        int deletedAmount = entry.getValue();
 
-        try (PreparedStatement ingNameStmt = conn.prepareStatement("SELECT name FROM "
-                + "Ingredients WHERE IngID = ?")) {
-          int ingredientId;
-          try {
-            ingredientId = Integer.parseInt(ingId);
-          } catch (NumberFormatException e) {
-            System.out.println("Invalid IngID value: " + ingId + ", Ingredient Name: ");
+        // Check if ingredientMap contains the same IngID
+        if (ingredientMap.containsKey(deletedIngId)) {
+          Map<String, Object> ingredientEntry = ingredientMap.get(deletedIngId);
+          int weekAmount = (int) ingredientEntry.get("Amount");
 
-            continue; // Skip processing for this ingredient
+          // Subtract the amount from ingredientMap only if it's greater than or equal to 0
+          if (weekAmount > deletedAmount) {
+            ingredientEntry.put("Amount", weekAmount - deletedAmount);
+          } else {
+            // Remove the ingredient from ingredientMap
+            ingredientMap.remove(deletedIngId);
           }
-          ingNameStmt.setInt(1, ingredientId);
+        } else {
+          // Create a new ingredient entry in ingredientMap
+          String deletedName = "Unknown"; // Set a default name
+          int amount = -deletedAmount; // Use negative amount for deleted ingredients
+          String unit = "Unknown"; // Set a default unit
+
+          Map<String, Object> ingredientEntry = new HashMap<>();
+          ingredientEntry.put("Name", deletedName);
+          ingredientEntry.put("IngID", deletedIngId);
+          ingredientEntry.put("Amount", amount);
+          ingredientEntry.put("Unit", unit);
+
+          ingredientMap.put(deletedIngId, ingredientEntry);
+        }
+      }
+    }
+    // Print out the shopping list with combined amounts and units for each unique ingredient
+    try (Connection conn1 = DriverManager.getConnection(DB_URL, USER, PASS)) {
+      // Print out the shopping list with combined amounts and units for each unique ingredient
+      for (Integer ingId : ingredientMap.keySet()) {
+        String name1 = "";
+        try (PreparedStatement ingNameStmt = conn1.prepareStatement(
+            "SELECT name FROM Ingredients WHERE IngID = ?")) {
+          ingNameStmt.setInt(1, ingId);
           ResultSet ingNameRs = ingNameStmt.executeQuery();
           if (ingNameRs.next()) {
             name1 = ingNameRs.getString("name");
@@ -161,19 +219,32 @@ public class ShoppingListWindow extends OuterBoarder {
           ex.printStackTrace();
         }
 
-
         StringBuilder sb = new StringBuilder(name1);
-        sb.append(" ");
+        sb.append(" - ");
         boolean isFirst = true;
-        for (String unit : ingredientMap.get(ingId).keySet()) {
+
+        HashMap<String, Object> ingredientDetails =
+            (HashMap<String, Object>) ingredientMap.get(ingId);
+
+        for (String unit : ingredientDetails.keySet()) {
+          if (unit.equals("Name") || unit.equals("IngID")) {
+            continue; // Skip processing for "Name" and "IngID" keys
+          }
+
+          Object value = ingredientDetails.get(unit);
+
           if (!isFirst) {
-            sb.append(" and ");
+            sb.append(" ");
           }
           isFirst = false;
-          sb.append("(").append(unit).append(") ").append(ingredientMap.get(ingId).get(unit));
+
+          sb.append(value);
         }
+
         String ingredientString = sb.toString();
         shoppingList.add(ingredientString);
+
+
 
         // Create a button for removing the ingredient
         Button removeButton = new Button("Remove");
@@ -181,22 +252,19 @@ public class ShoppingListWindow extends OuterBoarder {
 
         HBox ingredientHbox = new HBox(new Label(ingredientString), removeButton);
         removeButton.setOnAction(e -> {
-
           // Get the ingredient name from the label
           String ingredientName = ((Label) ingredientHbox.getChildren().get(0)).getText();
           // Split the ingredient name based on the '(' character
-          String[] nameParts = ingredientName.split("\\(");
+          String[] nameParts = ingredientName.split("-");
           String ingredientWithoutAmount = nameParts[0].trim();
           // Remove any integers from the ingredient name
           String ingredientWithoutAmountOrNumbers = ingredientWithoutAmount.replaceAll("\\d", "");
-
 
           int testingId = -1;
           try (Connection conn2 = DriverManager.getConnection(DB_URL, USER, PASS);
                PreparedStatement stmt2 = conn2.prepareStatement(
                   "SELECT IngID FROM Ingredients WHERE LOWER(name) = LOWER(?)")) {
             stmt2.setString(1, ingredientWithoutAmountOrNumbers.toLowerCase());
-
             ResultSet rs2 = stmt2.executeQuery();
             if (rs2.next()) {
               testingId = rs2.getInt("IngID");
@@ -206,14 +274,13 @@ public class ShoppingListWindow extends OuterBoarder {
           }
 
           if (testingId == -1) {
-            System.out.println("Could not retrieve IngID for ingredient: "
-                    + ingredientWithoutAmountOrNumbers);
+            System.out.println(
+                "Could not retrieve IngID for ingredient: " + ingredientWithoutAmountOrNumbers);
             return;
           }
 
           String ingredientNameDigitsOnly = ingredientName.replaceAll("\\D", "");
           int amount = Integer.parseInt(ingredientNameDigitsOnly);
-          System.out.println("'" + ingredientWithoutAmountOrNumbers + "'");
 
           // Remove the ingredient from the shopping list
           shoppingList.remove(ingredientString);
@@ -222,10 +289,10 @@ public class ShoppingListWindow extends OuterBoarder {
           ingredientBox.getChildren().remove(ingredientHbox);
 
           // Add the ingredient to the DeletedIngredientsShoppingList table
-          try (Connection conn1 = DriverManager.getConnection(DB_URL, USER, PASS);
-               PreparedStatement stmt1 = conn1.prepareStatement(
-                  "INSERT INTO DeletedIngredientsShoppingList "
-                  + "(UserID, IngID, Amount) VALUES (?, ?, ?)")) {
+          try (Connection conn2 = DriverManager.getConnection(DB_URL, USER, PASS);
+               PreparedStatement stmt1 = conn2.prepareStatement(
+                  "INSERT INTO DeletedIngredientsShoppingList"
+                  + " (UserID, IngID, Amount) VALUES (?, ?, ?)")) {
             stmt1.setInt(1, userId);
             stmt1.setInt(2, testingId);
             stmt1.setInt(3, amount);
@@ -235,19 +302,17 @@ public class ShoppingListWindow extends OuterBoarder {
           }
 
           try {
-            ShoppingListWindow newInstance = new ShoppingListWindow(this.stage, this.user,
+            new ShoppingListWindow(this.stage, this.user,
                 this.isAdmin, this.scene);
           } catch (SQLException e1) {
             e1.printStackTrace();
           }
         });
 
-
         // Display the ingredient with the remove button
-        //HBox ingredientHBox = new HBox(new Label(ingredientString), removeButton);
         ingredientHbox.setAlignment(Pos.CENTER_LEFT);
         ingredientHbox.setSpacing(10);
-        // Add the ingredientHBox to the ingredientBox
+        // Add the ingredientHbox to the ingredientBox
         ingredientBox.getChildren().add(ingredientHbox);
       }
     } catch (SQLException e) {
@@ -265,4 +330,3 @@ public class ShoppingListWindow extends OuterBoarder {
     return this.ingredientBox;
   }
 }
-

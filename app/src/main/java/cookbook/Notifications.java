@@ -36,8 +36,12 @@ public class Notifications extends OuterBoarder {
     ArrayList<GridPane> gridToAdd = new ArrayList<>();
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
-    PreparedStatement stmt = conn.prepareStatement("SELECT DISTINCT Recipies.RecID, Recipies.description, Recipies.name, Recipies.shortdescription, Users.userName, Notification.message, Notification.sentuserid FROM Notification JOIN Recipies "
-      + "ON Recipies.RecID = Notification.RecID JOIN Users ON Users.UserID = Notification.sentUserID WHERE Notification.UserID = " + Integer.toString(this.user));
+    PreparedStatement stmt = conn.prepareStatement(
+        "SELECT DISTINCT Recipies.RecID, Recipies.description, Recipies.name, "
+        + "Recipies.shortdescription, Users.userName, Notification.message, Notification.sentuserid"
+        + " FROM Notification JOIN Recipies "
+        + "ON Recipies.RecID = Notification.RecID JOIN Users ON Users.UserID = "
+        + "Notification.sentUserID WHERE Notification.UserID = " + Integer.toString(this.user));
     ResultSet rs = stmt.executeQuery();
     while (rs.next()) {
       String description = rs.getString("description");

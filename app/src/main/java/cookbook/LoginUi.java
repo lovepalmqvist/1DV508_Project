@@ -7,10 +7,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.VPos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.paint.Color;
@@ -26,6 +26,7 @@ public class LoginUi extends LoggedOutBoarderUi {
   private PasswordField passwordField;
   private GridPane loginPane;
   public Login login;
+  private Label errorMessage;
 
 
   /**
@@ -35,8 +36,11 @@ public class LoginUi extends LoggedOutBoarderUi {
     // create username and password fields
     usernameField = new TextField();
     usernameField.setPromptText("Username");
+    usernameField.getStyleClass().add("custom-search-bar");
     passwordField = new PasswordField();
     passwordField.setPromptText("Password");
+    passwordField.getStyleClass().add("custom-search-bar");
+
 
     GridPane loginPane = new GridPane();
     this.loginPane = loginPane;
@@ -46,17 +50,20 @@ public class LoginUi extends LoggedOutBoarderUi {
     loginPane.setPadding(new Insets(10));
     loginPane.addRow(0, new Label("Username:"), usernameField);
     loginPane.addRow(1, new Label("Password:"), passwordField);
-    loginPane.add(this.login.loginButton(), 1, 2);
+    errorMessage = new Label("Incorrect username or password!");
+    errorMessage.setTextFill(Color.RED);
+    errorMessage.setVisible(false);
+    GridPane.setValignment(errorMessage, VPos.TOP);
+    GridPane.setHalignment(errorMessage, HPos.CENTER);
+    loginPane.add(errorMessage, 1, 4);
 
+    Button knapp = this.login.loginButton();
+    knapp.setTranslateY(-25);
+    loginPane.add(knapp, 2, 1);
+    
     
     pane.setCenter(loginPane);
 
-    // create scene and set it on the stage
-    stage.setTitle("Login");
-
-    stage.setScene(sceneToUse);
-    stage.setFullScreen(true);
-    stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
     stage.show();
   }
 
@@ -64,15 +71,7 @@ public class LoginUi extends LoggedOutBoarderUi {
    * Adds a label if the validateCredentials() for the user input is false.
    */
   public void wrongInput() {
-    // create a label with the error message
-    Label errorMessage = new Label("Incorrect username or password!");
-    errorMessage.setTextFill(Color.RED);
-
-    // add the label to the GridPane at row 3, column 1
-    GridPane.setValignment(errorMessage, VPos.TOP);
-    GridPane.setHalignment(errorMessage, HPos.CENTER);
-    loginPane.add(errorMessage, 1, 4);
-
+    errorMessage.setVisible(true);
     // create a TranslateTransition to shake the label
     TranslateTransition errorMovement = new TranslateTransition(Duration.millis(50), errorMessage);
     errorMovement.setFromX(-10);
@@ -88,6 +87,7 @@ public class LoginUi extends LoggedOutBoarderUi {
    * Temporary method for presentation.
    */
   public void correctInput() {
+    errorMessage.setVisible(false);
     // create a label with the success message
     Label successMessage = new Label("Login successful!");
     successMessage.setTextFill(Color.GREEN);
@@ -127,3 +127,5 @@ public class LoginUi extends LoggedOutBoarderUi {
 
 
 }
+
+
