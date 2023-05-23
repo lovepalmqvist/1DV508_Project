@@ -292,10 +292,18 @@ public class RecipeUi extends OuterBoardUi {
 
       // create a new VBox to hold the message label
       VBox messageBox = new VBox();
-      messageBox.setAlignment(Pos.CENTER);
       messageBox.setPrefSize(350, 50); // set preferred width and height
+
+
       // set max width and height to preferred size
       messageBox.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); 
+
+      scrollPane.setMaxWidth(450);
+      VBox messageAndScroll = new VBox(messageBox, scrollPane);
+      messageAndScroll.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); 
+      //messageAndScroll.setMaxHeight(200);
+      messageAndScroll.setPadding(new Insets(20, 20, 80, 20));
+
 
       // Create a button
       Button addingToDinner = new Button("Add Dinner List");
@@ -655,14 +663,13 @@ public class RecipeUi extends OuterBoardUi {
       text.setAlignment(Pos.CENTER);
       StackPane stacky = new StackPane();
       stacky.setPadding(new Insets(30, 10, 10, 10));
-      scrollPane.setMaxWidth(450);
-      stacky.getChildren().addAll(text, vbox, rightSide, scrollPane, messageBox, descListView);
+      stacky.getChildren().addAll(text, vbox, rightSide, messageAndScroll, descListView);
       StackPane.setAlignment(text, Pos.TOP_CENTER);
       StackPane.setAlignment(hbox, Pos.TOP_RIGHT);
       text.setTranslateY(-400);
       StackPane.setAlignment(vbox, Pos.CENTER_LEFT);
       StackPane.setAlignment(commentSection, Pos.CENTER_RIGHT);
-      StackPane.setAlignment(scrollPane, Pos.BOTTOM_LEFT);
+      StackPane.setAlignment(messageAndScroll, Pos.BOTTOM_LEFT);
 
       // Add the star button to an HBox
       outerPane.setCenter(stacky);
