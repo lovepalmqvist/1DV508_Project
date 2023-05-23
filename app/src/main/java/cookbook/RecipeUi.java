@@ -49,6 +49,7 @@ public class RecipeUi extends OuterBoardUi {
   String selectedMonth;
   String selectedDay;
   String selectedRatingText;
+  String commentText;
 
 
   RecipeUi(Recipe rec) {
@@ -537,13 +538,69 @@ public class RecipeUi extends OuterBoardUi {
       Boolean adminStatus = logicMenu.getAdminStatus();
 
 
-
-
       Comments comments = new Comments(userId, currentStage, currentScene, adminStatus);
       List<String> updatedComments = comments.getCommentsWithUserNames(recId);
       commentListView.getItems().addAll(updatedComments);
 
+      Button removeButton = new Button("Remove comment");
+      Button modifyButton = new Button("Modify comment");
+      removeButton.setVisible(false);
+      modifyButton.setVisible(false);
+      PreparedStatement pstmt = 
+            conn.prepareStatement("select name from Users where UserID = ?");
+      pstmt.setInt(1, userId);
+      ResultSet rs = pstmt.executeQuery();
+      while (rs.next()) {
+        String userName = rs.getString("name");
+      
 
+        commentListView.getSelectionModel().selectedItemProperty().addListener(
+            (observable, oldValue, newValue) -> {
+            // Extract the username and commenttext from the selected comment
+            int commentStartIndex = newValue.indexOf(":") + 2;
+            int ratingStartIndex = newValue.lastIndexOf(":") + 2;
+            commentText = newValue.substring(commentStartIndex, ratingStartIndex - 2);
+            String username = newValue.substring(0, newValue.indexOf(":"));
+            System.out.println(commentText);
+            if (username.equals(userName)) {
+              modifyButton.setVisible(true);
+              removeButton.setVisible(true);
+            } else {
+              modifyButton.setVisible(false);
+              removeButton.setVisible(false);
+            }
+          });
+      }
+
+      modifyButton.setOnAction(event -> {
+        String comment = commentTextArea.getText();
+        try {
+          comments.modifyComment(userId, recId, commentText, comment, selectedRatingText);
+          commentTextArea.clear(); 
+          RecipeUi ui = new RecipeUi(recipe);
+          try {
+            ui.start(recipe.getStage(), recipe.getScene());
+          } catch (HeadlessException | SQLException | IOException j) {
+            j.printStackTrace();
+          }
+        } catch (Exception ex) {
+          ex.printStackTrace();
+        }
+      });
+
+      removeButton.setOnAction(event -> {
+        try {
+          comments.removeComment(userId, recId, commentText);
+          RecipeUi ui = new RecipeUi(recipe);
+          try {
+            ui.start(recipe.getStage(), recipe.getScene());
+          } catch (HeadlessException | SQLException | IOException j) {
+            j.printStackTrace();
+          }
+        } catch (Exception ex) {
+          ex.printStackTrace();
+        }
+      });
 
       
       Button send = new Button("Send");
@@ -580,15 +637,15 @@ public class RecipeUi extends OuterBoardUi {
 
       ratingGroup.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
         if (newValue != null) {
-          // Retrieve the selected rating
           RadioButton selectedRating = (RadioButton) newValue;
           this.selectedRatingText = selectedRating.getText();
-          // You can now save or use the selectedRatingText as needed
-          System.out.println("Selected rating: " + selectedRatingText);
+          System.out.println(selectedRatingText);
         }
       });
     
-      VBox commentBox = new VBox(title, commentTextArea, ratings, send, commentListView);
+      VBox commentBox =
+          new VBox(title, commentTextArea, ratings, send, commentListView, modifyButton,
+            removeButton);
       commentBox.setAlignment(Pos.BOTTOM_RIGHT);
       commentBox.setTranslateY(-170);
 
@@ -627,7 +684,6 @@ public class RecipeUi extends OuterBoardUi {
 
       // Add the star button to an HBox
       outerPane.setCenter(stacky);
-
     }
      
     // Add the title and recipe labels to a border pane
@@ -673,7 +729,6 @@ public class RecipeUi extends OuterBoardUi {
     this.multiplicative = multiplicative;
   }
 
-
   /**
    * Adds the chosen recipe to the chosen date via a function in the Recipe (logic) class.
    */
@@ -682,8 +737,5 @@ public class RecipeUi extends OuterBoardUi {
     Recipe recipe = (Recipe) this.logicMenu;
     Label messageLabel = new Label(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay));
     return messageLabel;
-
-  } 
-
+  }
 }
-

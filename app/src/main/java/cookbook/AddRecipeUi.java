@@ -129,7 +129,7 @@ public class AddRecipeUi extends OuterBoardUi {
     CheckBox filter7 = new CheckBox("Dessert");
     CheckBox filter8 = new CheckBox("Sweets");
 
-    Button addButton = new Button("Add tag(s)");
+    Button addButton = new Button("Add tag(s) to the recipe");
     addButton.getStyleClass().add("button-search");
 
 

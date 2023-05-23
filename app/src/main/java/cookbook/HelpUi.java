@@ -44,7 +44,7 @@ public class HelpUi extends OuterBoardUi {
     textArea.setPrefHeight(450);
     ScrollPane scrollPane = new ScrollPane(textArea);
     scrollPane.setFitToWidth(true);
-    scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
+    scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
     scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
 
