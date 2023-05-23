@@ -25,7 +25,6 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 
-
 /**
  * Class for the adding of recipe.
  */
@@ -192,19 +191,13 @@ public class AddRecipeUi extends OuterBoardUi {
         } else {
           if (this.logicMenu instanceof AddRecipe) {
             AddRecipe recipe = (AddRecipe) this.logicMenu;
-            recipe.createRecipe(name, shortDesc, ingred, desc, ingredientRows, selectedFilters);
-            grid.getChildren().clear();
-            Label successLabel = new Label("");
-            successLabel.setTextFill(Color.GREEN);
-            grid.add(successLabel, 2, 6);
-            successLabel.setText("Recipe added successfully");
-            FadeTransition successFade = new FadeTransition(Duration.millis(2000), successLabel);
-            successFade.setFromValue(1.0);
-            successFade.setToValue(0.0);
-
-            // play the animation
-            successFade.play();
-            this.displayState(stage, scene, outerPane);
+            if (recipe.checkName(name)) {
+              nameExists();
+            } else {
+              recipe.createRecipe(name, shortDesc, ingred, desc, ingredientRows, selectedFilters);
+              grid.getChildren().clear();
+              this.displayState(stage, scene, outerPane);
+            }
           } else {
             Label notSuccessLabel = new Label("");
             notSuccessLabel.setTextFill(Color.RED);
@@ -223,6 +216,22 @@ public class AddRecipeUi extends OuterBoardUi {
   }
 
   /**
+   * Displays a success message if recipe is added successfully.
+   */
+  public void success() {
+    Label successLabel = new Label("");
+    successLabel.setTextFill(Color.GREEN);
+    grid.add(successLabel, 2, 6);
+    successLabel.setText("Recipe added successfully");
+    FadeTransition successFade = new FadeTransition(Duration.millis(2000), successLabel);
+    successFade.setFromValue(1.0);
+    successFade.setToValue(0.0);
+
+    // play the animation
+    successFade.play();
+  }
+
+  /**
    * Displays an error message if someone is trying to add an empty recipe.
    */
   public void emptyValues() {
@@ -230,6 +239,22 @@ public class AddRecipeUi extends OuterBoardUi {
     notSuccessLabel.setTextFill(Color.RED);
     grid.add(notSuccessLabel, 2, 6);
     notSuccessLabel.setText("You can not add an empty recipe");
+    FadeTransition notSuccessFade = new FadeTransition(Duration.millis(2000), notSuccessLabel);
+    notSuccessFade.setFromValue(1.0);
+    notSuccessFade.setToValue(0.0);
+
+    // play the animation
+    notSuccessFade.play();
+  }
+
+  /**
+   * Displays an error message if name matches with one in the database.
+   */
+  public void nameExists() {
+    Label notSuccessLabel = new Label("");
+    notSuccessLabel.setTextFill(Color.RED);
+    grid.add(notSuccessLabel, 2, 6);
+    notSuccessLabel.setText("A recipe with this name already exists");
     FadeTransition notSuccessFade = new FadeTransition(Duration.millis(2000), notSuccessLabel);
     notSuccessFade.setFromValue(1.0);
     notSuccessFade.setToValue(0.0);
