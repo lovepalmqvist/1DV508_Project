@@ -41,6 +41,7 @@ public class UserManager extends OuterBoarder {
   */
   public void listUsers(GridPane pane) {
     pane.getChildren().clear();
+    String labelStyle = "-fx-font-family: Arial; -fx-font-size: 20px;";
     try {      
       Button createNewUser = new Button("Create new user");
       createNewUser.getStyleClass().add("button-search");
@@ -59,7 +60,10 @@ public class UserManager extends OuterBoarder {
                       + "-fx-font-weight: bold;" 
                       + "-fx-padding: 5px 10px;";
       modifyButtonUser.setStyle(colorGreen);
-      pane.addRow(1, new Label("You:"), modifyButtonUser);
+      Label yourUser = new Label("You:");
+      yourUser.setStyle(labelStyle);
+
+      pane.addRow(1, yourUser, modifyButtonUser);
       modifyButtonUser.setOnAction(e -> {
         try {
           modifyUser(this.currentUser, pane);
@@ -95,8 +99,9 @@ public class UserManager extends OuterBoarder {
           deleteButton.getStyleClass().add("button-search");
 
           deleteButton.setStyle(color);
-
-          innerPane.addRow(i, new Label(rs.getString("userName")), modifyButton, deleteButton);
+          Label users = new Label(rs.getString("userName"));
+          users.setStyle(labelStyle);
+          innerPane.addRow(i, users, modifyButton, deleteButton);
           i++;
           int userId = rs.getInt("userID");
           modifyButton.setOnAction(e -> {
