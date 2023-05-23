@@ -69,6 +69,7 @@ public class AddRecipe extends OuterBoarder {
         for (HBox ingredientRow : ingredientRows) {
           TextField ingredientNameField = (TextField) ingredientRow.getChildren().get(1);
           TextField ingredientQuantityField = (TextField) ingredientRow.getChildren().get(2);
+          //TODO: Fix plz
           ChoiceBox<String> unitChoiceBox = (ChoiceBox<String>) ingredientRow.getChildren().get(3);
 
           String ingredientName = ingredientNameField.getText();
