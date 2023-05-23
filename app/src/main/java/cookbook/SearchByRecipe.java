@@ -268,7 +268,4 @@ public class SearchByRecipe extends OuterBoarder {
     // Ingredient is not found in the recipe
     return false;
   }
-
-
 }
-

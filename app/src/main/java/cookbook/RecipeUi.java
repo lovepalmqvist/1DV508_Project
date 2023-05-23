@@ -48,6 +48,7 @@ public class RecipeUi extends OuterBoardUi {
   String selectedYear;
   String selectedMonth;
   String selectedDay;
+  String selectedRatingText;
 
 
   RecipeUi(Recipe rec) {
@@ -521,7 +522,6 @@ public class RecipeUi extends OuterBoardUi {
       Label title = new Label("Comments");
       title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-padding: 10px;");
       title.setAlignment(Pos.CENTER_RIGHT);
-    
 
       
       TextArea commentTextArea = new TextArea();
@@ -536,6 +536,9 @@ public class RecipeUi extends OuterBoardUi {
       Integer recId = recipe.getRecId(); 
       Boolean adminStatus = logicMenu.getAdminStatus();
 
+
+
+
       Comments comments = new Comments(userId, currentStage, currentScene, adminStatus);
       List<String> updatedComments = comments.getCommentsWithUserNames(recId);
       commentListView.getItems().addAll(updatedComments);
@@ -545,28 +548,49 @@ public class RecipeUi extends OuterBoardUi {
       
       Button send = new Button("Send");
       send.setOnAction(e -> {
-          String comment = commentTextArea.getText();
-          // Create an instance of the Comments class
+        String comment = commentTextArea.getText();
+        // Create an instance of the Comments class
+        try {
+          comments.saveComment(userId, recId, comment, selectedRatingText);
+          commentTextArea.clear();
+          RecipeUi ui = new RecipeUi(recipe);
           try {
-              comments.saveComment(userId, recId, comment);
-              commentTextArea.clear();
-              RecipeUi ui = new RecipeUi(recipe);
-              try {
-                ui.start(recipe.getStage(), recipe.getScene());
-              } catch (HeadlessException | SQLException | IOException j) {
-                j.printStackTrace();
-              }
-              
-              
-          } catch (Exception ex) {
-              ex.printStackTrace();
-
+            ui.start(recipe.getStage(), recipe.getScene());
+          } catch (HeadlessException | SQLException | IOException j) {
+            j.printStackTrace();
           }
+        } catch (Exception ex) {
+          ex.printStackTrace();
+        }
+      });
+
+      ToggleGroup ratingGroup = new ToggleGroup();
+      RadioButton rating1 = new RadioButton("1");
+      rating1.setToggleGroup(ratingGroup);
+      RadioButton rating2 = new RadioButton("2");
+      rating2.setToggleGroup(ratingGroup);
+      RadioButton rating3 = new RadioButton("3");
+      rating3.setToggleGroup(ratingGroup);
+      RadioButton rating4 = new RadioButton("4");
+      rating4.setToggleGroup(ratingGroup);
+      RadioButton rating5 = new RadioButton("5");
+      rating5.setToggleGroup(ratingGroup);
+      Label ratinginstruction = new Label("Enter a rating!");
+      HBox ratings = new HBox(ratinginstruction, rating1, rating2, rating3, rating4, rating5);
+
+      ratingGroup.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
+        if (newValue != null) {
+          // Retrieve the selected rating
+          RadioButton selectedRating = (RadioButton) newValue;
+          this.selectedRatingText = selectedRating.getText();
+          // You can now save or use the selectedRatingText as needed
+          System.out.println("Selected rating: " + selectedRatingText);
+        }
       });
     
-      VBox commentBox = new VBox(title, commentTextArea, send, commentListView);
+      VBox commentBox = new VBox(title, commentTextArea, ratings, send, commentListView);
       commentBox.setAlignment(Pos.BOTTOM_RIGHT);
-      commentBox.setTranslateY(-190);
+      commentBox.setTranslateY(-170);
 
       title.setStyle("-fx-font-size: 40px; -fx-font-weight: bold; -fx-padding: 10;");
       title.setAlignment(Pos.CENTER);
