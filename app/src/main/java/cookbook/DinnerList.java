@@ -133,8 +133,6 @@ public class DinnerList extends OuterBoarder {
 
   private HBox buttonBox;
 
-  private Label nameWithHyper;
-
   private List<Map<String, List<String>>> list;
 
   /**
@@ -223,7 +221,6 @@ public class DinnerList extends OuterBoarder {
 
                     String shortDescrip = result.get(0)[3];
 
-                    String creat = result.get(0)[4];
                     int creator = Integer.parseInt(recidString);
 
                     System.out.println(recidString);

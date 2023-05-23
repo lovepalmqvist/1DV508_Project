@@ -341,7 +341,7 @@ public class Recipe extends OuterBoarder {
   }
 
   /**
-   * .
+   * Get ingredient information
    */
 
   public ArrayList<String> getIngridientInformation() throws SQLException {
