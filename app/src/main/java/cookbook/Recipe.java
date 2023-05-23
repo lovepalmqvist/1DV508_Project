@@ -30,15 +30,17 @@ public class Recipe extends OuterBoarder {
   private String name;
   private boolean favoriteStatus;
   private String shortDesc;
+  private Integer creator;
 
   Recipe(int recId2, String desc, String name,
-      String shortDesc, Integer user, 
+      String shortDesc, Integer user, Integer theCreator, 
       Stage stage, boolean admin, Scene sceneToUse) throws SQLException {
     super(user, stage, sceneToUse, admin);
     this.recId = recId2;
     this.description = desc;
     this.name = name;
     this.shortDesc = shortDesc;
+    this.creator = theCreator;
     this.favoriteStatus = favoriteQuery();
   }
 
@@ -205,6 +207,7 @@ public class Recipe extends OuterBoarder {
     remove.setOnAction(e -> {
       try {
         removeFromNotifications(sentUserId);
+        System.out.println("YOLOLOLOLOLOLOLOLOLOLO");
         Notifications notify = new Notifications(this.user, this.stage, this.scene, this.isAdmin);
         notify.startUi();
       } catch (Exception e1) {
@@ -223,8 +226,6 @@ public class Recipe extends OuterBoarder {
     grid.add(userNotice, 1, 0);    
     grid.add(comment, 2, 0);    
     grid.add(remove, 3, 0);    
-
-
     return grid;
   }
 
@@ -234,6 +235,10 @@ public class Recipe extends OuterBoarder {
   public void removeFromNotifications(Integer sentUserId) throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
+    System.out.println(this.user);
+    System.out.println(this.recId);
+    System.out.println(sentUserId);
+
     PreparedStatement pstmt = 
         conn.prepareStatement(
           "DELETE FROM Notification WHERE userID = ? AND recID = ? and sentUserID = ?");
@@ -242,7 +247,6 @@ public class Recipe extends OuterBoarder {
     pstmt.setInt(3, sentUserId);
 
     pstmt.executeUpdate();
-    this.favoriteStatus = false;
   }
 
 
@@ -337,7 +341,7 @@ public class Recipe extends OuterBoarder {
   }
 
   /**
-   * .
+   * Get ingredient information
    */
 
   public ArrayList<String> getIngridientInformation() throws SQLException {
@@ -361,7 +365,7 @@ public class Recipe extends OuterBoarder {
   }
 
   /**
-   * .
+   * Makes a hyperlink to recipe and a tooltip to said recipe.
    */
   
   public Label getNameLabelWithHyperlink() {
@@ -523,5 +527,16 @@ public class Recipe extends OuterBoarder {
       e.printStackTrace();
     }
     return "Recipe seems to not have been added successfully.";
+  }
+
+
+  /**
+   * Checks if the current user is the creator of the recipe.
+   */
+  public boolean isCreator() {
+    if (creator == recId) {
+      return true;
+    } 
+    return false;
   }
 }

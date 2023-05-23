@@ -94,7 +94,6 @@ public class Comments extends OuterBoarder {
       e.printStackTrace();
       // Handle any database errors
     }
-
     return commentsWithUserNames;
   }
 

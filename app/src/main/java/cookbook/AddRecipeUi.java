@@ -7,12 +7,14 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import javafx.animation.FadeTransition;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
@@ -21,6 +23,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 
 /**
@@ -28,9 +31,13 @@ import javafx.stage.Stage;
  */
 public class AddRecipeUi extends OuterBoardUi {
 
+  GridPane grid;
+  ScrollPane scroll;
+
   AddRecipeUi(OuterBoarder outer) {
     super(outer);
-
+    grid = new GridPane();
+    scroll = new ScrollPane(grid);
   }
 
   @Override
@@ -41,23 +48,16 @@ public class AddRecipeUi extends OuterBoardUi {
     root.setPadding(new Insets(5));
     stage.setTitle("Add Recipe");
 
-
-    GridPane grid = new GridPane();
     grid.setPadding(new Insets(10, 10, 10, 10));
     grid.setVgap(5);
     grid.setHgap(5);
-
-    // Added recipe message
-    Label successLabel = new Label("");
-    successLabel.setTextFill(Color.GREEN);
-    grid.add(successLabel, 1, 4);
 
     // Recipe name
     Label nameLabel = new Label("Recipe name:");
     grid.add(nameLabel, 0, 0);
     //root.setSpacing(20);
     TextField nameField = new TextField();
-    nameField.getStyleClass().add("custom-search-bar");
+    nameField.getStyleClass().add("ios-field");
     grid.add(nameField, 1, 0);
     //root.setSpacing(10);
 
@@ -66,7 +66,7 @@ public class AddRecipeUi extends OuterBoardUi {
     Label shortDescLabel = new Label("Short Description:");
     grid.add(shortDescLabel, 0, 1);
     TextField shortDescField = new TextField();
-    shortDescField.getStyleClass().add("custom-search-bar");
+    shortDescField.getStyleClass().add("ios-field");
     grid.add(shortDescField, 1, 1);
 
     // Ingredients
@@ -83,6 +83,7 @@ public class AddRecipeUi extends OuterBoardUi {
     addIngredientBtn.setOnAction(e -> {
       // Units dropdown box
       ChoiceBox<String> unitChoiceBox = new ChoiceBox<>();
+      unitChoiceBox.getStyleClass().add("button-search");
       unitChoiceBox.getItems().addAll("ml", "g", "pinch/s", "piece/s");
       unitChoiceBox.setValue("unit/s");
 
@@ -97,8 +98,9 @@ public class AddRecipeUi extends OuterBoardUi {
 
       TextField ingredientNameField = new TextField();
       TextField ingredientQuantityField = new TextField();
-      ingredientNameField.getStyleClass().add("custom-search-bar");
-      ingredientQuantityField.getStyleClass().add("custom-search-bar");
+      ingredientNameField.getStyleClass().add("ios-field");
+      ingredientQuantityField.getStyleClass().add("ios-field");
+
 
       ingredientRow.getChildren().addAll(removeIngredientBtn, ingredientNameField, 
           ingredientQuantityField, unitChoiceBox);
@@ -116,9 +118,13 @@ public class AddRecipeUi extends OuterBoardUi {
 
     // Detailed description
     Label descLabel = new Label("Detailed Description:");
+    descLabel.getStyleClass().add("ios-field");
+
     grid.add(descLabel, 0, 3);
     TextArea descArea = new TextArea();
+    
     grid.add(descArea, 1, 3);
+    
 
     CheckBox filter1 = new CheckBox("Vegetarian");
     CheckBox filter2 = new CheckBox("Vegan");
@@ -181,24 +187,82 @@ public class AddRecipeUi extends OuterBoardUi {
       try {
         String name = nameField.getText();
         String shortDesc = shortDescField.getText();
-        String ingredients = ingredientsLabel.getText();
+        String ingred = ingredientsLabel.getText();
         String desc = descArea.getText();
-        if (this.logicMenu instanceof AddRecipe) {
-          AddRecipe recipe = (AddRecipe) this.logicMenu;
-          recipe.createRecipe(name, shortDesc, ingredients, desc, ingredientRows, selectedFilters);
-          successLabel.setText("Recipe added successfully");
+        if (name.isEmpty() || shortDesc.isEmpty() || ingred.isEmpty() || desc.isEmpty()) {
+          emptyValues();
         } else {
-          successLabel.setText("Something went wrong, please try again.");
+          if (this.logicMenu instanceof AddRecipe) {
+            AddRecipe recipe = (AddRecipe) this.logicMenu;
+            if (recipe.checkName(name)) {
+              nameExists();
+            } else {
+              recipe.createRecipe(name, shortDesc, ingred, desc, ingredientRows, selectedFilters);
+              grid.getChildren().clear();
+              this.displayState(stage, scene, outerPane);
+            }
+          } else {
+            Label notSuccessLabel = new Label("");
+            notSuccessLabel.setTextFill(Color.RED);
+            grid.add(notSuccessLabel, 2, 6);
+            notSuccessLabel.setText("Something went wrong, please try again.");
+          }
         }
       } catch (Exception e1) {
         e1.printStackTrace();
       }
     });
-    outerPane.setCenter(grid);
+    outerPane.setCenter(scroll);
     stage.setScene(scene);
     stage.setFullScreen(true);
     stage.show();
-    
   }
-  
+
+  /**
+   * Displays a success message if recipe is added successfully.
+   */
+  public void success() {
+    Label successLabel = new Label("");
+    successLabel.setTextFill(Color.GREEN);
+    grid.add(successLabel, 2, 6);
+    successLabel.setText("Recipe added successfully");
+    FadeTransition successFade = new FadeTransition(Duration.millis(2000), successLabel);
+    successFade.setFromValue(1.0);
+    successFade.setToValue(0.0);
+
+    // play the animation
+    successFade.play();
+  }
+
+  /**
+   * Displays an error message if someone is trying to add an empty recipe.
+   */
+  public void emptyValues() {
+    Label notSuccessLabel = new Label("");
+    notSuccessLabel.setTextFill(Color.RED);
+    grid.add(notSuccessLabel, 2, 6);
+    notSuccessLabel.setText("You can not add an empty recipe");
+    FadeTransition notSuccessFade = new FadeTransition(Duration.millis(2000), notSuccessLabel);
+    notSuccessFade.setFromValue(1.0);
+    notSuccessFade.setToValue(0.0);
+
+    // play the animation
+    notSuccessFade.play();
+  }
+
+  /**
+   * Displays an error message if name matches with one in the database.
+   */
+  public void nameExists() {
+    Label notSuccessLabel = new Label("");
+    notSuccessLabel.setTextFill(Color.RED);
+    grid.add(notSuccessLabel, 2, 6);
+    notSuccessLabel.setText("A recipe with this name already exists");
+    FadeTransition notSuccessFade = new FadeTransition(Duration.millis(2000), notSuccessLabel);
+    notSuccessFade.setFromValue(1.0);
+    notSuccessFade.setToValue(0.0);
+
+    // play the animation
+    notSuccessFade.play();
+  }
 }
