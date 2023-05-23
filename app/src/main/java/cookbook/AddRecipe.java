@@ -41,85 +41,83 @@ public class AddRecipe extends OuterBoarder {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
 
-    if (checkName(name)) {
-      ui.nameExists();
-    } else {
+   
       
-      // Create the SQL insert statement for the recipe
-      String recipeSql = "INSERT INTO Recipies ("
-          + "name, shortdescription, description) VALUES (?, ?, ?)";
+    // Create the SQL insert statement for the recipe
+    String recipeSql = "INSERT INTO Recipies ("
+        + "name, shortdescription, description) VALUES (?, ?, ?)";
 
-      // Create a prepared statement with the SQL insert statement
-      PreparedStatement recipeStmt = 
-          conn.prepareStatement(recipeSql, Statement.RETURN_GENERATED_KEYS);
-      recipeStmt.setString(1, name);
-      recipeStmt.setString(2, shortDesc);
-      recipeStmt.setString(3, desc);
-      int affectedRows = recipeStmt.executeUpdate();
+    // Create a prepared statement with the SQL insert statement
+    PreparedStatement recipeStmt = 
+        conn.prepareStatement(recipeSql, Statement.RETURN_GENERATED_KEYS);
+    recipeStmt.setString(1, name);
+    recipeStmt.setString(2, shortDesc);
+    recipeStmt.setString(3, desc);
+    int affectedRows = recipeStmt.executeUpdate();
 
-      if (affectedRows == 0) {
-        throw new SQLException("Creating recipe failed, no rows affected.");
-      }
+    if (affectedRows == 0) {
+      throw new SQLException("Creating recipe failed, no rows affected.");
+    }
 
-      // Get the recipe ID of the newly inserted recipe
-      int recipeId = 0;
-      try (ResultSet generatedKeys = recipeStmt.getGeneratedKeys()) {
-        if (generatedKeys.next()) {
-          recipeId = generatedKeys.getInt(1);
+    // Get the recipe ID of the newly inserted recipe
+    int recipeId = 0;
+    try (ResultSet generatedKeys = recipeStmt.getGeneratedKeys()) {
+      if (generatedKeys.next()) {
+        recipeId = generatedKeys.getInt(1);
 
-          // Insert each ingredient and quantity into the database
-          for (HBox ingredientRow : ingredientRows) {
-            TextField ingredientNameField = (TextField) ingredientRow.getChildren().get(1);
-            TextField ingredientQuantityField = (TextField) ingredientRow.getChildren().get(2);
-            //TODO: Fix plz
-            ChoiceBox<String> unitChoiceBox = (ChoiceBox<String>) ingredientRow.getChildren().get(3);
+        // Insert each ingredient and quantity into the database
+        for (HBox ingredientRow : ingredientRows) {
+          TextField ingredientNameField = (TextField) ingredientRow.getChildren().get(1);
+          TextField ingredientQuantityField = (TextField) ingredientRow.getChildren().get(2);
+          //TODO: Fix plz
+          ChoiceBox<String> unitChoiceBox = (ChoiceBox<String>) ingredientRow.getChildren().get(3);
 
-            String ingredientName = ingredientNameField.getText();
-            String ingredientQuantity = ingredientQuantityField.getText();
-            String unit = unitChoiceBox.getValue();
+          String ingredientName = ingredientNameField.getText();
+          String ingredientQuantity = ingredientQuantityField.getText();
+          String unit = unitChoiceBox.getValue();
 
-            // Create the SQL insert statement for the ingredient
-            String ingredientSql = "INSERT INTO Ingredients (name) VALUES (?)";
+          // Create the SQL insert statement for the ingredient
+          String ingredientSql = "INSERT INTO Ingredients (name) VALUES (?)";
 
 
-            // Create a prepared statement with the SQL insert statement for the ingredient
-            PreparedStatement ingredientStmt = 
-                conn.prepareStatement(ingredientSql, Statement.RETURN_GENERATED_KEYS);
-            // Makes the ingredient name lowercase.
-            ingredientStmt.setString(1, ingredientName.toLowerCase());
+          // Create a prepared statement with the SQL insert statement for the ingredient
+          PreparedStatement ingredientStmt = 
+              conn.prepareStatement(ingredientSql, Statement.RETURN_GENERATED_KEYS);
+          // Makes the ingredient name lowercase.
+          ingredientStmt.setString(1, ingredientName.toLowerCase());
 
-            // Execute the prepared statement for the ingredient
-            int ingredientAffectedRows = ingredientStmt.executeUpdate();
+          // Execute the prepared statement for the ingredient
+          int ingredientAffectedRows = ingredientStmt.executeUpdate();
 
-            if (ingredientAffectedRows == 0) {
-              throw new SQLException("Creating ingredient failed, no rows affected.");
+          if (ingredientAffectedRows == 0) {
+            throw new SQLException("Creating ingredient failed, no rows affected.");
+          }
+
+          // Get the ingredient ID of the newly inserted ingredient
+          try (ResultSet generatedKeys2 = ingredientStmt.getGeneratedKeys()) {
+            if (generatedKeys2.next()) {
+              int ingredientId = generatedKeys2.getInt(1);
+
+              // Create the SQL insert statement for the recipe ingredient
+              String recipeIngredientSql = "INSERT INTO RecipeMeasures "
+                  + "(RecID, IngID, Amount, Unit) VALUES (?, ?, ?, ?)";
+
+              // Create a prepared statement with the SQL insert statement for the recipe ingredie
+              //nt
+              PreparedStatement recipeIngredientStmt = conn.prepareStatement(recipeIngredientSql);
+              recipeIngredientStmt.setInt(1, recipeId);
+              recipeIngredientStmt.setInt(2, ingredientId);
+              recipeIngredientStmt.setString(3, ingredientQuantity);
+              recipeIngredientStmt.setString(4, unit);
+
+
+              // Execute the prepared statement for the recipe ingredient
+              recipeIngredientStmt.execute();
+              recipeIngredientStmt.closeOnCompletion();
+            } else {
+              throw new SQLException("Creating ingredient failed, no ID obtained.");
             }
-
-            // Get the ingredient ID of the newly inserted ingredient
-            try (ResultSet generatedKeys2 = ingredientStmt.getGeneratedKeys()) {
-              if (generatedKeys2.next()) {
-                int ingredientId = generatedKeys2.getInt(1);
-
-                // Create the SQL insert statement for the recipe ingredient
-                String recipeIngredientSql = "INSERT INTO RecipeMeasures "
-                    + "(RecID, IngID, Amount, Unit) VALUES (?, ?, ?, ?)";
-
-                // Create a prepared statement with the SQL insert statement for the recipe ingredie
-                //nt
-                PreparedStatement recipeIngredientStmt = conn.prepareStatement(recipeIngredientSql);
-                recipeIngredientStmt.setInt(1, recipeId);
-                recipeIngredientStmt.setInt(2, ingredientId);
-                recipeIngredientStmt.setString(3, ingredientQuantity);
-                recipeIngredientStmt.setString(4, unit);
-
-
-                // Execute the prepared statement for the recipe ingredient
-                recipeIngredientStmt.execute();
-                recipeIngredientStmt.closeOnCompletion();
-              } else {
-                throw new SQLException("Creating ingredient failed, no ID obtained.");
-              }
-            }
+            
           }
 
         }
