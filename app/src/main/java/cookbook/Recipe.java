@@ -235,9 +235,6 @@ public class Recipe extends OuterBoarder {
   public void removeFromNotifications(Integer sentUserId) throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
-    System.out.println(this.user);
-    System.out.println(this.recId);
-    System.out.println(sentUserId);
 
     PreparedStatement pstmt = 
         conn.prepareStatement(
@@ -248,6 +245,85 @@ public class Recipe extends OuterBoarder {
 
     pstmt.executeUpdate();
   }
+
+  public void deleteSelf() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    removeComments();
+    deleteTags();
+    deleteIngredients();
+    deleteShopping();
+    deleteFavorites();
+    deleteNotifications();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Recipies WHERE creatorID = ? AND recID = ?");
+    pstmt.setInt(1, this.user);
+    pstmt.setInt(2, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  private void removeComments() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Ratings_comments WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  public void deleteIngredients() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM RecipeMeasures WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  public void deleteTags() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM RecipeTags WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+
+  }
+
+  private void deleteShopping() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM ShoppingList WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  private void deleteNotifications() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Notification WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  private void deleteFavorites() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Favorites WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
 
 
   /**
@@ -534,7 +610,7 @@ public class Recipe extends OuterBoarder {
    * Checks if the current user is the creator of the recipe.
    */
   public boolean isCreator() {
-    if (creator == recId) {
+    if (creator == user) {
       return true;
     } 
     return false;

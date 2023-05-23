@@ -215,7 +215,6 @@ public class SearchByRecipe extends OuterBoarder {
 
   public List<Recipe> getTagMatches(String input) {
     List<Recipe> list = new ArrayList<>();
-    Integer ka = 0;
     try {
       // establish a connection to the database
       DatabaseManager database = DatabaseManager.getInstance();

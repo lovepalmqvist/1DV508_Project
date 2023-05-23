@@ -326,8 +326,11 @@ public class RecipeUi extends OuterBoardUi {
             
       Button editRecipeButton = new Button("Edit");
       editRecipeButton.getStyleClass().add("button-search");
+      Button delete = new Button("Delete");
+      delete.getStyleClass().add("button-search");
       editRecipeButton.setOnAction(ev -> {
         AddRecipe recp = new AddRecipe(logicMenu.getUser(), logicMenu.getStage(), logicMenu.getScene(), logicMenu.getAdminStatus());
+        recp.setValues(recipe.getName(), recipe.getDescription(), recipe.getShortDescription(), recipe.getRecId(), recipe);
         try {
           recp.initiateUi();
         } catch (HeadlessException | SQLException | IOException e1) {
@@ -335,10 +338,20 @@ public class RecipeUi extends OuterBoardUi {
           e1.printStackTrace();
         }
       });
+      delete.setOnAction(ev -> {
+        try {
+          recipe.deleteSelf();
+        } catch (SQLException e1) {
+          // TODO Auto-generated catch block
+          e1.printStackTrace();
+        }
+        logicMenu.goToBrowse();
+      });
 
       HBox hbox = new HBox(starButton, notify, amount);
       if (recipe.isCreator()) {
         hbox.getChildren().add(editRecipeButton);
+        hbox.getChildren().add(delete);
       }
 
 

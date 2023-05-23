@@ -216,6 +216,82 @@ public class AddRecipeUi extends OuterBoardUi {
         e1.printStackTrace();
       }
     });
+    if (this.logicMenu instanceof AddRecipe) {
+      AddRecipe addRecipe = (AddRecipe) this.logicMenu;
+      if (addRecipe.getName() != "") {
+        nameField.setText(addRecipe.getName());
+        shortDescField.setText(addRecipe.getShortDesc());
+        descArea.setText(addRecipe.getDesc());
+        for (int i = 0; i < addRecipe.getTags().size(); i++){
+          if (addRecipe.getTags().get(i).equals("Vegetarian")) {
+            filter1.setSelected(true);
+          } else if (addRecipe.getTags().get(i).equals("Vegan")) {
+            filter2.setSelected(true);
+          } else if (addRecipe.getTags().get(i).equals("Lactose free")) {
+            filter3.setSelected(true);
+          } else if (addRecipe.getTags().get(i).equals("Gluten free")) {
+            filter4.setSelected(true);
+          } else if (addRecipe.getTags().get(i).equals("Starter")) {
+            filter5.setSelected(true);
+          } else if (addRecipe.getTags().get(i).equals("Main course")) {
+            filter6.setSelected(true);
+          } else if (addRecipe.getTags().get(i).equals("Dessert")) {
+            filter7.setSelected(true);
+          } else if (addRecipe.getTags().get(i).equals("Sweets")) {
+            filter8.setSelected(true);
+          }
+
+          
+        }
+
+        List<String> ing = addRecipe.getIngs();
+        if (ing != null) {
+          int total = ing.size() / 3;
+
+          for (int i = 0; i < total; i++) {
+            System.out.println("asdasdsadsadasdsadsadkjjjjjjjjjjoidsnmgiouashodsiufghasdoiufhasd");
+            System.out.println("Ingrridients");
+
+
+            ChoiceBox<String> unitChoiceBox = new ChoiceBox<>();
+            unitChoiceBox.getStyleClass().add("button-search");
+            unitChoiceBox.getItems().addAll("ml", "g", "pinch/s", "piece/s");
+            unitChoiceBox.setValue("unit/s");
+
+            Button removeIngredientBtn = new Button("Remove");
+            removeIngredientBtn.getStyleClass().add("button-search");
+            HBox ingredientRow = new HBox(10);
+
+            removeIngredientBtn.setOnAction(event -> {
+              ingredientsVbox.getChildren().remove(ingredientRow);
+              ingredientRows.remove(ingredientRow);
+            });
+
+            TextField ingredientNameField = new TextField();
+            TextField ingredientQuantityField = new TextField();
+            ingredientNameField.getStyleClass().add("ios-field");
+            ingredientQuantityField.getStyleClass().add("ios-field");
+
+            ingredientQuantityField.setText(ing.get(i*3));
+            unitChoiceBox.setValue(ing.get(3*i+1));
+            ingredientNameField.setText(ing.get(3*i+2));
+
+
+
+            ingredientRow.getChildren().addAll(removeIngredientBtn, ingredientNameField, 
+                ingredientQuantityField, unitChoiceBox);
+
+            ingredientRows.add(ingredientRow);
+            ingredientsVbox.getChildren().add(ingredientRow);
+        }
+
+        }
+        
+
+      }
+      
+    }
+
     outerPane.setCenter(grid);
     stage.setScene(scene);
     stage.setFullScreen(true);
@@ -237,4 +313,19 @@ public class AddRecipeUi extends OuterBoardUi {
     // play the animation
     notSuccessFade.play();
   }
+
+  public void success() {
+    Label successLabel = new Label("");
+    successLabel.setTextFill(Color.GREEN);
+    grid.add(successLabel, 2, 6);
+    successLabel.setText("Recipe added successfully");
+    FadeTransition successFade = new FadeTransition(Duration.millis(2000), successLabel);
+    successFade.setFromValue(1.0);
+    successFade.setToValue(0.0);
+
+    // play the animation
+    successFade.play();
+  }
+
+
 }
