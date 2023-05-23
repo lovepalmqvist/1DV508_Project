@@ -43,13 +43,7 @@ public class Comments extends OuterBoarder {
       statement.setInt(1, userId);
       statement.setInt(2, recipeId);
       statement.setString(3, comment);
-      // Set the parameter values
-      statement.setInt(1, userId);
-      statement.setInt(2, recipeId);
-      statement.setString(3, comment);
 
-      // Execute the query
-      statement.executeUpdate();
       // Execute the query
       statement.executeUpdate();
 
