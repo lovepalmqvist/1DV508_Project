@@ -11,11 +11,13 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+
 
 /**
  * The ui for the main menu.
@@ -34,7 +36,6 @@ public class SearchUi extends OuterBoardUi {
     String cssFile = getClass().getResource("style.css").toExternalForm();
     outerPane.getStylesheets().add(cssFile);
 
-    Label searchLabel = new Label("What do you want to eat?:");
     TextField searchField = new TextField();
     searchField.getStyleClass().add("custom-search-bar");
     CheckBox filter1 = new CheckBox("Vegetarian");
@@ -53,7 +54,7 @@ public class SearchUi extends OuterBoardUi {
     filter6.getStyleClass().add("check-box");
     filter7.getStyleClass().add("check-box");
     filter8.getStyleClass().add("check-box");
-
+    Label searchLabel = new Label("What do you want to eat?:");
     ArrayList<TextField> searches = new ArrayList<>();
 
     searches.add(searchField);
@@ -91,7 +92,6 @@ public class SearchUi extends OuterBoardUi {
         queries.add(search.getText());
       }
 
-      String query = searchField.getText();
       try {
         List<String> selectedFilters = new ArrayList<>();
         if (filter1.isSelected()) {
@@ -145,10 +145,15 @@ public class SearchUi extends OuterBoardUi {
     VBox searchAndFilterBox = new VBox(10, allSearches, addSearchFieldButton, filterBox, buttonBox);
     searchAndFilterBox.setPadding(new Insets(10));
 
-    BorderPane.setAlignment(searchAndFilterBox, Pos.CENTER);
+    searchAndFilterBox.setAlignment(Pos.CENTER);
+
+    ScrollPane scrollingResult = new ScrollPane(searchAndFilterBox);
+
+
+    BorderPane.setAlignment(scrollingResult, Pos.CENTER);
 
     // Creating a new VBox to hold the searchAndFilterBox and center it
-    VBox centerBox = new VBox(searchAndFilterBox);
+    VBox centerBox = new VBox(scrollingResult);
     centerBox.setAlignment(Pos.CENTER);
 
     // Setting the center of the outerPane to the centerBox

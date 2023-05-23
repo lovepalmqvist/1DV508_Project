@@ -6,8 +6,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -23,10 +24,13 @@ public class SearchByRecipe extends OuterBoarder {
   }
 
   /**
-   * .
+   * Searches in general, by splitting up the different parts into other methods.
+   * Returns the resultList, aka the final result, to the UI.
    */
 
   public List<Recipe> search(ArrayList<String> queries, List<String> tags) {
+
+    queries.removeAll(Collections.singleton(""));
 
     if (queries.isEmpty()) {
       queries.add("");
@@ -71,13 +75,16 @@ public class SearchByRecipe extends OuterBoarder {
       mergedList.addAll(tagSearch);
   
       if (ingredientSearch.size() < 1 && tagSearch.size() < 1) {
-        return filteredRecipes;
+        return recipes;
       }
+
+      HashSet<Integer> addedRecipeIds = new HashSet<>();
   
       for (Recipe element : mergedList) {
         int recId = element.getRecId();
         boolean isDuplicate = false;
         boolean hasAllIngredients = true; // Flag to check if recipe has all ingredients
+
 
         for (String ingredient : queries) {
           if (!hasIngredientInRecipe(ingredient, element.getName())) {
@@ -96,12 +103,15 @@ public class SearchByRecipe extends OuterBoarder {
             break;
           }
         }
+
+        addedRecipeIds.add(recId); // Add recipe ID to the set
         
         if (!isDuplicate) {
           resultList.add(element);
         }
       }
     }
+    System.out.println("I love dogs");
     return resultList;
   }
 
@@ -240,24 +250,24 @@ public class SearchByRecipe extends OuterBoarder {
             + "WHERE r.name = ? AND i.name = ?";
     
     try {
-        DatabaseManager database = DatabaseManager.getInstance();
-        Connection conn = database.getConnection();
-        PreparedStatement pstmt = conn.prepareStatement(sql);
-        pstmt.setString(1, recipeName);
-        pstmt.setString(2, ingredientName);
-        ResultSet rs = pstmt.executeQuery();
+      DatabaseManager database = DatabaseManager.getInstance();
+      Connection conn = database.getConnection();
+      PreparedStatement pstmt = conn.prepareStatement(sql);
+      pstmt.setString(1, recipeName);
+      pstmt.setString(2, ingredientName);
+      ResultSet rs = pstmt.executeQuery();
         
-        if (rs.next()) {
-            // Ingredient is present in the recipe
-            return true;
-        }
+      if (rs.next()) {
+          // Ingredient is present in the recipe
+          return true;
+      }
     } catch (SQLException e) {
-        System.out.println(e.getMessage());
+      System.out.println(e.getMessage());
     }
     
     // Ingredient is not found in the recipe
     return false;
-}
+  }
 
 
 }
