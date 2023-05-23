@@ -57,11 +57,6 @@ public class Comments extends OuterBoarder {
   }
 
   /**
-   * .
-   */
-
-
-  /**
    * Gets the comments with the usernames.
    */
   public List<String> getCommentsWithUserNames(Integer Recid) {
@@ -88,15 +83,11 @@ public class Comments extends OuterBoarder {
         String commentWithUsername = username + ": " + comment;
 
         commentsWithUserNames.add(commentWithUsername);
-      }
-    
+      }  
     } catch (SQLException e) {
       e.printStackTrace();
       // Handle any database errors
     }
-
     return commentsWithUserNames;
   }
-    
-
 }
