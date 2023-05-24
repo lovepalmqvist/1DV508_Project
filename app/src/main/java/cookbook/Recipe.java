@@ -136,8 +136,12 @@ public class Recipe extends OuterBoarder {
     return shortDesc;
   }
 
-  public String getDescription() {
-    return description;
+  public String[] getDescription() {
+    String[] descInLines = description.split("\n");
+    return descInLines;
+  }
+  public String getDesc() {
+    return this.description;
   }
 
   public void notification() {

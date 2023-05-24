@@ -338,7 +338,7 @@ public class RecipeUi extends OuterBoardUi {
       delete.getStyleClass().add("button-search");
       editRecipeButton.setOnAction(ev -> {
         AddRecipe recp = new AddRecipe(logicMenu.getUser(), logicMenu.getStage(), logicMenu.getScene(), logicMenu.getAdminStatus());
-        recp.setValues(recipe.getName(), recipe.getDescription(), recipe.getShortDescription(), recipe.getRecId(), recipe);
+        recp.setValues(recipe.getName(), recipe.getDesc(), recipe.getShortDescription(), recipe.getRecId(), recipe);
         try {
           recp.initiateUi();
         } catch (HeadlessException | SQLException | IOException e1) {

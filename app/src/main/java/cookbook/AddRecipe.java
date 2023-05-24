@@ -248,9 +248,9 @@ public class AddRecipe extends OuterBoarder {
   /**
    * Sets the add recipe ui values.
    */
-  public void setValues(String name, String desc, String shortDesc, Integer recId, Recipe rec) {
+  public void setValues(String name, String strings, String shortDesc, Integer recId, Recipe rec) {
     this.initialName = name;
-    this.initialDesc = desc;
+    this.initialDesc = strings;
     this.initialShortDesc = shortDesc;
     this.intialRecId = recId;
     this.recToChange = rec;
