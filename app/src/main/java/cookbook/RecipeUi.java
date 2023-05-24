@@ -268,7 +268,6 @@ public class RecipeUi extends OuterBoardUi {
       // to dinner lists. It ends up in "stacky".
       ScrollPane scrollPane = new ScrollPane(radioBox);
       scrollPane.setMaxHeight(200);
-      scrollPane.setFitToWidth(true);
       scrollPane.setPadding(new Insets(20, 20, 40, 20));
 
       // Set the action to be taken when a radio button is selected
@@ -299,7 +298,8 @@ public class RecipeUi extends OuterBoardUi {
       // set max width and height to preferred size
       messageBox.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); 
 
-      scrollPane.setMaxWidth(450);
+      scrollPane.setMinWidth(400);
+
       VBox messageAndScroll = new VBox(messageBox, scrollPane);
       messageAndScroll.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE); 
       //messageAndScroll.setMaxHeight(200);
@@ -331,23 +331,34 @@ public class RecipeUi extends OuterBoardUi {
       // END OF MAKING 'Add to dinner list' BUTTONS
 
 
-      Button starButton = setButtonInfo(recipe);
             
       Button editRecipeButton = new Button("Edit");
       editRecipeButton.getStyleClass().add("button-search");
+      Button delete = new Button("Delete");
+      delete.getStyleClass().add("button-search");
       editRecipeButton.setOnAction(ev -> {
-        AddRecipe recp = new AddRecipe(logicMenu.getUser(), logicMenu.getStage(),
-            logicMenu.getScene(), logicMenu.getAdminStatus());
+        AddRecipe recp = new AddRecipe(logicMenu.getUser(), logicMenu.getStage(), logicMenu.getScene(), logicMenu.getAdminStatus());
+        recp.setValues(recipe.getName(), recipe.getDescription(), recipe.getShortDescription(), recipe.getRecId(), recipe);
         try {
           recp.initiateUi();
         } catch (HeadlessException | SQLException | IOException e1) {
           e1.printStackTrace();
         }
       });
+      delete.setOnAction(ev -> {
+        try {
+          recipe.deleteSelf();
+        } catch (SQLException e1) {
+          e1.printStackTrace();
+        }
+        logicMenu.goToBrowse();
+      });
 
+      Button starButton = setButtonInfo(recipe);
       HBox hbox = new HBox(starButton, notify, amount);
       if (recipe.isCreator()) {
         hbox.getChildren().add(editRecipeButton);
+        hbox.getChildren().add(delete);
       }
 
 
@@ -493,6 +504,13 @@ public class RecipeUi extends OuterBoardUi {
       
               tagComboBox.getItems().add(newTag);
               tagComboBox.setValue(newTag);
+              RecipeUi ui = new RecipeUi(recipe);
+              try {
+                ui.start(stage, scene);
+              } catch (HeadlessException | IOException e1) {
+                // TODO Auto-generated catch block
+                e1.printStackTrace();
+              }
 
               newTagField.setVisible(false);
               confirmButton.setVisible(false);
@@ -551,6 +569,14 @@ public class RecipeUi extends OuterBoardUi {
 
             addTagStmt.executeUpdate();
             addTagStmt.close();
+            
+            RecipeUi ui = new RecipeUi(recipe);
+            try {
+              ui.start(stage, scene);
+            } catch (HeadlessException | IOException e1) {
+              // TODO Auto-generated catch block
+              e1.printStackTrace();
+            }
   
           } catch (SQLException ex) {
             Label error = new Label("An error has occurred: " + ex.getMessage());
@@ -711,10 +737,11 @@ public class RecipeUi extends OuterBoardUi {
       descListView.setTranslateX(30);
 
 
+      Label tags = recipe.GetTagsAsLabel();
       Label recipeLabel = new Label(recipe.getShortDescription());
       recipeLabel.setFont(Font.font("Arial", FontPosture.ITALIC, 15));
       recipeLabel.setTranslateY(100);
-      VBox text = new VBox(titleLabel, recipeLabel);
+      VBox text = new VBox(titleLabel, tags, recipeLabel);
       VBox rightSide = new VBox(hej, tager, notificationWindow, commentSection);
       rightSide.setSpacing(60);
       text.setAlignment(Pos.CENTER);
@@ -724,7 +751,6 @@ public class RecipeUi extends OuterBoardUi {
       StackPane.setAlignment(text, Pos.TOP_CENTER);
       StackPane.setAlignment(hbox, Pos.TOP_RIGHT);
       text.setTranslateY(-400);
-      StackPane.setAlignment(vbox, Pos.CENTER_LEFT);
       StackPane.setAlignment(commentSection, Pos.CENTER_RIGHT);
       StackPane.setAlignment(messageAndScroll, Pos.BOTTOM_LEFT);
 
