@@ -331,10 +331,10 @@ public class AddRecipe extends OuterBoarder {
     return this.ingridients;
   }
 
-
   /**
    * Updates the recipe.
    */
+
   public void updateRecipe(String name, String description, 
       String shortdescription, Integer recId) throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
