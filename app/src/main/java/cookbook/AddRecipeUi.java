@@ -81,8 +81,8 @@ public class AddRecipeUi extends OuterBoardUi {
       // Units dropdown box
       ChoiceBox<String> unitChoiceBox = new ChoiceBox<>();
       unitChoiceBox.getStyleClass().add("button-search");
-      unitChoiceBox.getItems().addAll("ml", "g", "pinch/s", "piece/s");
-      unitChoiceBox.setValue("unit/s");
+      unitChoiceBox.getItems().addAll("ml", "g", "pinch/s", "piece/s", "st");
+      unitChoiceBox.setValue("st");
 
       Button removeIngredientBtn = new Button("Remove");
       removeIngredientBtn.getStyleClass().add("button-search");
@@ -142,6 +142,7 @@ public class AddRecipeUi extends OuterBoardUi {
 
     // Add recipe button
     Button addRecipeBtn = new Button("Add Recipe");
+
     addRecipeBtn.getStyleClass().add("button-search");
 
     grid.add(addRecipeBtn, 0, 5, 2, 1); // set the column span to 2
@@ -213,6 +214,7 @@ public class AddRecipeUi extends OuterBoardUi {
     if (this.logicMenu instanceof AddRecipe) {
       AddRecipe addRecipe = (AddRecipe) this.logicMenu;
       if (addRecipe.getName() != "") {
+        addRecipeBtn.setText("Edit Recipe");
         nameField.setText(addRecipe.getName());
         shortDescField.setText(addRecipe.getShortDesc());
         descArea.setText(addRecipe.getDesc());
@@ -249,8 +251,8 @@ public class AddRecipeUi extends OuterBoardUi {
 
             ChoiceBox<String> unitChoiceBox = new ChoiceBox<>();
             unitChoiceBox.getStyleClass().add("button-search");
-            unitChoiceBox.getItems().addAll("ml", "g", "pinch/s", "piece/s");
-            unitChoiceBox.setValue("unit/s");
+            unitChoiceBox.getItems().addAll("ml", "g", "pinch/s", "piece/s", "st");
+            unitChoiceBox.setValue("st");
 
             Button removeIngredientBtn = new Button("Remove");
             removeIngredientBtn.getStyleClass().add("button-search");

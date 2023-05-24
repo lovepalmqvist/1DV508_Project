@@ -18,6 +18,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontPosture;
+import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
 
@@ -639,12 +642,34 @@ public class Recipe extends OuterBoarder {
     this.name = nam;
   }
 
-  public void setDesc(String desc){
+  public void setDesc(String desc) {
     this.description = desc;
   }
 
-  public void setShortDesc(String desc){
+  public void setShortDesc(String desc) {
     this.shortDesc = desc;
+  }
+
+  public Label GetTagsAsLabel() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement("select distinct TagName from Recipies "
+        + "join RecipeTags on RecipeTags.Recid = Recipies.Recid "
+        + "join Tags on RecipeTags.TagID = Tags.TagID "
+        + " where Recipies.recid = ?");
+    pstmt.setInt(1, this.recId);
+    ResultSet rs = pstmt.executeQuery();
+    String tags = "";
+    while (rs.next()) {
+      tags = tags + rs.getString("TagName") + " ";
+    }
+    Label label = new Label(tags);
+    Font font = Font.font("Verdana", FontWeight.BOLD, FontPosture.ITALIC, 20);
+    label.setFont(font);
+    return label;
+
+    
   }
 
 }

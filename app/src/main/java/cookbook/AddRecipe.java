@@ -232,14 +232,15 @@ public class AddRecipe extends OuterBoarder {
           recipeTagStmt.executeUpdate();
         }
       }
+      RecipeUi uiToUse = new RecipeUi(recToChange);
+      try {
+        uiToUse.start(stage, scene);
+      } catch (HeadlessException | IOException e) {
+        e.printStackTrace();
+      }
     }
 
-    RecipeUi uiToUse = new RecipeUi(recToChange);
-    try {
-      uiToUse.start(stage, scene);
-    } catch (HeadlessException | IOException e) {
-      e.printStackTrace();
-    }
+    
 
   }
 
