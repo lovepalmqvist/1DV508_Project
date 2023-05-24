@@ -25,7 +25,7 @@
       "request": "launch",
       "mainClass": "cookbook.Cookbook",
       "projectName": "app",
-      "vmArgs": "--module-path \"./javafx-sdk-20/lib\" --add-modules javafx.controls,javafx.fxml"
+      "vmArgs": "--module-path \"./JAVAFX/lib\" --add-modules javafx.controls,javafx.fxml"
     }
   ]
 }

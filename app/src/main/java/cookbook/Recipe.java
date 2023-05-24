@@ -249,6 +249,10 @@ public class Recipe extends OuterBoarder {
     pstmt.executeUpdate();
   }
 
+  /**
+   * .
+   */
+
   public void deleteSelf() throws SQLException {
     removeComments();
     deleteTags();
@@ -650,7 +654,11 @@ public class Recipe extends OuterBoarder {
     this.shortDesc = desc;
   }
 
-  public Label GetTagsAsLabel() throws SQLException {
+  /**
+   * .
+   */
+
+  public Label getTagsAsLabel() throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
     PreparedStatement pstmt = 
@@ -667,9 +675,6 @@ public class Recipe extends OuterBoarder {
     Label label = new Label(tags);
     Font font = Font.font("Verdana", FontWeight.BOLD, FontPosture.ITALIC, 20);
     label.setFont(font);
-    return label;
-
-    
+    return label; 
   }
-
 }

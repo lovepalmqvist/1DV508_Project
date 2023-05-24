@@ -111,8 +111,6 @@ public class AddRecipeUi extends OuterBoardUi {
 
     grid.add(ingredientsVbox, 1, 2);
 
-    
-
     // Detailed description
     Label descLabel = new Label("Detailed Description:");
     descLabel.getStyleClass().add("ios-field");
@@ -131,8 +129,6 @@ public class AddRecipeUi extends OuterBoardUi {
     CheckBox filter6 = new CheckBox("Main course");
     CheckBox filter7 = new CheckBox("Dessert");
     CheckBox filter8 = new CheckBox("Sweets");
-
-
 
     HBox filterBox = new HBox(10, filter1, filter2, filter3,
         filter4, filter5, filter6, filter7, filter8);
@@ -236,8 +232,6 @@ public class AddRecipeUi extends OuterBoardUi {
           } else if (addRecipe.getTags().get(i).equals("Sweets")) {
             filter8.setSelected(true);
           }
-
-          
         }
 
         List<String> ing = addRecipe.getIngs();
@@ -279,13 +273,9 @@ public class AddRecipeUi extends OuterBoardUi {
 
             ingredientRows.add(ingredientRow);
             ingredientsVbox.getChildren().add(ingredientRow);
+          }
         }
-
-        }
-        
-
       }
-      
     }
 
     outerPane.setCenter(grid);
@@ -310,6 +300,10 @@ public class AddRecipeUi extends OuterBoardUi {
     notSuccessFade.play();
   }
 
+  /**
+   * .
+   */
+
   public void success() {
     Label successLabel = new Label("");
     successLabel.setTextFill(Color.GREEN);
@@ -322,7 +316,4 @@ public class AddRecipeUi extends OuterBoardUi {
     // play the animation
     successFade.play();
   }
-
-
 }
-

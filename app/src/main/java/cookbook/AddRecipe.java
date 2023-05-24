@@ -30,7 +30,6 @@ public class AddRecipe extends OuterBoarder {
   private List<String> ingridients;
 
 
-
   AddRecipe(int currentUser, Stage currentstage, Scene importantScene, boolean admin) {
     super(currentUser, currentstage, importantScene, admin);
   }
@@ -39,7 +38,6 @@ public class AddRecipe extends OuterBoarder {
     AddRecipeUi ui = new AddRecipeUi(this);
     ui.start(this.stage, this.scene);
   }
-
 
   /**
    * Function that creates recipe.
@@ -61,8 +59,6 @@ public class AddRecipe extends OuterBoarder {
       recipeStmt.setString(2, shortDesc);
       recipeStmt.setString(3, desc);
       recipeStmt.setInt(4, this.user);
-
-
 
       // Execute the prepared statement
       int affectedRows = recipeStmt.executeUpdate();
@@ -131,9 +127,7 @@ public class AddRecipe extends OuterBoarder {
               }
             }
           }
-
         }
-
       }
       String recipeTagSql = "INSERT INTO RecipeTags (RecID, TagID) VALUES (?, ?)";
       PreparedStatement recipeTagStmt = conn.prepareStatement(recipeTagSql);
@@ -239,11 +233,7 @@ public class AddRecipe extends OuterBoarder {
         e.printStackTrace();
       }
     }
-
-    
-
   }
-
 
   /**
    * Sets the add recipe ui values.
@@ -321,8 +311,6 @@ public class AddRecipe extends OuterBoarder {
 
   }
 
-
-
   public String getName() {
     return this.initialName;
   }  
@@ -365,6 +353,10 @@ public class AddRecipe extends OuterBoarder {
     recToChange.setShortDesc(shortdescription);
   }
 
+  /**
+   * .
+   */
+
   public Boolean checkName(String name) {
     try {
       DatabaseManager database = DatabaseManager.getInstance();
@@ -383,9 +375,4 @@ public class AddRecipe extends OuterBoarder {
       return false;
     }
   }
-
-
-
-
 }
-
