@@ -92,7 +92,7 @@ public class SearchByRecipe extends OuterBoarder {
       finalSearch = new ArrayList<>(set);
   
       if (ingredientSearch.size() < 1 && tagSearch.size() < 1) {
-        return recipes;
+        return tagFilter(tags, recipes);
       }
 
       HashSet<Integer> addedRecipeIds = new HashSet<>();
