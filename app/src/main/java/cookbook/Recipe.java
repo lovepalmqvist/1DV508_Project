@@ -443,30 +443,6 @@ public class Recipe extends OuterBoarder {
   }
 
   /**
-   * Get ingredient information.
-   */
-
-  public ArrayList<String> getIngridientInformation() throws SQLException {
-    DatabaseManager database = DatabaseManager.getInstance();
-    Connection conn = database.getConnection();
-    ArrayList<String> rows = new ArrayList<>();
-    PreparedStatement pstmt = 
-        conn.prepareStatement("select RecipeMeasures.amount,RecipeMeasures.unit, Ingredients.name"  
-        + " from Recipies "
-        + "join RecipeMeasures on Recipies.recid = RecipeMeasures.recid "
-        + "join Ingredients on Ingredients.Ingid = RecipeMeasures.Ingid "
-        + "where Recipies.recid = ?");
-    pstmt.setInt(1, this.recId);
-    ResultSet rs = pstmt.executeQuery();
-    while (rs.next()) {
-      String row = rs.getString("amount") + " " + rs.getString("unit") + " " + rs.getString("name");
-      rows.add(row);
-      System.out.println(row);
-    }
-    return rows;
-  }
-
-  /**
    * Makes a hyperlink to recipe and a tooltip to said recipe.
    */
   
