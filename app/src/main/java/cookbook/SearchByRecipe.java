@@ -8,7 +8,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -24,8 +23,6 @@ public class SearchByRecipe extends OuterBoarder {
     super(loginUser, currenStage, theScene, admin);
   }
 
-  private ArrayList<Recipe> finalSearch;
-
   /**
    * Searches in general, by splitting up the different parts into other methods.
    * Returns the resultList, aka the final result, to the UI.
@@ -39,8 +36,6 @@ public class SearchByRecipe extends OuterBoarder {
     ArrayList<Recipe> searchingTags = new ArrayList<>();
 
     ArrayList<Recipe> bonusTags = new ArrayList<>();
-
-    ArrayList<Recipe> finalList = new ArrayList<>(settingGoals);
 
     if (queries.isEmpty()) {
       queries.add("");
@@ -88,9 +83,6 @@ public class SearchByRecipe extends OuterBoarder {
       mergedList.addAll(ingredientSearch);
       mergedList.addAll(tagSearch);
       settingGoals.addAll(mergedList);
-
-      HashSet<Recipe> set = new HashSet<>();
-      finalSearch = new ArrayList<>(set);
   
       if (ingredientSearch.size() < 1 && tagSearch.size() < 1) {
         return tagFilter(tags, recipes);
