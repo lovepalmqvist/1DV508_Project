@@ -195,6 +195,9 @@ public class DinnerList extends OuterBoarder {
         if (!displayedWeeks.contains(weekNumber) 
             && (weekNumber >= currentWeek && weekNumber <= currentWeek + weekExtend)) {
           Label weekLabel = new Label("Week " + weekNumber);
+          String labelStyle = "-fx-font-family: Arial; -fx-font-size: 20px;";
+          weekLabel.setStyle(labelStyle);
+
           weekLabel.setPadding(new Insets(0, 10, 0, 10));
           weekBox.getChildren().add(weekLabel);
           weekLabels.add(weekLabel);
@@ -206,6 +209,7 @@ public class DinnerList extends OuterBoarder {
             for (int i = 1; i <= 7; i++) {
               LocalDate day = date.with(DayOfWeek.of(i));
               Label dayLabel = new Label(day.format(DateTimeFormatter.ofPattern("EEE, MMM d")));
+              dayLabel.setStyle(labelStyle);
               recipeGrid.add(dayLabel, 0, dayRow);
               
               // Find the recipe for the selected day and add it to the recipe grid
@@ -213,6 +217,7 @@ public class DinnerList extends OuterBoarder {
               if (recipes != null) {
                 for (String recipe : recipes) {
                   Label recipeLabel = new Label(recipe);
+                  recipeLabel.setStyle(labelStyle);
                   ArrayList<String[]> result = recipeDetails(recipe);
                   String recidString = result.get(0)[0];
                   int recid = Integer.parseInt(recidString);
@@ -279,6 +284,8 @@ public class DinnerList extends OuterBoarder {
           thisYear = false;
         } else {
           Label weekLabel = new Label("Week " + weekNumber);
+          String labelStyle = "-fx-font-family: Arial; -fx-font-size: 20px;";
+          weekLabel.setStyle(labelStyle);
           weekLabel.setPadding(new Insets(0, 10, 0, 10));
           weekBox.getChildren().add(weekLabel);
           weekLabels.add(weekLabel);
@@ -291,6 +298,7 @@ public class DinnerList extends OuterBoarder {
             for (int j = 1; j <= 7; j++) {
               LocalDate currentDay = firstDayOfWeek.plusDays(j - 1);
               Label labD = new Label(currentDay.format(DateTimeFormatter.ofPattern("EEE, MMM d")));
+              labD.setStyle(labelStyle);
               recipeGrid.add(labD, 0, dayRow);
               dayRow++;
             }

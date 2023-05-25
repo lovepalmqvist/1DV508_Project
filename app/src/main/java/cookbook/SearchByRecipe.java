@@ -75,9 +75,7 @@ public class SearchByRecipe extends OuterBoarder {
       List<Recipe> tagSearch = getTagMatches(query);
       searchingTags.addAll(getTagMatches(query));
       List<Recipe> ingredientSearch = getIngridientMatches(query);
-      
       bonusTags.addAll(getTagMatches(query));
-  
       List<Recipe> mergedList = new ArrayList<>();
       mergedList.addAll(filteredRecipes);
       mergedList.addAll(ingredientSearch);
