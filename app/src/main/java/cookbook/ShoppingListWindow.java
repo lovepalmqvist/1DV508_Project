@@ -9,6 +9,8 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -55,6 +57,11 @@ public class ShoppingListWindow extends OuterBoarder {
       shoppingList(shoppingList, startDate, endDate, this.user);
     } catch (HeadlessException | IOException e) {
       e.printStackTrace();
+    }
+
+    // Check if today is Monday and perform your desired operation
+    if (LocalDate.now().getDayOfWeek() == DayOfWeek.MONDAY) {
+      clearDeletedIngredientsTable();
     }
   }
 
@@ -328,5 +335,15 @@ public class ShoppingListWindow extends OuterBoarder {
 
   public VBox getIngredientBox() {
     return this.ingredientBox;
+  }
+
+  private void clearDeletedIngredientsTable() throws SQLException {
+    try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS);
+         Statement stmt = conn.createStatement()) {
+      String sql = "DELETE FROM DeletedIngredientsShoppingList";
+      stmt.executeUpdate(sql);
+    } catch (SQLException ex) {
+      ex.printStackTrace();
+    }
   }
 }

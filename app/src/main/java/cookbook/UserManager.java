@@ -82,7 +82,7 @@ public class UserManager extends OuterBoarder {
       scrollPane.setFitToWidth(true);
       scrollPane.setFitToHeight(true);
       scrollPane.setContent(innerPane);
-      pane.add(scrollPane, 0, 2, 3, 1);
+      pane.add(scrollPane, 0, 2, 8, 1);
       PreparedStatement pstm = conn.prepareStatement("SELECT userID, userName, isAdmin FROM Users");
       ResultSet rs = pstm.executeQuery();
       int i = 0;

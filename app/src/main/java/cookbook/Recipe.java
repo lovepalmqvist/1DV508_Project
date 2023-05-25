@@ -18,6 +18,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontPosture;
+import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
 
@@ -235,9 +238,6 @@ public class Recipe extends OuterBoarder {
   public void removeFromNotifications(Integer sentUserId) throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
-    System.out.println(this.user);
-    System.out.println(this.recId);
-    System.out.println(sentUserId);
 
     PreparedStatement pstmt = 
         conn.prepareStatement(
@@ -248,6 +248,108 @@ public class Recipe extends OuterBoarder {
 
     pstmt.executeUpdate();
   }
+
+  /**
+   * .
+   */
+
+  public void deleteSelf() throws SQLException {
+    removeComments();
+    deleteTags();
+    deleteIngredients();
+    deleteShopping();
+    deleteFavorites();
+    deleteNotifications();
+    deleteFromWeek();
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Recipies WHERE creatorID = ? AND recID = ?");
+    pstmt.setInt(1, this.user);
+    pstmt.setInt(2, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  private void deleteFromWeek() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Week WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+    
+  }
+
+  private void removeComments() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Ratings_comments WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  /**
+   * Deletes all ingredients from a recipe.
+   */
+  public void deleteIngredients() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM RecipeMeasures WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
+
+  /**
+   * Deletes all tags from a recipe.
+   */
+  public void deleteTags() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM RecipeTags WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+
+  }
+
+  private void deleteShopping() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM ShoppingList WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  private void deleteNotifications() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Notification WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  private void deleteFavorites() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Favorites WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
 
 
   /**
@@ -338,30 +440,6 @@ public class Recipe extends OuterBoarder {
     } catch (ParseException e) {
       return false;
     }
-  }
-
-  /**
-   * Get ingredient information
-   */
-
-  public ArrayList<String> getIngridientInformation() throws SQLException {
-    DatabaseManager database = DatabaseManager.getInstance();
-    Connection conn = database.getConnection();
-    ArrayList<String> rows = new ArrayList<>();
-    PreparedStatement pstmt = 
-        conn.prepareStatement("select RecipeMeasures.amount,RecipeMeasures.unit, Ingredients.name"  
-        + " from Recipies "
-        + "join RecipeMeasures on Recipies.recid = RecipeMeasures.recid "
-        + "join Ingredients on Ingredients.Ingid = RecipeMeasures.Ingid "
-        + "where Recipies.recid = ?");
-    pstmt.setInt(1, this.recId);
-    ResultSet rs = pstmt.executeQuery();
-    while (rs.next()) {
-      String row = rs.getString("amount") + " " + rs.getString("unit") + " " + rs.getString("name");
-      rows.add(row);
-      System.out.println(row);
-    }
-    return rows;
   }
 
   /**
@@ -534,9 +612,45 @@ public class Recipe extends OuterBoarder {
    * Checks if the current user is the creator of the recipe.
    */
   public boolean isCreator() {
-    if (creator == recId) {
+    if (creator == user) {
       return true;
     } 
     return false;
+  }
+
+  public void setName(String nam) {
+    this.name = nam;
+  }
+
+  public void setDesc(String desc) {
+    this.description = desc;
+  }
+
+  public void setShortDesc(String desc) {
+    this.shortDesc = desc;
+  }
+
+  /**
+   * .
+   */
+
+  public Label getTagsAsLabel() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement("select distinct TagName from Recipies "
+        + "join RecipeTags on RecipeTags.Recid = Recipies.Recid "
+        + "join Tags on RecipeTags.TagID = Tags.TagID "
+        + " where Recipies.recid = ?");
+    pstmt.setInt(1, this.recId);
+    ResultSet rs = pstmt.executeQuery();
+    String tags = "";
+    while (rs.next()) {
+      tags = tags + rs.getString("TagName") + " ";
+    }
+    Label label = new Label(tags);
+    Font font = Font.font("Verdana", FontWeight.BOLD, FontPosture.ITALIC, 20);
+    label.setFont(font);
+    return label; 
   }
 }

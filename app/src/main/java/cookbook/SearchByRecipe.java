@@ -49,7 +49,8 @@ public class SearchByRecipe extends OuterBoarder {
     List<Recipe> recipes = new ArrayList<>();
     
     for (String query : queries) {
-      String sql = "SELECT DISTINCT r. RecID, r.name, r.description, r.shortdescription, r.creatorId "
+      String sql =
+          "SELECT DISTINCT r. RecID, r.name, r.description, r.shortdescription, r.creatorId "
           + "FROM Recipies r  WHERE r.name LIKE ? ORDER BY r.name ASC";
             
       try {
@@ -157,8 +158,8 @@ public class SearchByRecipe extends OuterBoarder {
       }
       Statement stmt = conn.createStatement();
       ResultSet rs = stmt.executeQuery(
-            "SELECT DISTINCT Recipies.RecID, Recipies.name, Recipies.description, Recipies.creatorID,  "
-            + " Recipies.shortdescription FROM Recipies "
+            "SELECT DISTINCT Recipies.RecID, Recipies.name, Recipies.description, "
+            + "Recipies.creatorID, Recipies.shortdescription FROM Recipies "
             + "JOIN RecipeTags ON Recipies.RecID = RecipeTags.RecID "
             + "JOIN Tags ON RecipeTags.TagID = Tags.TagID "
             + whereClause + "GROUP BY Recipies.RecID "

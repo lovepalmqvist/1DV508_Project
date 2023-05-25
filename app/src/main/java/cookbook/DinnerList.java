@@ -214,21 +214,21 @@ public class DinnerList extends OuterBoarder {
                 for (String recipe : recipes) {
                   Label recipeLabel = new Label(recipe);
                   ArrayList<String[]> result = recipeDetails(recipe);
-                    String recidString = result.get(0)[0];
-                    int recid = Integer.parseInt(recidString);
+                  String recidString = result.get(0)[0];
+                  int recid = Integer.parseInt(recidString);
 
-                    String description = result.get(0)[1];
+                  String description = result.get(0)[1];
 
-                    String shortDescrip = result.get(0)[3];
+                  String shortDescrip = result.get(0)[3];
 
-                    int creator = Integer.parseInt(recidString);
+                  int creator = Integer.parseInt(recidString);
 
-                    System.out.println(recidString);
-                    System.out.println(description);
-                    System.out.println(shortDescrip); 
-                      Recipe recLogic;
-                      try {
-                        recLogic = new Recipe(
+                  System.out.println(recidString);
+                  System.out.println(description);
+                  System.out.println(shortDescrip); 
+                  Recipe recLogic;
+                  try {
+                    recLogic = new Recipe(
                               recid, 
                               description, 
                               recipe, 
@@ -239,23 +239,21 @@ public class DinnerList extends OuterBoarder {
                               isAdmin,
                                scene
                           );
-                          Tooltip tooltip = new Tooltip(recLogic.getShortDescription());
-                          String tooltipStyle = "-fx-background-color: yellow; -fx-text-fill: black;";
-                          tooltip.setStyle(tooltipStyle);
-                          Tooltip.install(recipeLabel, tooltip);
+                    Tooltip tooltip = new Tooltip(recLogic.getShortDescription());
+                    String tooltipStyle = "-fx-background-color: yellow; -fx-text-fill: black;";
+                    tooltip.setStyle(tooltipStyle);
+                    Tooltip.install(recipeLabel, tooltip);
                       
-                          recipeLabel.setOnMouseClicked(event2 -> {
-                            try {
-                              sendingRecipeUi(recLogic);
-                            } catch (HeadlessException | SQLException | IOException e) {
-                              // TODO Auto-generated catch block
-                              e.printStackTrace();
-                            }
-                          });
-                      } catch (SQLException e) {
-                        // TODO Auto-generated catch block
+                    recipeLabel.setOnMouseClicked(event2 -> {
+                      try {
+                        sendingRecipeUi(recLogic);
+                      } catch (HeadlessException | SQLException | IOException e) {
                         e.printStackTrace();
                       }
+                    });
+                  } catch (SQLException e) {
+                    e.printStackTrace();
+                  }
                   recipeGrid.add(recipeLabel, 1, dayRow++);
                 }
                 
@@ -266,7 +264,6 @@ public class DinnerList extends OuterBoarder {
               // System.out.println("Dog_Testing_now");
               // activate();
             } catch (HeadlessException e) {
-              // TODO Auto-generated catch block
               e.printStackTrace();
             }
           });

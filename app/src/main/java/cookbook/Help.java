@@ -50,4 +50,27 @@ public class Help extends OuterBoarder {
     }
     return list;
   }
+
+  /**
+   * Gets ALL results as an arraylist.
+   */
+
+  public ArrayList<String> fetchHelpAll() throws SQLException {
+    ArrayList<String> list1 = new ArrayList<>();
+    try {
+      DatabaseManager database = DatabaseManager.getInstance();
+      Connection conn = database.getConnection();
+      PreparedStatement stmt = conn.prepareStatement("select * from help");
+      try (ResultSet rs = stmt.executeQuery()) {
+        while (rs.next()) {
+          // Retrieve all columns, not just the first one
+          list1.add(rs.getString("Help"));
+        }
+      }
+    } catch (SQLException e) {
+      System.out.println("Connection failed");
+      e.printStackTrace();
+    }
+    return list1;
+  }
 }
