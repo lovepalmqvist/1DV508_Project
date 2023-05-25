@@ -257,7 +257,7 @@ public class Recipe extends OuterBoarder {
     removeComments();
     deleteTags();
     deleteIngredients();
-    deleteShopping();
+    //deleteShopping();
     deleteFavorites();
     deleteNotifications();
     deleteFromWeek();
@@ -320,6 +320,7 @@ public class Recipe extends OuterBoarder {
 
   }
 
+  /** 
   private void deleteShopping() throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
@@ -329,6 +330,7 @@ public class Recipe extends OuterBoarder {
     pstmt.setInt(1, this.recId);
     pstmt.executeUpdate();
   }
+  */
 
   private void deleteNotifications() throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
