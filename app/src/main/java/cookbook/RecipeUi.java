@@ -740,7 +740,7 @@ public class RecipeUi extends OuterBoardUi {
       Label tags = recipe.getTagsAsLabel();
       Label recipeLabel = new Label(recipe.getShortDescription());
       recipeLabel.setFont(Font.font("Arial", FontPosture.ITALIC, 15));
-      recipeLabel.setTranslateY(100);
+      recipeLabel.setTranslateY(0);
       VBox text = new VBox(titleLabel, tags, recipeLabel);
       VBox rightSide = new VBox(hej, tager, notificationWindow, commentSection);
       rightSide.setSpacing(60);
