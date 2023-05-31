@@ -140,6 +140,7 @@ public class Recipe extends OuterBoarder {
     String[] descInLines = description.split("\n");
     return descInLines;
   }
+
   public String getDesc() {
     return this.description;
   }
@@ -475,7 +476,8 @@ public class Recipe extends OuterBoarder {
   /**
    * Adds the recipe to the chosen date.
    */
-  public String addingToDinner(String chosenYear, String chosenMonth, String chosenDay, Integer multiplier) {
+  public String addingToDinner(String chosenYear, String chosenMonth,
+      String chosenDay, Integer multiplier) {
     // iterate through the currentDate. If match:, insert into that date
     // If no match:
     // Create new List, create new Week, add to that new Week.

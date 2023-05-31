@@ -192,6 +192,10 @@ public class AddRecipeUi extends OuterBoardUi {
               grid.getChildren().clear();
               this.displayState(stage, scene, outerPane);
             } else if (recipe.checkName(name)) {
+              System.out.println("hai8dh99999");
+              System.out.println(recipe.getName());
+              System.out.println(name);
+
               nameExists();
             } else {
               recipe.createRecipe(name, shortDesc, ingred, desc, ingredientRows, selectedFilters);

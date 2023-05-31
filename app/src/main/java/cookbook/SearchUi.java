@@ -68,6 +68,7 @@ public class SearchUi extends OuterBoardUi {
 
 
     Button addSearchFieldButton = new Button("Add Search Field");
+    addSearchFieldButton.getStyleClass().add("button-search");
     addSearchFieldButton.setOnAction(e -> {
       TextField newSearchField = new TextField();
       searches.add(newSearchField);
