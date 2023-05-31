@@ -14,6 +14,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
@@ -32,10 +33,13 @@ import javafx.util.Duration;
 public class AddRecipeUi extends OuterBoardUi {
 
   GridPane grid;
+  ScrollPane scroll;
+
 
   AddRecipeUi(OuterBoarder outer) {
     super(outer);
     grid = new GridPane();
+    scroll = new ScrollPane(grid);
   }
 
   @Override
@@ -111,8 +115,6 @@ public class AddRecipeUi extends OuterBoardUi {
 
     grid.add(ingredientsVbox, 1, 2);
 
-    
-
     // Detailed description
     Label descLabel = new Label("Detailed Description:");
     descLabel.getStyleClass().add("ios-field");
@@ -131,8 +133,6 @@ public class AddRecipeUi extends OuterBoardUi {
     CheckBox filter6 = new CheckBox("Main course");
     CheckBox filter7 = new CheckBox("Dessert");
     CheckBox filter8 = new CheckBox("Sweets");
-
-
 
     HBox filterBox = new HBox(10, filter1, filter2, filter3,
         filter4, filter5, filter6, filter7, filter8);
@@ -187,19 +187,13 @@ public class AddRecipeUi extends OuterBoardUi {
         } else {
           if (this.logicMenu instanceof AddRecipe) {
             AddRecipe recipe = (AddRecipe) this.logicMenu;
-            recipe.createRecipe(name, shortDesc, ingred, desc, ingredientRows, selectedFilters);
-            grid.getChildren().clear();
-            Label successLabel = new Label("");
-            successLabel.setTextFill(Color.GREEN);
-            grid.add(successLabel, 2, 6);
-            successLabel.setText("Recipe added successfully");
-            FadeTransition successFade = new FadeTransition(Duration.millis(2000), successLabel);
-            successFade.setFromValue(1.0);
-            successFade.setToValue(0.0);
-
-            // play the animation
-            successFade.play();
-            this.displayState(stage, scene, outerPane);
+            if (recipe.checkName(name)) {
+              nameExists();
+            } else {
+              recipe.createRecipe(name, shortDesc, ingred, desc, ingredientRows, selectedFilters);
+              grid.getChildren().clear();
+              this.displayState(stage, scene, outerPane);
+            }
           } else {
             Label notSuccessLabel = new Label("");
             notSuccessLabel.setTextFill(Color.RED);
@@ -240,8 +234,6 @@ public class AddRecipeUi extends OuterBoardUi {
           } else if (addRecipe.getTags().get(i).equals("Sweets")) {
             filter8.setSelected(true);
           }
-
-          
         }
 
         List<String> ing = addRecipe.getIngs();
@@ -283,16 +275,12 @@ public class AddRecipeUi extends OuterBoardUi {
 
             ingredientRows.add(ingredientRow);
             ingredientsVbox.getChildren().add(ingredientRow);
+          }
         }
-
-        }
-        
-
       }
-      
     }
 
-    outerPane.setCenter(grid);
+    outerPane.setCenter(scroll);
     stage.setScene(scene);
     stage.setFullScreen(true);
     stage.show();
@@ -314,6 +302,10 @@ public class AddRecipeUi extends OuterBoardUi {
     notSuccessFade.play();
   }
 
+  /**
+   * .
+   */
+
   public void success() {
     Label successLabel = new Label("");
     successLabel.setTextFill(Color.GREEN);
@@ -327,6 +319,19 @@ public class AddRecipeUi extends OuterBoardUi {
     successFade.play();
   }
 
+  /**
+   * Displays an error message if name matches with one in the database.
+   */
+  public void nameExists() {
+    Label notSuccessLabel = new Label("");
+    notSuccessLabel.setTextFill(Color.RED);
+    grid.add(notSuccessLabel, 2, 6);
+    notSuccessLabel.setText("A recipe with this name already exists");
+    FadeTransition notSuccessFade = new FadeTransition(Duration.millis(2000), notSuccessLabel);
+    notSuccessFade.setFromValue(1.0);
+    notSuccessFade.setToValue(0.0);
 
+    // play the animation
+    notSuccessFade.play();
+  }
 }
-

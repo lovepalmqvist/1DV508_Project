@@ -31,6 +31,11 @@ public class SearchByRecipe extends OuterBoarder {
   public List<Recipe> search(ArrayList<String> queries, List<String> tags) {
 
     queries.removeAll(Collections.singleton(""));
+    HashSet<Recipe> settingGoals = new HashSet<>();
+
+    ArrayList<Recipe> searchingTags = new ArrayList<>();
+
+    ArrayList<Recipe> bonusTags = new ArrayList<>();
 
     if (queries.isEmpty()) {
       queries.add("");
@@ -68,16 +73,17 @@ public class SearchByRecipe extends OuterBoarder {
       }
       List<Recipe> filteredRecipes = tagFilter(tags, recipes);
       List<Recipe> tagSearch = getTagMatches(query);
+      searchingTags.addAll(getTagMatches(query));
       List<Recipe> ingredientSearch = getIngridientMatches(query);
-      
-  
+      bonusTags.addAll(getTagMatches(query));
       List<Recipe> mergedList = new ArrayList<>();
       mergedList.addAll(filteredRecipes);
       mergedList.addAll(ingredientSearch);
       mergedList.addAll(tagSearch);
+      settingGoals.addAll(mergedList);
   
       if (ingredientSearch.size() < 1 && tagSearch.size() < 1) {
-        return recipes;
+        return tagFilter(tags, recipes);
       }
 
       HashSet<Integer> addedRecipeIds = new HashSet<>();
@@ -113,11 +119,21 @@ public class SearchByRecipe extends OuterBoarder {
         }
       }
     }
-    return resultList;
+
+    List<Recipe> finale = tagFilter(tags, resultList);
+
+    for (Recipe recipe : bonusTags) {
+      if (!finale.contains(recipe)) {
+        finale.add(recipe);
+      }
+    }
+
+    return finale;
   }
 
+
   /**
-   * .
+   * Checks if the recipes have the tags.
    */
 
   public List<Recipe> tagFilter(List<String> tags, List<Recipe> comparing) {
@@ -174,7 +190,7 @@ public class SearchByRecipe extends OuterBoarder {
   }
 
   /**
-   * .
+   * Gets recipes based on ingredients.
    */
   
   public List<Recipe> getIngridientMatches(String input) {
@@ -210,7 +226,7 @@ public class SearchByRecipe extends OuterBoarder {
   }
 
   /**
-  * Gets the matching tags.
+  * Searches for custom tags, such as "Dog food" or something.
   */
 
   public List<Recipe> getTagMatches(String input) {

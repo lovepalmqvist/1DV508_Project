@@ -337,8 +337,10 @@ public class RecipeUi extends OuterBoardUi {
       Button delete = new Button("Delete");
       delete.getStyleClass().add("button-search");
       editRecipeButton.setOnAction(ev -> {
-        AddRecipe recp = new AddRecipe(logicMenu.getUser(), logicMenu.getStage(), logicMenu.getScene(), logicMenu.getAdminStatus());
-        recp.setValues(recipe.getName(), recipe.getDesc(), recipe.getShortDescription(), recipe.getRecId(), recipe);
+        AddRecipe recp = new AddRecipe(logicMenu.getUser(), logicMenu.getStage(),
+            logicMenu.getScene(), logicMenu.getAdminStatus());
+        recp.setValues(recipe.getName(), recipe.getDesc(),
+            recipe.getShortDescription(), recipe.getRecId(), recipe);
         try {
           recp.initiateUi();
         } catch (HeadlessException | SQLException | IOException e1) {
@@ -508,7 +510,6 @@ public class RecipeUi extends OuterBoardUi {
               try {
                 ui.start(stage, scene);
               } catch (HeadlessException | IOException e1) {
-                // TODO Auto-generated catch block
                 e1.printStackTrace();
               }
 
@@ -574,7 +575,6 @@ public class RecipeUi extends OuterBoardUi {
             try {
               ui.start(stage, scene);
             } catch (HeadlessException | IOException e1) {
-              // TODO Auto-generated catch block
               e1.printStackTrace();
             }
   
@@ -737,7 +737,7 @@ public class RecipeUi extends OuterBoardUi {
       descListView.setTranslateX(30);
 
 
-      Label tags = recipe.GetTagsAsLabel();
+      Label tags = recipe.getTagsAsLabel();
       Label recipeLabel = new Label(recipe.getShortDescription());
       recipeLabel.setFont(Font.font("Arial", FontPosture.ITALIC, 15));
       recipeLabel.setTranslateY(100);
@@ -808,7 +808,8 @@ public class RecipeUi extends OuterBoardUi {
 
   public Label addToDinnerList() {
     Recipe recipe = (Recipe) this.logicMenu;
-    Label messageLabel = new Label(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay, multiplicative));
+    Label messageLabel = new Label(recipe.addingToDinner(
+      selectedYear, selectedMonth, selectedDay, multiplicative));
     return messageLabel;
   }
 }
