@@ -283,8 +283,6 @@ public class ShoppingListWindow extends OuterBoarder {
           }
 
           if (testingId == -1) {
-            System.out.println(
-                "Could not retrieve IngID for ingredient: " + ingredientWithoutAmountOrNumbers);
             return;
           }
 

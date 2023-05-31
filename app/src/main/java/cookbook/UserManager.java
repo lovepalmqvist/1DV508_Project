@@ -133,12 +133,6 @@ public class UserManager extends OuterBoarder {
   public void deleteUser(int userId, GridPane pane) throws SQLException {
     PreparedStatement pstmt = conn.prepareStatement("DELETE FROM Users WHERE userID = ?");
     pstmt.setInt(1, userId);
-    int rowsDeleted = pstmt.executeUpdate();
-    if (rowsDeleted > 0) {
-      System.out.println("User with ID " + userId + " has been deleted successfully.");
-    } else {
-      System.out.println("No user found with ID " + userId);
-    }
   }
 
   /**

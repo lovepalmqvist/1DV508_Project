@@ -228,9 +228,7 @@ public class DinnerList extends OuterBoarder {
 
                   int creator = Integer.parseInt(recidString);
 
-                  System.out.println(recidString);
-                  System.out.println(description);
-                  System.out.println(shortDescrip); 
+
                   Recipe recLogic;
                   try {
                     recLogic = new Recipe(

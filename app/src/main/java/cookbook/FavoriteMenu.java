@@ -53,7 +53,6 @@ public class FavoriteMenu extends OuterBoarder {
           + "ON Favorites.UserID = Users.UserID WHERE Users.UserID = ?");        
       stmt.setString(1, userId);
       ResultSet rs = stmt.executeQuery();
-      System.out.println(rs);
       while (rs.next()) {
         Integer value = rs.getInt(1); // assuming there is only one column in the result set
         favorites.add(value);

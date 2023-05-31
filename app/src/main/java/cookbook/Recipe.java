@@ -216,7 +216,6 @@ public class Recipe extends OuterBoarder {
     remove.setOnAction(e -> {
       try {
         removeFromNotifications(sentUserId);
-        System.out.println("YOLOLOLOLOLOLOLOLOLOLO");
         Notifications notify = new Notifications(this.user, this.stage, this.scene, this.isAdmin);
         notify.startUi();
       } catch (Exception e1) {
@@ -375,7 +374,6 @@ public class Recipe extends OuterBoarder {
       String nameToAdd = rs.getString("username");
       users.add(nameToAdd);
     }
-    System.out.println(users);
     return users;
 
   }
@@ -613,7 +611,6 @@ public class Recipe extends OuterBoarder {
         return "Invalid date";
       }
     } catch (SQLException e) {
-      System.out.println("Failure in Recipe: 'Adding recipe to Weekly Dinner List'");
       e.printStackTrace();
     }
     return "Recipe seems to not have been added successfully.";

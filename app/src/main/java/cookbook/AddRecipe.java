@@ -172,8 +172,6 @@ public class AddRecipe extends OuterBoarder {
   }
 
   private List<String> fetchIngridients(Integer recId) throws SQLException {
-    System.out.println("recid");
-    System.out.println(recId);
 
     ArrayList<String> list = new ArrayList<>();
     try {
@@ -195,9 +193,6 @@ public class AddRecipe extends OuterBoarder {
         list.add(Integer.toString(amount));
         list.add(unit);
         list.add(name);
-        System.out.println(name);
-        System.out.println(unit);
-        System.out.println(amount);
       } 
     } catch (SQLException e) {
       e.printStackTrace();
