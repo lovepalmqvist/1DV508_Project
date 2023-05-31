@@ -808,7 +808,7 @@ public class RecipeUi extends OuterBoardUi {
 
   public Label addToDinnerList() {
     Recipe recipe = (Recipe) this.logicMenu;
-    Label messageLabel = new Label(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay));
+    Label messageLabel = new Label(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay, multiplicative));
     return messageLabel;
   }
 }
