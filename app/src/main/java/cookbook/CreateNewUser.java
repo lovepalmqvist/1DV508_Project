@@ -5,6 +5,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -31,10 +32,9 @@ public class CreateNewUser extends OuterBoarder {
           "INSERT INTO Users (userName, name, Password, isAdmin) VALUES (?, ?, ?, ?)");
       pstmt.setString(1, ui.inputUserName());
       pstmt.setString(2, ui.inputName());
-      pstmt.setString(3, ui.inputPassword());
+      pstmt.setString(3, hashEncode(ui.inputPassword()));
       pstmt.setBoolean(4, ui.isAdmin());
       int n = pstmt.executeUpdate();
-      System.out.println(n);
     } catch (SQLException e) {
       System.out.println("Connection failed");
       e.printStackTrace();
@@ -46,18 +46,50 @@ public class CreateNewUser extends OuterBoarder {
    */
   public Button createNewUserButton() {
     Button createNewUserButton = new Button("Create new user");
+    String colorGreen = "-fx-background-color: #76B947;"
+                      + "-fx-text-fill: white;"
+                      + "-fx-font-weight: bold;" 
+                      + "-fx-padding: 5px 10px;";
+    createNewUserButton.setStyle(colorGreen);
     createNewUserButton.setOnAction(e -> {
-      addUserToDatabase();
-      UserManager userManager = new UserManager(this.user, this.stage, this.isAdmin, this.scene);
-      UserManagerUi userUi = new UserManagerUi(userManager);
-      try {
-        userUi.start(stage, scene);
-      } catch (IOException | HeadlessException | SQLException y) {
-        y.printStackTrace();
+      if (alreadyExistingUserName()) {
+        ui.wrongInput();
+      } else {
+        addUserToDatabase();
+        UserManager userManager = new UserManager(this.user, this.stage, this.isAdmin, this.scene);
+        UserManagerUi userUi = new UserManagerUi(userManager);
+        try {
+          userUi.start(stage, scene);
+        } catch (IOException | HeadlessException | SQLException y) {
+          y.printStackTrace();
+        }
       }
     });
     return createNewUserButton;
   }
+
+  /**
+   * Checks if username already exists.
+   */
+  public boolean alreadyExistingUserName() {
+    try {
+      DatabaseManager database = DatabaseManager.getInstance();
+      Connection conn = database.getConnection();
+      PreparedStatement pstmt = 
+              conn.prepareStatement("SELECT * FROM Users WHERE userName=?");
+      pstmt.setString(1, ui.inputUserName());
+      ResultSet rs = pstmt.executeQuery();
+      if (rs.next()) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (SQLException e) {
+      e.printStackTrace();
+      return false;
+    }
+  }
+
 
   /**
    * Function for initiating the creation of new user.

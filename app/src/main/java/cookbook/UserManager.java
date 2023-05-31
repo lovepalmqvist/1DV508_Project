@@ -8,9 +8,13 @@ import java.sql.SQLException;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
+
 
 /**
  * This class is only accessed by admins and lets them make changes to existing users.
@@ -34,11 +38,13 @@ public class UserManager extends OuterBoarder {
 
   /**
    * Lists the users for the admin to choose from. 
-   */
+  */
   public void listUsers(GridPane pane) {
     pane.getChildren().clear();
+    String labelStyle = "-fx-font-family: Arial; -fx-font-size: 20px;";
     try {      
       Button createNewUser = new Button("Create new user");
+      createNewUser.getStyleClass().add("button-search");
       pane.addRow(0, createNewUser);
       createNewUser.setOnAction(e -> {
         CreateNewUser newUser = new CreateNewUser(stage, user, isAdmin, scene);
@@ -48,10 +54,16 @@ public class UserManager extends OuterBoarder {
           i.printStackTrace();
         }
       });
-      PreparedStatement pstm = conn.prepareStatement("SELECT userID, userName, isAdmin FROM Users");
-      ResultSet rs = pstm.executeQuery();
       Button modifyButtonUser = new Button("Modify user");
-      pane.addRow(1, new Label("You:"), modifyButtonUser);
+      String colorGreen = "-fx-background-color: #76B947;"
+                      + "-fx-text-fill: white;"
+                      + "-fx-font-weight: bold;" 
+                      + "-fx-padding: 5px 10px;";
+      modifyButtonUser.setStyle(colorGreen);
+      Label yourUser = new Label("You:");
+      yourUser.setStyle(labelStyle);
+
+      pane.addRow(1, yourUser, modifyButtonUser);
       modifyButtonUser.setOnAction(e -> {
         try {
           modifyUser(this.currentUser, pane);
@@ -59,18 +71,37 @@ public class UserManager extends OuterBoarder {
           erro.printStackTrace();
         }
       });
-      int i = 2;
+      GridPane innerPane = new GridPane();
+      innerPane.setVgap(10);
+      for (int i = 0; i < 3; i++) {
+        ColumnConstraints column = new ColumnConstraints();
+        column.setPercentWidth(100.0 / 3);
+        innerPane.getColumnConstraints().add(column);
+      }
+      ScrollPane scrollPane = new ScrollPane();
+      scrollPane.setFitToWidth(true);
+      scrollPane.setFitToHeight(true);
+      scrollPane.setContent(innerPane);
+      pane.add(scrollPane, 0, 2, 8, 1);
+      PreparedStatement pstm = conn.prepareStatement("SELECT userID, userName, isAdmin FROM Users");
+      ResultSet rs = pstm.executeQuery();
+      int i = 0;
       while (rs.next()) {
         if (!rs.getBoolean("isAdmin")) {
           Button modifyButton = new Button("Modify user");
+          modifyButton.setStyle(colorGreen);
           Button deleteButton = new Button("Delete user");
           String color = "-fx-background-color: #e60000;"
                          + "-fx-text-fill: white;"
                          + "-fx-font-weight: bold;" 
                          + "-fx-padding: 5px 10px;";
-          deleteButton.setStyle(color);
+          modifyButton.getStyleClass().add("button-search");
+          deleteButton.getStyleClass().add("button-search");
 
-          pane.addRow(i, new Label(rs.getString("userName")), modifyButton, deleteButton);
+          deleteButton.setStyle(color);
+          Label users = new Label(rs.getString("userName"));
+          users.setStyle(labelStyle);
+          innerPane.addRow(i, users, modifyButton, deleteButton);
           i++;
           int userId = rs.getInt("userID");
           modifyButton.setOnAction(e -> {
@@ -102,12 +133,6 @@ public class UserManager extends OuterBoarder {
   public void deleteUser(int userId, GridPane pane) throws SQLException {
     PreparedStatement pstmt = conn.prepareStatement("DELETE FROM Users WHERE userID = ?");
     pstmt.setInt(1, userId);
-    int rowsDeleted = pstmt.executeUpdate();
-    if (rowsDeleted > 0) {
-      System.out.println("User with ID " + userId + " has been deleted successfully.");
-    } else {
-      System.out.println("No user found with ID " + userId);
-    }
   }
 
   /**
@@ -116,17 +141,28 @@ public class UserManager extends OuterBoarder {
   public void modifyUser(int userId, GridPane pane) throws SQLException {
     pane.getChildren().clear();
     PreparedStatement pstmt =
-         conn.prepareStatement("SELECT userName, name, Password FROM Users WHERE userID = ?");
+         conn.prepareStatement("SELECT userName, name FROM Users WHERE userID = ?");
     pstmt.setInt(1, userId);
     ResultSet rs = pstmt.executeQuery();
     if (rs.next()) {
       TextField usNameField = new TextField(rs.getString("userName"));
+      usNameField.getStyleClass().add("custom-search-bar");
       TextField nameField = new TextField(rs.getString("name"));
-      TextField pwField = new TextField(rs.getString("Password"));
+      nameField.getStyleClass().add("custom-search-bar");
+      TextField pwField = new PasswordField();
+      pwField.setPromptText("New password");
+      pwField.getStyleClass().add("custom-search-bar");
+
       Button saveButton = new Button("Save");
+      String colorGreen = "-fx-background-color: #76B947;"
+                      + "-fx-text-fill: white;"
+                      + "-fx-font-weight: bold;" 
+                      + "-fx-padding: 5px 10px;";
+      saveButton.setStyle(colorGreen);
       saveButton.setOnAction(e -> {
         try {
-          updateUserData(userId, usNameField.getText(), nameField.getText(), pwField.getText());
+          updateUserData(
+              userId, usNameField.getText(), nameField.getText(), hashEncode(pwField.getText()));
           listUsers(pane);
         } catch (SQLException ex) {
           ex.printStackTrace();

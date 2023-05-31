@@ -1,0 +1,137 @@
+/* Hvuudknapparna */
+
+.button1 {
+  -fx-background-color: linear-gradient(to bottom left, #76B947, #ffffff);
+  -fx-text-fill: #333333;
+  -fx-font-size: 16px;
+  animation: pulseEffect 0.5s;
+
+}
+
+.button1:active {
+  -fx-background-color: #76B947;
+  -fx-text-fill: #ffffff;
+}
+
+.button1:hover {
+  -fx-background-color: #76B947;
+  -fx-text-fill: #ffffff;
+}
+
+/* Checkboxarna */
+.check-box {
+  -fx-graphic: null;
+}
+
+.check-box:selected .box {
+  -fx-background-color: #76B947;
+}
+
+.check-box .box {
+  -fx-border-radius: 50%;
+  -fx-background-radius: 50%;
+  -fx-background-color: #ccc;
+}
+
+/* Search button*/
+.button-search {
+  -fx-background-color: #76B947;
+  -fx-text-fill: #ffffff;
+  -fx-background-radius: 30px; /* Adjust the radius to create an oval shape */
+  -fx-padding: 10px 20px;
+  -fx-margin-right: 20px;
+  -fx-margin-top: 20px;
+  -fx-margin-bottom: 20px;
+  -fx-margin-left: 20px;
+
+  -fx-font-size: 14px;
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1); /* Add a subtle drop shadow effect */
+  -fx-transition-duration: 0.3s; /* Set the transition duration */
+  width: 100px; /* Set a fixed width */
+  height: 30px; /* Set a fixed height */
+
+}
+
+.button-search:hover {
+  -fx-background-color: #5D923C; /* Darker color when hovering */
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 0, 1); /* Increase the drop shadow effect */
+}
+
+.button-search:pressed {
+  -fx-background-color: #8ACB5A; /* Brighter color when pressed */
+}
+.recipe-title {
+  -fx-text-fill: green;
+  -fx-font-size: 24px;
+  -fx-font-weight: bold;
+  -fx-font-family: 'Helvetica Neue', Arial, sans-serif;
+  -fx-alignment: center;
+}
+
+
+.starButtonOff:pressed {
+  -fx-background-color: #8ACB5A; /* Brighter color when pressed */
+}
+
+.custom-choicebox .label {
+  -fx-text-fill: #ffffff; /* Set the text color */
+  -fx-font-size: 14px; /* Set the font size */
+}
+
+.custom-choicebox .arrow-button {
+  -fx-background-color: #76B947; /* Set the background color */
+  -fx-background-radius: 30px; /* Adjust the radius to create an oval shape */
+  -fx-padding: 10px 20px; /* Set the padding */
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1); /* Add a subtle drop shadow effect */
+  -fx-transition-duration: 0.3s; /* Set the transition duration */
+}
+
+.custom-choicebox .arrow-button:hover {
+  -fx-background-color: #5D923C; /* Darker color when hovering */
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.5), 5, 0, 0, 1); /* Increase the drop shadow effect */
+}
+
+.custom-choicebox .arrow-button:pressed {
+  -fx-background-color: #8ACB5A; /* Brighter color when pressed */
+}
+.custom-choicebox .combo-box {
+  -fx-background-color: #76B947; /* Green background color */
+  -fx-text-fill: #ffffff; /* Text color */
+  -fx-padding: 5px 10px; /* Adjust padding as needed */
+  -fx-font-size: 14px; /* Font size */
+  -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1); /* Add a subtle drop shadow effect */
+  -fx-pref-width: 120px; /* Set a preferred width */
+}
+
+.custom-choicebox .list-cell {
+  -fx-text-fill: #000000; /* List cell text color */
+  -fx-background-color:#76B947
+}
+
+.custom-choicebox .list-view {
+  -fx-background-color: #76B947; /* List view background color */
+}
+
+.custom-choicebox{
+  -fx-background-color: #76B947;
+  width: 100px; /* Set a fixed width */
+  height: 30px; /* Set a fixed height */
+}
+
+.cb .context-menu {
+  -fx-background-color: #76B947;
+}
+
+.custom-search-bar .text-field {
+  -fx-border-radius: 40 40 0 0;
+  -fx-background-radius: 40 40 0 0;
+}
+
+.ios-field {
+  -fx-background-color: white;
+  -fx-border-color : #D7D6DC;
+  -fx-background-insets: -0.2, 1, -1.4, 3;
+  -fx-background-radius: 0;
+  -fx-padding: 4 7 4 15 ;
+  -fx-prompt-text-fill: derive(-fx-control-inner-background,-30%);
+}

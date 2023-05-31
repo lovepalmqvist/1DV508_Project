@@ -7,7 +7,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -24,6 +23,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -51,15 +51,19 @@ public class DinnerList extends OuterBoarder {
       Connection conn = database.getConnection();   
     
       String query = "SELECT Week.currentDate, Recipies.name, Week.ListID "
-          + "FROM Week "
-          + "INNER JOIN Recipies ON Week.RecID = Recipies.RecID "
-          + "ORDER BY YEAR(Week.currentDate) ASC, MONTH(Week.currentDate) "
-          + "ASC, DAY(Week.currentDate) ASC, Week.ListID";
-      Statement stmt = conn.createStatement();
-      ResultSet rs = stmt.executeQuery(query);
+            + "FROM Week "
+            + "INNER JOIN Recipies ON Week.RecID = Recipies.RecID "
+            + "WHERE Week.UserID = ? "
+            + "ORDER BY YEAR(Week.currentDate) ASC, "
+            + "         MONTH(Week.currentDate) ASC, "
+            + "         DAY(Week.currentDate) ASC, "
+            + "         Week.ListID";
+      PreparedStatement stmt = conn.prepareStatement(query);
+      stmt.setInt(1, this.getUser());  
+      ResultSet rs = stmt.executeQuery();
 
       int currentListId = -1;
-      Map<String, List<String>> dataMap = null;
+      Map<String, List<String>> dataMap = new HashMap<>();
       
       while (rs.next()) {
         String currentDate = rs.getDate("currentDate").toString();
@@ -82,8 +86,6 @@ public class DinnerList extends OuterBoarder {
         
         recipeNames.add(recipeName);
       }
-
-      System.out.println(weeks);
       return weeks;
     } catch (SQLException e) {
       System.out.println("getDinnerLists() in DinnerList has failed. SQLException, to be precise.");
@@ -139,12 +141,10 @@ public class DinnerList extends OuterBoarder {
    */
 
   public void sendingRecipeUi(Recipe recipe) throws HeadlessException, SQLException, IOException {
-    Pair<VBox, GridPane> pair = new Pair<>(new VBox(), new GridPane());
-    DinnerListUi userInterface = new DinnerListUi(this, weekExtend, pair, buttonBox);
+    DinnerListUi userInterface = new DinnerListUi(this, weekExtend, buttonBox);
     userInterface.setRecipe(recipe);
     userInterface.start(stage, scene);
   }
-
 
 
   /**
@@ -194,11 +194,10 @@ public class DinnerList extends OuterBoarder {
         // Only add a label for the week number if it hasn't already been displayed
         if (!displayedWeeks.contains(weekNumber) 
             && (weekNumber >= currentWeek && weekNumber <= currentWeek + weekExtend)) {
-
-          // Create a label for the week number and add it to the week VBox
-          System.out.println("Written down weeknumber is " + weekNumber);
-
           Label weekLabel = new Label("Week " + weekNumber);
+          String labelStyle = "-fx-font-family: Arial; -fx-font-size: 20px;";
+          weekLabel.setStyle(labelStyle);
+
           weekLabel.setPadding(new Insets(0, 10, 0, 10));
           weekBox.getChildren().add(weekLabel);
           weekLabels.add(weekLabel);
@@ -210,6 +209,7 @@ public class DinnerList extends OuterBoarder {
             for (int i = 1; i <= 7; i++) {
               LocalDate day = date.with(DayOfWeek.of(i));
               Label dayLabel = new Label(day.format(DateTimeFormatter.ofPattern("EEE, MMM d")));
+              dayLabel.setStyle(labelStyle);
               recipeGrid.add(dayLabel, 0, dayRow);
               
               // Find the recipe for the selected day and add it to the recipe grid
@@ -217,35 +217,57 @@ public class DinnerList extends OuterBoarder {
               if (recipes != null) {
                 for (String recipe : recipes) {
                   Label recipeLabel = new Label(recipe);
-                  recipeLabel.setOnMouseClicked(event2 -> {
-                    ArrayList<String[]> result = recipeDetails(recipe);
-                    //System.out.println(result.toString());
-                    String recidString = result.get(0)[0];
-                    int recid = Integer.parseInt(recidString);
-                    String description = result.get(0)[1];
-                    String shortDescrip = result.get(0)[2];
-                    try {
-                      Recipe recLogic = new Recipe(
-                            recid, 
-                            description, 
-                            recipe, 
-                            shortDescrip, 
-                            user, 
-                            stage, 
-                            isAdmin,
-                             scene
-                        );
-                      sendingRecipeUi(recLogic);
-                    } catch (SQLException | HeadlessException | IOException e) {
-                      System.out.println("Getting the ReccUI stuff failed, sql-wise");
-                      e.printStackTrace();
-                    }
-                    System.out.println("Function clicked haha");
-                  });
+                  recipeLabel.setStyle(labelStyle);
+                  ArrayList<String[]> result = recipeDetails(recipe);
+                  String recidString = result.get(0)[0];
+                  int recid = Integer.parseInt(recidString);
+
+                  String description = result.get(0)[1];
+
+                  String shortDescrip = result.get(0)[3];
+
+                  int creator = Integer.parseInt(recidString);
+
+
+                  Recipe recLogic;
+                  try {
+                    recLogic = new Recipe(
+                              recid, 
+                              description, 
+                              recipe, 
+                              shortDescrip, 
+                              user, 
+                              creator,
+                              stage, 
+                              isAdmin,
+                               scene
+                          );
+                    Tooltip tooltip = new Tooltip(recLogic.getShortDescription());
+                    String tooltipStyle = "-fx-background-color: yellow; -fx-text-fill: black;";
+                    tooltip.setStyle(tooltipStyle);
+                    Tooltip.install(recipeLabel, tooltip);
+                      
+                    recipeLabel.setOnMouseClicked(event2 -> {
+                      try {
+                        sendingRecipeUi(recLogic);
+                      } catch (HeadlessException | SQLException | IOException e) {
+                        e.printStackTrace();
+                      }
+                    });
+                  } catch (SQLException e) {
+                    e.printStackTrace();
+                  }
                   recipeGrid.add(recipeLabel, 1, dayRow++);
                 }
+                
               }
               dayRow++;
+            }
+            try {
+              // System.out.println("Dog_Testing_now");
+              // activate();
+            } catch (HeadlessException e) {
+              e.printStackTrace();
             }
           });
           displayedWeeks.add(weekNumber);
@@ -260,6 +282,8 @@ public class DinnerList extends OuterBoarder {
           thisYear = false;
         } else {
           Label weekLabel = new Label("Week " + weekNumber);
+          String labelStyle = "-fx-font-family: Arial; -fx-font-size: 20px;";
+          weekLabel.setStyle(labelStyle);
           weekLabel.setPadding(new Insets(0, 10, 0, 10));
           weekBox.getChildren().add(weekLabel);
           weekLabels.add(weekLabel);
@@ -272,6 +296,7 @@ public class DinnerList extends OuterBoarder {
             for (int j = 1; j <= 7; j++) {
               LocalDate currentDay = firstDayOfWeek.plusDays(j - 1);
               Label labD = new Label(currentDay.format(DateTimeFormatter.ofPattern("EEE, MMM d")));
+              labD.setStyle(labelStyle);
               recipeGrid.add(labD, 0, dayRow);
               dayRow++;
             }
@@ -300,16 +325,15 @@ public class DinnerList extends OuterBoarder {
 
   /**
    * Activates the DinnerList if there is not Recipe clicked on.
-   * SIDEPOINT: How can the "refresh" effect, where the entire scene reloads uppon the 
    * "Increase" button being clicked, be prevented? Whenever 
    * "activate()" is used, it'll refresh everything. You'd have to go through displayState().
-   * Except, how would you then update the actual list of weeks? Impossible, as far as I can see,
-   * without a redesign of the system. Will have to think about this.
    */
 
   public void activate() throws HeadlessException, SQLException, IOException {
     HBox buttonBox = new HBox();
     Button button = new Button("Increase");
+    button.getStyleClass().add("button-search");
+
 
     buttonBox.getChildren().add(button);
 

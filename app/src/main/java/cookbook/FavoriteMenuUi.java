@@ -4,12 +4,13 @@ import java.awt.HeadlessException;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import javafx.geometry.Pos;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
-import javafx.scene.input.KeyCombination;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -32,26 +33,41 @@ public class FavoriteMenuUi extends OuterBoardUi {
       throws HeadlessException, SQLException, IOException {
 
 
-    VBox recipeContainer = new VBox();
-    ArrayList<GridPane> allReci = new ArrayList<>();
+    ArrayList<Recipe> allReci = new ArrayList<>();
     for (Integer i = 0; i < recs.size(); i++) {
-      allReci.add(recs.get(i).createRecipeGrid());
+      allReci.add(recs.get(i));
     }
-    recipeContainer.getChildren().addAll(allReci);
-    StackPane stacky = new StackPane();
-    stacky.getChildren().add(recipeContainer);
-    StackPane.setAlignment(recipeContainer, Pos.CENTER);
+    VBox recipeContainer = new VBox();
+    recipeContainer.setSpacing(10);
+    recipeContainer.setPadding(new Insets(10));
+  
+    for (Recipe recipe : allReci) {
+      Button button = new Button("X");
+      button.setOnAction(e -> {
+        try {
+          recipe.unstar();
+          logicMenu.goToFavorite();
+        } catch (SQLException | HeadlessException | IOException e1) {
+          e1.printStackTrace();
+        }
+      });
+      Label nameLabel = recipe.getNameLabelWithHyperlink();
+      Label descriptionLabel = new Label(recipe.getShortDescription());
+      button.setTranslateY(-5);
+      button.getStyleClass().add("button-search");
+      VBox recipeNode = new VBox(nameLabel, descriptionLabel);
+      HBox allTogether = new HBox(recipeNode, button);
+      recipeContainer.getChildren().add(allTogether);
 
-    // Create a BorderPane to hold everything
+    }
 
-    outerPane.setCenter(stacky);
+    ScrollPane scrollPane = new ScrollPane(recipeContainer);
+    scrollPane.setFitToWidth(true);
 
-
-    // create a StackPane and add the GridPane to it
+    BorderPane mainPane = new BorderPane(scrollPane);
+    outerPane.setCenter(mainPane);
     scene.setRoot(outerPane);
     stage.setScene(scene);
-    stage.setFullScreen(true);
-    stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
     stage.show();
   } 
 
@@ -62,3 +78,4 @@ public class FavoriteMenuUi extends OuterBoardUi {
 
   
 }
+

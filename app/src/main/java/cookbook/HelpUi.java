@@ -44,13 +44,24 @@ public class HelpUi extends OuterBoardUi {
     textArea.setPrefHeight(450);
     ScrollPane scrollPane = new ScrollPane(textArea);
     scrollPane.setFitToWidth(true);
-    scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
+    scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
     scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+
+    try {
+      if (this.logicMenu instanceof Help) {
+        Help helpLogic = (Help) this.logicMenu;
+        ArrayList<String> helpLo = helpLogic.fetchHelpAll();
+        textArea.setText(String.join("\n", helpLo));
+      }
+    } catch (SQLException e1) {
+      e1.printStackTrace();
+    }
 
 
 
     // create search button
     Button searchButton = new Button("Search");
+    searchButton.getStyleClass().add("button-search");
     searchButton.setOnAction(e -> {
       String currentSearch = searchfield.getText();
       try {
@@ -65,8 +76,6 @@ public class HelpUi extends OuterBoardUi {
       }
 
     });
-
-    
 
     GridPane loginPane = new GridPane();
     loginPane.setAlignment(Pos.CENTER);
@@ -91,6 +100,5 @@ public class HelpUi extends OuterBoardUi {
     stage.setFullScreen(true);
     stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
     stage.show();
-    System.out.println("Help");
   }
 }

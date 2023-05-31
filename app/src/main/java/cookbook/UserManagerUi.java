@@ -8,6 +8,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
 
+
 /**
  * The user interface class for the class UserManager.
  */
@@ -20,15 +21,15 @@ public class UserManagerUi extends OuterBoardUi {
     userManager = user;
   }
 
-/**
- * Displays the user manager.
- */
+  /**
+  * Displays the user manager.
+  */
   public void displayState(Stage stage, Scene sceneToUse, BorderPane pane) {
     GridPane umPane = new GridPane();
     umPane.setAlignment(Pos.CENTER);
     umPane.setHgap(10);
     umPane.setVgap(10);
-    umPane.setPadding(new Insets(10));
+    umPane.setPadding(new Insets(10));   
     pane.setCenter(umPane);
     userManager.listUsers(umPane);
 

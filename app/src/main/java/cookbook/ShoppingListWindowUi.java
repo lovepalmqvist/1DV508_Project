@@ -7,6 +7,7 @@ import java.util.Calendar;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -51,13 +52,12 @@ public class ShoppingListWindowUi extends OuterBoardUi {
       VBox root = new VBox(weekNumber, window.getIngredientBox());
       root.setSpacing(10);
       root.setPadding(new Insets(10, 10, 10, 10));
-      outerPane.setCenter(root);
+      ScrollPane scroller = new ScrollPane(root);
+      outerPane.setCenter(scroller);
       scene.setRoot(outerPane);
       stage.setScene(scene);
       stage.show();
       
     }
-
   }
-  
 }

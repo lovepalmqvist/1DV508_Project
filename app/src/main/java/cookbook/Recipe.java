@@ -18,6 +18,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontPosture;
+import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
 
 
@@ -30,15 +33,17 @@ public class Recipe extends OuterBoarder {
   private String name;
   private boolean favoriteStatus;
   private String shortDesc;
+  private Integer creator;
 
-  Recipe(Integer recId, String desc, String name,
-      String shortDesc, Integer user, 
+  Recipe(int recId2, String desc, String name,
+      String shortDesc, Integer user, Integer theCreator, 
       Stage stage, boolean admin, Scene sceneToUse) throws SQLException {
     super(user, stage, sceneToUse, admin);
-    this.recId = recId;
+    this.recId = recId2;
     this.description = desc;
     this.name = name;
     this.shortDesc = shortDesc;
+    this.creator = theCreator;
     this.favoriteStatus = favoriteQuery();
   }
 
@@ -53,7 +58,8 @@ public class Recipe extends OuterBoarder {
     grid.setPadding(new Insets(25, 25, 25, 25));
 
     Label nameLabel = new Label(name);
-    nameLabel.setStyle("-fx-font-size: 20pt; -fx-font-weight: bold;");
+    nameLabel.getStyleClass().add("recipe-title");
+
     nameLabel.setOnMouseClicked(event -> {
       RecipeUi ui = new RecipeUi(this);
       try {
@@ -130,8 +136,13 @@ public class Recipe extends OuterBoarder {
     return shortDesc;
   }
 
-  public String getDescription() {
-    return description;
+  public String[] getDescription() {
+    String[] descInLines = description.split("\n");
+    return descInLines;
+  }
+
+  public String getDesc() {
+    return this.description;
   }
 
   public void notification() {
@@ -158,12 +169,14 @@ public class Recipe extends OuterBoarder {
       String row = Integer.toString(toMultiply * Integer.parseInt(rs.getString("Amount"))) 
           + " " + rs.getString("unit") + " " + rs.getString("name");
       rows.add(row);
-      System.out.println(row);
     }
     return rows;
 
   }
 
+  public String getName() {
+    return this.name;
+  }
 
 
   public Integer getRecId() {
@@ -199,6 +212,7 @@ public class Recipe extends OuterBoarder {
     comment.setStyle("-fx-font-size: 14pt;");
 
     Button remove = new Button("X");
+    remove.getStyleClass().add("button-search");
     remove.setOnAction(e -> {
       try {
         removeFromNotifications(sentUserId);
@@ -220,8 +234,6 @@ public class Recipe extends OuterBoarder {
     grid.add(userNotice, 1, 0);    
     grid.add(comment, 2, 0);    
     grid.add(remove, 3, 0);    
-
-
     return grid;
   }
 
@@ -231,6 +243,7 @@ public class Recipe extends OuterBoarder {
   public void removeFromNotifications(Integer sentUserId) throws SQLException {
     DatabaseManager database = DatabaseManager.getInstance();
     Connection conn = database.getConnection();
+
     PreparedStatement pstmt = 
         conn.prepareStatement(
           "DELETE FROM Notification WHERE userID = ? AND recID = ? and sentUserID = ?");
@@ -239,8 +252,111 @@ public class Recipe extends OuterBoarder {
     pstmt.setInt(3, sentUserId);
 
     pstmt.executeUpdate();
-    this.favoriteStatus = false;
   }
+
+  /**
+   * .
+   */
+
+  public void deleteSelf() throws SQLException {
+    removeComments();
+    deleteTags();
+    deleteIngredients();
+    //deleteShopping();
+    deleteFavorites();
+    deleteNotifications();
+    deleteFromWeek();
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Recipies WHERE creatorID = ? AND recID = ?");
+    pstmt.setInt(1, this.user);
+    pstmt.setInt(2, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  private void deleteFromWeek() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Week WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+    
+  }
+
+  private void removeComments() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Ratings_comments WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  /**
+   * Deletes all ingredients from a recipe.
+   */
+  public void deleteIngredients() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM RecipeMeasures WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
+
+  /**
+   * Deletes all tags from a recipe.
+   */
+  public void deleteTags() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM RecipeTags WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+
+  }
+
+  /** 
+  private void deleteShopping() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM ShoppingList WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+  */
+
+  private void deleteNotifications() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Notification WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
+  private void deleteFavorites() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement(
+          "DELETE FROM Favorites WHERE recID = ?");
+    pstmt.setInt(1, this.recId);
+    pstmt.executeUpdate();
+  }
+
 
 
   /**
@@ -258,7 +374,6 @@ public class Recipe extends OuterBoarder {
       String nameToAdd = rs.getString("username");
       users.add(nameToAdd);
     }
-    System.out.println(users);
     return users;
 
   }
@@ -333,12 +448,35 @@ public class Recipe extends OuterBoarder {
     }
   }
 
+  /**
+   * Makes a hyperlink to recipe and a tooltip to said recipe.
+   */
+  
+  public Label getNameLabelWithHyperlink() {
+    Label newLabel = new Label(this.name);
+    newLabel.setStyle("-fx-font-size: 20pt; -fx-font-weight: bold;");
+    newLabel.setOnMouseClicked(event -> {
+      RecipeUi ui = new RecipeUi(this);
+      try {
+        ui.start(this.stage, this.scene);
+      } catch (HeadlessException | SQLException | IOException e) {
+        e.printStackTrace();
+      }
+    });
+    Tooltip tooltip = new Tooltip(shortDesc);
+    String tooltipStyle = "-fx-background-color: yellow; -fx-text-fill: black;";
+    tooltip.setStyle(tooltipStyle);
+    Tooltip.install(newLabel, tooltip);
+    return newLabel;
+  }
+
 
 
   /**
    * Adds the recipe to the chosen date.
    */
-  public String addingToDinner(String chosenYear, String chosenMonth, String chosenDay) {
+  public String addingToDinner(String chosenYear, String chosenMonth,
+      String chosenDay, Integer multiplier) {
     // iterate through the currentDate. If match:, insert into that date
     // If no match:
     // Create new List, create new Week, add to that new Week.
@@ -348,7 +486,6 @@ public class Recipe extends OuterBoarder {
     // If the same week, then add to same List. Otherwise, make new list.
     try {
       Boolean dayIsInWeek = false;
-      Boolean hasBeenAdded = false;
       // weekHasListID - The current week belongs to a listID
       Integer listIdd = -1;
       
@@ -373,70 +510,75 @@ public class Recipe extends OuterBoarder {
         for (int i = 0; i < 7; i++) {
           LocalDate currentDate = startOfWeek.plusDays(i);
           String dateString = currentDate.toString();
-          String sqlWeekRealMaybe = "SELECT currentDate FROM Week WHERE currentDate = ?";
+          String sqlWeekRealMaybe = "SELECT currentDate "
+                + "FROM Week "
+                + "WHERE currentDate = ? AND UserID = ?";
           PreparedStatement stmtLast = conn.prepareStatement(sqlWeekRealMaybe);
           stmtLast.setString(1, dateString);
-          System.out.println(stmtLast);
+          stmtLast.setInt(2, getUser());
           ResultSet rsLast = stmtLast.executeQuery();
           if (rsLast.next()) {
             dayIsInWeek = true;
-            String sqlGetListId = "SELECT ListID, RecID FROM Week WHERE currentDate = ? AND UserID = ?";
+            String sqlGetListId = "SELECT ListID, RecID FROM Week "
+                + "WHERE currentDate = ? "
+                + "AND UserID = ?";
             PreparedStatement stmtGetListId = conn.prepareStatement(sqlGetListId);
             stmtGetListId.setString(1, dateString);
             stmtGetListId.setInt(2, getUser());
-            System.out.println(stmtGetListId);
-            System.out.println(date);
             ResultSet rsGetListId = stmtGetListId.executeQuery();
-            if (rsGetListId.next() && (hasBeenAdded == false)) {
+            boolean recipeAlreadyAdded = false;
+
+            while (rsGetListId.next()) {
+              int existingRecId = rsGetListId.getInt("RecID");
               listIdd = rsGetListId.getInt("ListID");
               dayIsInWeek = true;
-              Integer recidInteger = rsGetListId.getInt("RecID");
-              if (recidInteger.equals(getRecId()) && date.equals(currentDate)) {
-                System.out.println("I'm a giraffe");
-                return "Recipe has already been added to this day";
-              } else if (date.equals(currentDate) && !recidInteger.equals(getRecId())) {
-                String insertSqlIntoWeek = "INSERT INTO Week "
-                      + "(currentDate, ListID, RecID, UserID) "
-                      + "VALUES (?, ?, ?, ?)";
-                PreparedStatement stmtInsertIntoWeek = conn.prepareStatement(insertSqlIntoWeek);
-                stmtInsertIntoWeek.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
-                stmtInsertIntoWeek.setInt(2, listIdd);
-                stmtInsertIntoWeek.setInt(3, getRecId());
-                stmtInsertIntoWeek.setInt(4, getUser());
-                stmtInsertIntoWeek.executeUpdate();
-                System.out.println("The INSERT STATEMENT SHOULD WORK");
-                hasBeenAdded = true;
-                return "Recipe added succesfully!";
+              // Compare the existing recID with the one being added
+              if (existingRecId == getRecId()) {
+                recipeAlreadyAdded = true;
+                break;
               }
+            }
+            if (date.equals(currentDate) && recipeAlreadyAdded) {
+              return "Recipe has already been added to this day";
+            } else if (date.equals(currentDate) && !recipeAlreadyAdded) {
+              String insertSqlIntoWeek = "INSERT INTO Week "
+                    + "(currentDate, ListID, RecID, UserID, multiplier) "
+                    + "VALUES (?, ?, ?, ?, ?)";
+              PreparedStatement stmtInsertIntoWeek = conn.prepareStatement(insertSqlIntoWeek);
+              stmtInsertIntoWeek.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
+              stmtInsertIntoWeek.setInt(2, listIdd);
+              stmtInsertIntoWeek.setInt(3, getRecId());
+              stmtInsertIntoWeek.setInt(4, getUser());
+              stmtInsertIntoWeek.setInt(5, multiplier);
+              stmtInsertIntoWeek.executeUpdate();
+              return "Recipe added succesfully!";
             }
           }
         }
-        
-        // This if statement creates a new listID, meaning it's used in case the week doesn't have
-        // any days with recipes already.
+
+
+        // Adds to a week that already has a ListID. 
+        // dayIsInWeek is checked in the for loop earlier.
         if (dayIsInWeek == true) {
-          // iterate over the results and print each currentDate value
-          // Date or String datatype? Which is best?
-
-
-          System.out.printf("THIS IS THE LISTID WE'RE USING: ", listIdd);
-          System.out.println("No new ListID has been made");
-          String insertSql = "INSERT INTO Week (currentDate, ListID, RecID, UserID) VALUES (?, ?, ?, ?)";
+          String insertSql = "INSERT INTO Week (currentDate, ListID, RecID, UserID, multiplier) "
+              + "VALUES (?, ?, ?, ?, ?)";
           PreparedStatement stmtInsert = conn.prepareStatement(insertSql);
           //String currentDateChosen = chosenYear + "-" + chosenMonth + "-" + chosenDay;
           stmtInsert.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
           stmtInsert.setInt(2, listIdd);
           stmtInsert.setInt(3, getRecId());
           stmtInsert.setInt(4, getUser());
-          System.out.println(stmtInsert);
+          stmtInsert.setInt(5, multiplier);
           stmtInsert.executeUpdate();
           return "Recipe added succesfully!";
         
+
+        // This if statement creates a new listID, meaning it's used in case the week doesn't have
+        // any days with recipes already.
         } else if (dayIsInWeek == false) {
           // create the SQL statement to insert into Lists table
           String insertSql = "INSERT INTO Lists (UserID, Date) VALUES (?, ?)";
           PreparedStatement stmtInsert = conn.prepareStatement(insertSql);
-          System.out.println("New ListID has been made YAY");
           
           // set the values for the prepared statement
           stmtInsert.setInt(1, getUser());
@@ -452,13 +594,14 @@ public class Recipe extends OuterBoarder {
           if (rsLastId.next()) {
             Integer listId = rsLastId.getInt("ListID");
             String insertSqlIntoWeek = "INSERT INTO Week "
-                + "(currentDate, ListID, RecID, UserID) "
-                + "VALUES (?, ?, ?, ?)";
+                + "(currentDate, ListID, RecID, UserID, multiplier) "
+                + "VALUES (?, ?, ?, ?, ?)";
             PreparedStatement stmtInsertIntoWeek = conn.prepareStatement(insertSqlIntoWeek);
             stmtInsertIntoWeek.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
             stmtInsertIntoWeek.setInt(2, listId);
             stmtInsertIntoWeek.setInt(3, getRecId());
             stmtInsertIntoWeek.setInt(4, getUser());
+            stmtInsertIntoWeek.setInt(5, multiplier);
             stmtInsertIntoWeek.executeUpdate();
             return "Recipe added succesfully!";
           }
@@ -468,9 +611,55 @@ public class Recipe extends OuterBoarder {
         return "Invalid date";
       }
     } catch (SQLException e) {
-      System.out.println("Failure in Recipe: 'Adding recipe to Weekly Dinner List'");
       e.printStackTrace();
     }
     return "Recipe seems to not have been added successfully.";
+  }
+
+
+  /**
+   * Checks if the current user is the creator of the recipe.
+   */
+  public boolean isCreator() {
+    if (creator == user) {
+      return true;
+    } 
+    return false;
+  }
+
+  public void setName(String nam) {
+    this.name = nam;
+  }
+
+  public void setDesc(String desc) {
+    this.description = desc;
+  }
+
+  public void setShortDesc(String desc) {
+    this.shortDesc = desc;
+  }
+
+  /**
+   * .
+   */
+
+  public Label getTagsAsLabel() throws SQLException {
+    DatabaseManager database = DatabaseManager.getInstance();
+    Connection conn = database.getConnection();
+    PreparedStatement pstmt = 
+        conn.prepareStatement("select distinct TagName from Recipies "
+        + "join RecipeTags on RecipeTags.Recid = Recipies.Recid "
+        + "join Tags on RecipeTags.TagID = Tags.TagID "
+        + " where Recipies.recid = ?");
+    pstmt.setInt(1, this.recId);
+    ResultSet rs = pstmt.executeQuery();
+    String tags = "";
+    while (rs.next()) {
+      tags = tags + rs.getString("TagName") + " ";
+    }
+    Label label = new Label(tags);
+    Font font = Font.font("Verdana", FontWeight.BOLD, FontPosture.ITALIC, 20);
+    label.setFont(font);
+    return label; 
   }
 }

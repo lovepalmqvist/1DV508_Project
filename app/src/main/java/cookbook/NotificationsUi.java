@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
@@ -33,13 +34,12 @@ public class NotificationsUi extends OuterBoardUi {
       VBox recipeContainer = new VBox();
       ArrayList<GridPane> recipeGrids = notifications.getNotificationNodes();
       recipeContainer.getChildren().addAll(recipeGrids);
-      StackPane stacky = new StackPane();
-      stacky.getChildren().add(recipeContainer);
+      ScrollPane scrolly = new ScrollPane(recipeContainer);
       StackPane.setAlignment(recipeContainer, Pos.CENTER);
   
       // Create a BorderPane to hold everything
   
-      outerPane.setCenter(stacky);
+      outerPane.setCenter(scrolly);
   
   
       // create a StackPane and add the GridPane to it
