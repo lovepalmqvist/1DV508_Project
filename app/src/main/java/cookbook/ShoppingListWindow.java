@@ -98,7 +98,7 @@ public class ShoppingListWindow extends OuterBoarder {
     Map<Integer, List<Map<String, Object>>> weekIngredientsMap = new HashMap<>();
     String recipesSql = 
             "SELECT RecipeMeasures.Amount, RecipeMeasures.Unit, Ingredients.name, Ingredients.IngID"
-            + " FROM Week "
+            + ", Week.multiplier FROM Week "
             + "JOIN Recipies ON Week.RecID = Recipies.RecID "
             + "JOIN RecipeMeasures ON Recipies.RecID = RecipeMeasures.RecID "
             + "JOIN Ingredients ON RecipeMeasures.IngID = Ingredients.IngID "
@@ -112,16 +112,18 @@ public class ShoppingListWindow extends OuterBoarder {
       stmt2.setInt(3, user);
       ResultSet rs2 = stmt2.executeQuery();
       while (rs2.next()) {
+        Map<String, Object> ingredientEntry = new HashMap<>();
         String name = rs2.getString("name");
+        ingredientEntry.put("Name", name);
         int ingId = rs2.getInt("IngID");
+        ingredientEntry.put("IngID", ingId);
         int amount = rs2.getInt("amount");
         String unit = rs2.getString("unit");
-
-        Map<String, Object> ingredientEntry = new HashMap<>();
-        ingredientEntry.put("Name", name);
-        ingredientEntry.put("IngID", ingId);
-        ingredientEntry.put("Amount", amount);
         ingredientEntry.put("Unit", unit);
+        int multiplier = rs2.getInt("multiplier");
+        amount = amount * multiplier;
+        ingredientEntry.put("Amount", amount);
+
 
         if (weekIngredientsMap.containsKey(ingId)) {
           // If the ingredient ID exists in the map, retrieve the list and add the new entry to it
