@@ -136,8 +136,12 @@ public class Recipe extends OuterBoarder {
     return shortDesc;
   }
 
-  public String getDescription() {
-    return description;
+  public String[] getDescription() {
+    String[] descInLines = description.split("\n");
+    return descInLines;
+  }
+  public String getDesc() {
+    return this.description;
   }
 
   public void notification() {
@@ -471,7 +475,7 @@ public class Recipe extends OuterBoarder {
   /**
    * Adds the recipe to the chosen date.
    */
-  public String addingToDinner(String chosenYear, String chosenMonth, String chosenDay) {
+  public String addingToDinner(String chosenYear, String chosenMonth, String chosenDay, Integer multiplier) {
     // iterate through the currentDate. If match:, insert into that date
     // If no match:
     // Create new List, create new Week, add to that new Week.
@@ -537,13 +541,14 @@ public class Recipe extends OuterBoarder {
               return "Recipe has already been added to this day";
             } else if (date.equals(currentDate) && !recipeAlreadyAdded) {
               String insertSqlIntoWeek = "INSERT INTO Week "
-                    + "(currentDate, ListID, RecID, UserID) "
-                    + "VALUES (?, ?, ?, ?)";
+                    + "(currentDate, ListID, RecID, UserID, multiplier) "
+                    + "VALUES (?, ?, ?, ?, ?)";
               PreparedStatement stmtInsertIntoWeek = conn.prepareStatement(insertSqlIntoWeek);
               stmtInsertIntoWeek.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
               stmtInsertIntoWeek.setInt(2, listIdd);
               stmtInsertIntoWeek.setInt(3, getRecId());
               stmtInsertIntoWeek.setInt(4, getUser());
+              stmtInsertIntoWeek.setInt(5, multiplier);
               stmtInsertIntoWeek.executeUpdate();
               return "Recipe added succesfully!";
             }
@@ -554,14 +559,15 @@ public class Recipe extends OuterBoarder {
         // Adds to a week that already has a ListID. 
         // dayIsInWeek is checked in the for loop earlier.
         if (dayIsInWeek == true) {
-          String insertSql = "INSERT INTO Week (currentDate, ListID, RecID, UserID) "
-              + "VALUES (?, ?, ?, ?)";
+          String insertSql = "INSERT INTO Week (currentDate, ListID, RecID, UserID, multiplier) "
+              + "VALUES (?, ?, ?, ?, ?)";
           PreparedStatement stmtInsert = conn.prepareStatement(insertSql);
           //String currentDateChosen = chosenYear + "-" + chosenMonth + "-" + chosenDay;
           stmtInsert.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
           stmtInsert.setInt(2, listIdd);
           stmtInsert.setInt(3, getRecId());
           stmtInsert.setInt(4, getUser());
+          stmtInsert.setInt(5, multiplier);
           stmtInsert.executeUpdate();
           return "Recipe added succesfully!";
         
@@ -587,13 +593,14 @@ public class Recipe extends OuterBoarder {
           if (rsLastId.next()) {
             Integer listId = rsLastId.getInt("ListID");
             String insertSqlIntoWeek = "INSERT INTO Week "
-                + "(currentDate, ListID, RecID, UserID) "
-                + "VALUES (?, ?, ?, ?)";
+                + "(currentDate, ListID, RecID, UserID, multiplier) "
+                + "VALUES (?, ?, ?, ?, ?)";
             PreparedStatement stmtInsertIntoWeek = conn.prepareStatement(insertSqlIntoWeek);
             stmtInsertIntoWeek.setString(1, chosenYear + "-" + chosenMonth + "-" + chosenDay);
             stmtInsertIntoWeek.setInt(2, listId);
             stmtInsertIntoWeek.setInt(3, getRecId());
             stmtInsertIntoWeek.setInt(4, getUser());
+            stmtInsertIntoWeek.setInt(5, multiplier);
             stmtInsertIntoWeek.executeUpdate();
             return "Recipe added succesfully!";
           }

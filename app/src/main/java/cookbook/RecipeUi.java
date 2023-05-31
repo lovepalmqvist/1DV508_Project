@@ -339,7 +339,7 @@ public class RecipeUi extends OuterBoardUi {
       editRecipeButton.setOnAction(ev -> {
         AddRecipe recp = new AddRecipe(logicMenu.getUser(), logicMenu.getStage(),
             logicMenu.getScene(), logicMenu.getAdminStatus());
-        recp.setValues(recipe.getName(), recipe.getDescription(),
+        recp.setValues(recipe.getName(), recipe.getDesc(),
             recipe.getShortDescription(), recipe.getRecId(), recipe);
         try {
           recp.initiateUi();
@@ -808,7 +808,8 @@ public class RecipeUi extends OuterBoardUi {
 
   public Label addToDinnerList() {
     Recipe recipe = (Recipe) this.logicMenu;
-    Label messageLabel = new Label(recipe.addingToDinner(selectedYear, selectedMonth, selectedDay));
+    Label messageLabel = new Label(recipe.addingToDinner(
+        selectedYear, selectedMonth, selectedDay, multiplicative));
     return messageLabel;
   }
 }

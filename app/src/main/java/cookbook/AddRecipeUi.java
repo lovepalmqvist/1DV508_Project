@@ -208,6 +208,10 @@ public class AddRecipeUi extends OuterBoardUi {
     if (this.logicMenu instanceof AddRecipe) {
       AddRecipe addRecipe = (AddRecipe) this.logicMenu;
       if (addRecipe.getName() != "") {
+        Label warningLabel = new Label("If you edit this recipe all custom tags will be removed.");
+        warningLabel.setStyle("-fx-text-fill: red;");
+
+        grid.add(warningLabel, 0, 6, 2, 1); // set the column span to 2
         addRecipeBtn.setText("Edit Recipe");
         nameField.setText(addRecipe.getName());
         shortDescField.setText(addRecipe.getShortDesc());
