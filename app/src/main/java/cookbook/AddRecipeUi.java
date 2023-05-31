@@ -187,7 +187,11 @@ public class AddRecipeUi extends OuterBoardUi {
         } else {
           if (this.logicMenu instanceof AddRecipe) {
             AddRecipe recipe = (AddRecipe) this.logicMenu;
-            if (recipe.checkName(name)) {
+            if (name.equals(recipe.getName()) && !name.equals("")) {
+              recipe.createRecipe(name, shortDesc, ingred, desc, ingredientRows, selectedFilters);
+              grid.getChildren().clear();
+              this.displayState(stage, scene, outerPane);
+            } else if (recipe.checkName(name)) {
               nameExists();
             } else {
               recipe.createRecipe(name, shortDesc, ingred, desc, ingredientRows, selectedFilters);
