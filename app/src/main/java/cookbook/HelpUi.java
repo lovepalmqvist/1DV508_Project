@@ -61,6 +61,7 @@ public class HelpUi extends OuterBoardUi {
 
     // create search button
     Button searchButton = new Button("Search");
+    searchButton.getStyleClass().add("button-search");
     searchButton.setOnAction(e -> {
       String currentSearch = searchfield.getText();
       try {

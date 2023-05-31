@@ -212,6 +212,7 @@ public class Recipe extends OuterBoarder {
     comment.setStyle("-fx-font-size: 14pt;");
 
     Button remove = new Button("X");
+    remove.getStyleClass().add("button-search");
     remove.setOnAction(e -> {
       try {
         removeFromNotifications(sentUserId);

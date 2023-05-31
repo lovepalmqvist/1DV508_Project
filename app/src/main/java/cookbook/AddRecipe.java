@@ -278,7 +278,7 @@ public class AddRecipe extends OuterBoarder {
       Connection conn = database.getConnection();
       PreparedStatement nameChecker = 
               conn.prepareStatement("SELECT * FROM Ingredients WHERE name = ?");
-      nameChecker.setString(1, name);
+      nameChecker.setString(1, name.toLowerCase());
       ResultSet rs = nameChecker.executeQuery();
       if (rs.next()) {
         ingId = rs.getInt("IngID");
