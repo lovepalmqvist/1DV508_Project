@@ -26,7 +26,6 @@ public class GetFavorites {
           + "ON Favorites.UserID = Users.UserID WHERE Users.userid = ?");
       stmt.setString(1, userId);
       ResultSet rs = stmt.executeQuery();
-      System.out.println(rs);
       while (rs.next()) {
         Integer value = rs.getInt(1); // assuming there is only one column in the result set
         favorites.add(value);
@@ -34,8 +33,7 @@ public class GetFavorites {
     } catch (SQLException e) {
       e.printStackTrace();
     }
-    System.out.println("favorites");
-    System.out.println(favorites);
+
     return favorites;
   }
 }

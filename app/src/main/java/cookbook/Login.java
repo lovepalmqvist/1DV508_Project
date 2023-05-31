@@ -54,7 +54,6 @@ public class Login {
       if (rs.next()) {
         CurrentUser currentUser = new CurrentUser(
             rs.getInt("UserID"), rs.getString("userName"), rs.getString("name"));
-        System.out.println(currentUser);
         return rs.getInt("UserID");
       } else {
         return -1;
@@ -78,7 +77,6 @@ public class Login {
     loginButton.setOnAction(e -> {
       int user = validateCredentials();
       if (user != - 1) {
-        System.out.println(user);
         Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
           boolean adminstatus = getAdminStatus(user);
           SearchByRecipe search = new SearchByRecipe(user, stage, scene, adminstatus);
@@ -144,8 +142,6 @@ public class Login {
       ResultSet rs = pstmt.executeQuery();
       while (rs.next()) {
         Boolean row = rs.getBoolean("isadmin");
-        System.out.println("boolean");
-        System.out.println(row);
         return row;
       }
       return false;

@@ -100,6 +100,5 @@ public class HelpUi extends OuterBoardUi {
     stage.setFullScreen(true);
     stage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
     stage.show();
-    System.out.println("Help");
   }
 }

@@ -274,20 +274,17 @@ public class RecipeUi extends OuterBoardUi {
       toggleGroupMonths.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
         RadioButton selectedRadioButton = (RadioButton) newValue;
         this.selectedMonth = selectedRadioButton.getText();
-        System.out.println("Selected month: " + selectedMonth);
       });
 
       toggleGroupYears.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
         RadioButton selectedRadioButton = (RadioButton) newValue;
         this.selectedYear = selectedRadioButton.getText();
-        System.out.println("Selected year: " + selectedYear);
       });
 
       // Set the action to be taken when a radio button is selected
       toggleGroupDays.selectedToggleProperty().addListener((observable, oldValue, newValue) -> {
         RadioButton selectedRadioButton = (RadioButton) newValue;
         this.selectedDay = selectedRadioButton.getText();
-        System.out.println("Selected day: " + selectedDay);
       });
 
       // create a new VBox to hold the message label
@@ -631,7 +628,6 @@ public class RecipeUi extends OuterBoardUi {
             int ratingStartIndex = newValue.lastIndexOf(":") + 2;
             commentText = newValue.substring(commentStartIndex, ratingStartIndex - 2);
             String username = newValue.substring(0, newValue.indexOf(":"));
-            System.out.println(commentText);
             if (username.equals(userName)) {
               modifyButton.setVisible(true);
               removeButton.setVisible(true);
@@ -712,7 +708,6 @@ public class RecipeUi extends OuterBoardUi {
         if (newValue != null) {
           RadioButton selectedRating = (RadioButton) newValue;
           this.selectedRatingText = selectedRating.getText();
-          System.out.println(selectedRatingText);
         }
       });
     
@@ -775,9 +770,7 @@ public class RecipeUi extends OuterBoardUi {
     starButton.getStyleClass().add("button-search");
     starButton.setOnAction(e -> {
       boolean status = recipe.getFavoriteStatus();
-      System.out.println("favoriteStatus");
       if (status) {
-        System.out.println("unfavorites");
         starButton.setText("Star");
         try {
           recipe.unstar();
@@ -785,7 +778,6 @@ public class RecipeUi extends OuterBoardUi {
           e1.printStackTrace();
         }
       } else {
-        System.out.println("favorites");
         starButton.setText("Unstar");
         try {
           recipe.star();

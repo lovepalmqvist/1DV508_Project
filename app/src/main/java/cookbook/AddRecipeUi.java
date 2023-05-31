@@ -192,9 +192,6 @@ public class AddRecipeUi extends OuterBoardUi {
               grid.getChildren().clear();
               this.displayState(stage, scene, outerPane);
             } else if (recipe.checkName(name)) {
-              System.out.println("hai8dh99999");
-              System.out.println(recipe.getName());
-              System.out.println(name);
 
               nameExists();
             } else {
@@ -249,8 +246,6 @@ public class AddRecipeUi extends OuterBoardUi {
           int total = ing.size() / 3;
 
           for (int i = 0; i < total; i++) {
-            System.out.println("asdasdsadsadasdsadsadkjjjjjjjjjjoidsnmgiouashodsiufghasdoiufhasd");
-            System.out.println("Ingrridients");
 
 
             ChoiceBox<String> unitChoiceBox = new ChoiceBox<>();

@@ -35,7 +35,6 @@ public class CreateNewUser extends OuterBoarder {
       pstmt.setString(3, hashEncode(ui.inputPassword()));
       pstmt.setBoolean(4, ui.isAdmin());
       int n = pstmt.executeUpdate();
-      System.out.println(n);
     } catch (SQLException e) {
       System.out.println("Connection failed");
       e.printStackTrace();
