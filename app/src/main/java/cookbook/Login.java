@@ -50,7 +50,6 @@ public class Login {
             conn.prepareStatement("SELECT * FROM Users WHERE userName=? AND Password=?");
       pstmt.setString(1, ui.inputUserName());
       pstmt.setString(2, hashEncode(ui.inputPassword()));
-      System.out.println(hashEncode(ui.inputPassword()));
       ResultSet rs = pstmt.executeQuery();
       if (rs.next()) {
         CurrentUser currentUser = new CurrentUser(
