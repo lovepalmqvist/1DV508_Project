@@ -221,5 +221,5 @@ Antal timmar arbetade denna veckan:
 | Sohil | 3 |
 | Simon | 18 |
 | Mikael | 16 |
-| Oscar | 15 |
+| Oscar | 20 |
 | Love | 25 |
