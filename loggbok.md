@@ -218,7 +218,7 @@ Antal timmar arbetade denna veckan:
 | Namn | Timmar |
 | --- | --- |
 | Viktor | 29 |
-| Sohil | 3 |
+| Sohil | 13 |
 | Simon | 18 |
 | Mikael | 16 |
 | Oscar | 20 |
