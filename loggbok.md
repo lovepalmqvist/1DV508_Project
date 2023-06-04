@@ -12,6 +12,9 @@ Utöver skisserna har vi jobbat med att få igång projektet på gitlab tillsamm
 Efter torsdagens möte med kunderna, så har vi delat upp issues(user stories) till var och en i gruppen, samt skapat skapat milestone i git för mötet. Denna vecka så lägger vi stor kraft på att få till sökfunktionen i vårt program, samt fixar till databasen allt efter hand.
 Utöver detta har vi till viss grad diskuterat kring hur designen på vår UI ska se ut.
 
+Credit potatis bild:
+https://www.arstiderna.com/recept/lexikon/potatis?redirect=1
+
 
 Issues som vi har jobbat med och gjort är:
 
@@ -217,7 +220,7 @@ Antal timmar arbetade denna veckan:
 
 | Namn | Timmar |
 | --- | --- |
-| Viktor | 29 |
+| Viktor | 30 |
 | Sohil | 13 |
 | Simon | 18 |
 | Mikael | 16 |
