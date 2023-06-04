@@ -216,7 +216,7 @@ De issues vi jobbar med denna veckan är:
 
 --La också till mer funktionalitet i att ta bort och redigera recept.
 
-Antal timmar arbetade denna veckan:
+Antal timmar arbetade denna veckan (samt före presentationen):
 
 | Namn | Timmar |
 | --- | --- |
